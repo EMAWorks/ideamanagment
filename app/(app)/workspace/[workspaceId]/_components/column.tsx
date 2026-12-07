@@ -30,6 +30,7 @@ export function Column({
   voteCountByIdea,
   hasVotedByIdea,
   createdByIdea,
+  createdAtByIdea,
   commentCountByIdea,
   cancellationReasonByIdea,
   currentUserId,
@@ -54,6 +55,7 @@ export function Column({
   voteCountByIdea: Record<string, number>;
   hasVotedByIdea: Record<string, boolean>;
   createdByIdea: Record<string, string>;
+  createdAtByIdea: Record<string, string>;
   commentCountByIdea: Record<string, number>;
   cancellationReasonByIdea: Record<string, string | null>;
   currentUserId: string;
@@ -137,6 +139,7 @@ export function Column({
                         voteCount={voteCountByIdea[v.idea_id] ?? 0}
                         hasVoted={hasVotedByIdea[v.idea_id] ?? false}
                         createdBy={createdByIdea[v.idea_id]}
+                        createdAt={createdAtByIdea[v.idea_id]}
                         commentCount={commentCountByIdea[v.idea_id] ?? 0}
                         cancellationReason={
                           column.status_type === "CANCELLED"

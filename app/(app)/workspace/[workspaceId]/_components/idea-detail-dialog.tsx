@@ -58,6 +58,8 @@ import {
 import { setIdeaTags } from "@/app/actions/tagActions";
 import { convertIdeaToProject } from "@/app/actions/projectActions";
 import { IMPACT_EFFORT_LABELS } from "@/lib/status";
+import { getInitials } from "@/lib/user-display";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { FEATURES } from "@/lib/features";
 import { useIdeaPresence, useIdeaPresenceActions } from "@/lib/hooks/use-idea-presence";
 import { IdeaDialog } from "./idea-dialog";
@@ -85,6 +87,8 @@ export function IdeaDetailDialog({
   projectId,
   projects,
   createdBy,
+  createdAt,
+  lastEdit,
   initialCommentCount,
   currentUserId,
   canManageContent,
@@ -105,6 +109,10 @@ export function IdeaDetailDialog({
   projectId: string | null;
   projects: Project[];
   createdBy: string;
+  /** Fikrin ilk oluşturulma zamanı (ideas.created_at). */
+  createdAt?: string;
+  /** Güncel versiyonu kimin, ne zaman kaydettiği. */
+  lastEdit?: { by: string; at: string; versionNumber: number };
   initialCommentCount: number;
   currentUserId: string;
   canManageContent: boolean;
@@ -121,6 +129,11 @@ export function IdeaDetailDialog({
   const router = useRouter();
   const pathname = usePathname();
   const canEditIdea = createdBy === currentUserId || canManageContent;
+  // Üyelikten ayrılan kişiler members listesinde yok; adları bilinmez.
+  const memberName = (userId: string) =>
+    members.find((m) => m.user_id === userId)?.fullName ?? "Ayrılmış üye";
+  const creatorName = memberName(createdBy);
+  const showLastEdit = lastEdit && lastEdit.versionNumber > 1;
   const [open, setOpen] = useState(defaultOpen ?? false);
   const [isConvertPending, startConvertTransition] = useTransition();
   const project = projects.find((p) => p.id === projectId) ?? null;
@@ -276,6 +289,22 @@ export function IdeaDetailDialog({
               >
                 {data.title}
               </DialogTitle>
+              <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
+                <Avatar size="sm" className="size-5 ring-1 ring-border">
+                  <AvatarFallback className="text-[0.55rem]">{getInitials(creatorName)}</AvatarFallback>
+                </Avatar>
+                <span>
+                  <span className="font-medium text-foreground/85">{creatorName}</span> oluşturdu
+                  {createdAt && <> · {formatDay(createdAt)}</>}
+                </span>
+                {showLastEdit && (
+                  <span title={new Date(lastEdit.at).toLocaleString("tr-TR")}>
+                    · Son düzenleme:{" "}
+                    <span className="font-medium text-foreground/85">{memberName(lastEdit.by)}</span>,{" "}
+                    {formatDay(lastEdit.at)} (v{lastEdit.versionNumber})
+                  </span>
+                )}
+              </p>
               <div className="flex flex-wrap items-center gap-1.5">
                 <Badge variant="outline">Etki: {IMPACT_EFFORT_LABELS[data.impactScore ?? "MEDIUM"]}</Badge>
                 <Badge variant="outline">Efor: {IMPACT_EFFORT_LABELS[data.effortScore ?? "MEDIUM"]}</Badge>
@@ -620,4 +649,8 @@ export function IdeaDetailDialog({
       </AlertDialog>
     </>
   );
+}
+
+function formatDay(value: string) {
+  return new Date(value).toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" });
 }

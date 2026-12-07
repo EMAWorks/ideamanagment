@@ -34,6 +34,7 @@ export function IdeaCard({
   voteCount,
   hasVoted,
   createdBy,
+  createdAt,
   commentCount,
   currentUserId,
   canManageContent,
@@ -54,6 +55,7 @@ export function IdeaCard({
   voteCount: number;
   hasVoted: boolean;
   createdBy: string;
+  createdAt?: string;
   commentCount: number;
   currentUserId: string;
   canManageContent: boolean;
@@ -281,6 +283,8 @@ export function IdeaCard({
       projectId={projectId}
       projects={projects}
       createdBy={createdBy}
+      createdAt={createdAt}
+      lastEdit={{ by: version.created_by, at: version.created_at, versionNumber: version.version_number }}
       initialCommentCount={commentCount}
       currentUserId={currentUserId}
       canManageContent={canManageContent}

@@ -54,6 +54,7 @@ export default async function WorkspaceBoardPage({
   const voteCountByIdea: Record<string, number> = {};
   const hasVotedByIdea: Record<string, boolean> = {};
   const createdByIdea: Record<string, string> = {};
+  const createdAtByIdea: Record<string, string> = {};
   const commentCountByIdea: Record<string, number> = {};
   const cancellationReasonByIdea: Record<string, string | null> = {};
   for (const idea of ideas) {
@@ -66,6 +67,7 @@ export default async function WorkspaceBoardPage({
     voteCountByIdea[idea.id] = idea.idea_votes.length;
     hasVotedByIdea[idea.id] = idea.idea_votes.some((v) => v.user_id === user!.id);
     createdByIdea[idea.id] = idea.created_by;
+    createdAtByIdea[idea.id] = idea.created_at;
     commentCountByIdea[idea.id] = idea.comments.filter((c) => !c.deleted_at).length;
     cancellationReasonByIdea[idea.id] = idea.cancellation_reason;
   }
@@ -156,6 +158,7 @@ export default async function WorkspaceBoardPage({
         voteCountByIdea={voteCountByIdea}
         hasVotedByIdea={hasVotedByIdea}
         createdByIdea={createdByIdea}
+        createdAtByIdea={createdAtByIdea}
         commentCountByIdea={commentCountByIdea}
         cancellationReasonByIdea={cancellationReasonByIdea}
         currentUserId={user!.id}
