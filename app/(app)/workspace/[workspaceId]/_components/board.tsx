@@ -57,6 +57,7 @@ export function Board(props: {
   hasVotedByIdea: Record<string, boolean>;
   createdByIdea: Record<string, string>;
   commentCountByIdea: Record<string, number>;
+  cancellationReasonByIdea: Record<string, string | null>;
   currentUserId: string;
   members: Member[];
   tags: Tag[];
@@ -92,6 +93,7 @@ function BoardInner({
   hasVotedByIdea,
   createdByIdea,
   commentCountByIdea,
+  cancellationReasonByIdea,
   currentUserId,
   members,
   tags,
@@ -112,6 +114,7 @@ function BoardInner({
   hasVotedByIdea: Record<string, boolean>;
   createdByIdea: Record<string, string>;
   commentCountByIdea: Record<string, number>;
+  cancellationReasonByIdea: Record<string, string | null>;
   currentUserId: string;
   members: Member[];
   tags: Tag[];
@@ -467,6 +470,7 @@ function BoardInner({
               hasVotedByIdea={hasVotedByIdea}
               createdByIdea={createdByIdea}
               commentCountByIdea={commentCountByIdea}
+              cancellationReasonByIdea={cancellationReasonByIdea}
               currentUserId={currentUserId}
               members={members}
               tags={tags}

@@ -40,7 +40,7 @@ const ACTION_GROUPS: { value: ActivityActionGroup; label: string; types: string[
   { value: "comments", label: "Yorumlar", types: ["comment_added"] },
   { value: "tags", label: "Etiket işlemleri", types: ["tag_created", "tag_deleted", "idea_tags_updated"] },
   { value: "columns", label: "Kolon işlemleri", types: ["column_created", "column_deleted"] },
-  { value: "members", label: "Üye işlemleri", types: ["member_joined"] },
+  { value: "members", label: "Üye işlemleri", types: ["member_joined", "invite_sent", "workspace_created"] },
   { value: "archives", label: "Arşiv işlemleri", types: ["idea_archived", "project_archived"] },
 ];
 
@@ -57,6 +57,8 @@ const ACTIVITY_ICONS = {
   tag_deleted: Trash2Icon,
   idea_tags_updated: TagsIcon,
   member_joined: UsersIcon,
+  invite_sent: UsersIcon,
+  workspace_created: LayoutGridIcon,
   project_created: FolderKanbanIcon,
   project_deleted: Trash2Icon,
   idea_project_updated: FolderKanbanIcon,

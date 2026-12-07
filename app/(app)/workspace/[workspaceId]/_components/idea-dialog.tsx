@@ -2,11 +2,12 @@
 
 import { useId, useRef, useState, useTransition, type DragEvent, type ReactElement } from "react";
 import { toast } from "sonner";
-import { LightbulbIcon, LoaderCircleIcon, UploadIcon, XIcon } from "lucide-react";
+import { LightbulbIcon, LoaderCircleIcon, UploadIcon, XIcon, ChevronDownIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -30,6 +31,14 @@ import { setIdeaProject } from "@/app/actions/projectActions";
 import { IMPACT_EFFORT_LABELS, type ImpactEffortLevel } from "@/lib/status";
 import { MAX_ATTACHMENT_SIZE, formatFileSize } from "@/lib/attachment-client";
 import { FEATURES } from "@/lib/features";
+import {
+  CANVAS_BLOCKS,
+  CANVAS_MAX_LENGTH,
+  readCanvas,
+  type CanvasBlockKey,
+  type CanvasJsonKey,
+  type IdeaCanvas,
+} from "@/lib/lean-canvas";
 import type { Database } from "@/lib/types/database.types";
 
 type Project = Database["public"]["Tables"]["projects"]["Row"];
@@ -76,6 +85,9 @@ export function IdeaDialog(props: IdeaDialogProps) {
   const [effortScore, setEffortScore] = useState<ImpactEffortLevel>(
     initial?.effortScore ?? "MEDIUM"
   );
+  const [canvas, setCanvas] = useState<IdeaCanvas>(() => readCanvas(initial?.canvas));
+  const [changeNote, setChangeNote] = useState("");
+  const [isPivot, setIsPivot] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [submitStage, setSubmitStage] = useState<"saving" | "uploading" | null>(null);
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
@@ -93,6 +105,9 @@ export function IdeaDialog(props: IdeaDialogProps) {
     setTargetAudience(fresh?.targetAudience ?? "");
     setImpactScore(fresh?.impactScore ?? "MEDIUM");
     setEffortScore(fresh?.effortScore ?? "MEDIUM");
+    setCanvas(readCanvas(fresh?.canvas));
+    setChangeNote("");
+    setIsPivot(false);
     setStagedFiles([]);
     setProjectId(initialProjectId);
   }
@@ -130,6 +145,18 @@ export function IdeaDialog(props: IdeaDialogProps) {
     }
   }
 
+  function canvasFieldValue(key: CanvasBlockKey) {
+    if (key === "problem") return problemStatement;
+    if (key === "customer_segments") return targetAudience;
+    return canvas[key] ?? "";
+  }
+
+  function setCanvasFieldValue(key: CanvasBlockKey, value: string) {
+    if (key === "problem") setProblemStatement(value);
+    else if (key === "customer_segments") setTargetAudience(value);
+    else setCanvas((prev) => ({ ...prev, [key as CanvasJsonKey]: value }));
+  }
+
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     const versionData: IdeaVersionData = {
@@ -139,6 +166,7 @@ export function IdeaDialog(props: IdeaDialogProps) {
       targetAudience: targetAudience || null,
       impactScore,
       effortScore,
+      canvas,
     };
 
     startTransition(async () => {
@@ -173,7 +201,10 @@ export function IdeaDialog(props: IdeaDialogProps) {
             }
           }
         } else {
-          await updateIdea(props.ideaId, versionData);
+          await updateIdea(props.ideaId, versionData, {
+            note: changeNote.trim() || undefined,
+            isPivot,
+          });
           if (projectId !== initialProjectId) {
             try {
               await setIdeaProject(props.ideaId, projectId);
@@ -181,7 +212,7 @@ export function IdeaDialog(props: IdeaDialogProps) {
               toast.error(err instanceof Error ? err.message : "Proje güncellenemedi");
             }
           }
-          toast.success("Fikir güncellendi (yeni versiyon oluşturuldu)");
+          toast.success(isPivot ? "Pivot kaydedildi (yeni versiyon)" : "Fikir güncellendi (yeni versiyon oluşturuldu)");
         }
         onOpenChange(false);
       } catch (err) {
@@ -197,7 +228,7 @@ export function IdeaDialog(props: IdeaDialogProps) {
       {props.trigger && (
         <DialogTrigger render={props.trigger} nativeButton={props.mode === "create"} />
       )}
-      <DialogContent className="max-h-[calc(100dvh-1rem)] overflow-x-hidden overflow-y-auto bg-gradient-to-br from-popover via-popover to-primary/[0.025] sm:max-h-[calc(100dvh-1.5rem)] sm:max-w-lg">
+      <DialogContent className="max-h-[calc(100dvh-1rem)] overflow-x-hidden overflow-y-auto bg-gradient-to-br from-popover via-popover to-primary/[0.025] sm:max-h-[calc(100dvh-1.5rem)] sm:max-w-2xl">
         <span
           aria-hidden
           className="pointer-events-none absolute inset-x-16 top-0 h-px bg-gradient-to-r from-transparent via-primary/75 to-transparent"
@@ -219,8 +250,8 @@ export function IdeaDialog(props: IdeaDialogProps) {
                 </DialogTitle>
                 <DialogDescription>
                   {props.mode === "create"
-                    ? "Fikrin özünü yazın; bağlam ve öncelik bilgileriyle güçlendirin."
-                    : "Fikrin güncel içeriğini ve değerlendirme bilgilerini düzenleyin."}
+                    ? "Fikrin özünü yazın; Lean Canvas bloklarını bildikleriniz kadar doldurun."
+                    : "Her kayıt yeni bir versiyon olur; önceki hâli geçmişte kalır."}
                 </DialogDescription>
               </div>
             </div>
@@ -246,10 +277,10 @@ export function IdeaDialog(props: IdeaDialogProps) {
             <section className="flex min-w-0 flex-col gap-3 rounded-xl border border-border/60 bg-muted/15 p-2.5">
               <div>
                 <p className="text-xs font-semibold tracking-[0.06em] text-primary uppercase">
-                  Bağlam
+                  Lean Canvas
                 </p>
                 <p className="mt-1 hidden text-xs text-muted-foreground sm:block">
-                  Problemi ve bu fikirden etkilenecek kitleyi netleştirin.
+                  Boş bloklar sorun değil; kanvas her versiyonda olgunlaşır ve değişiklikler geçmişte karşılaştırılabilir.
                 </p>
               </div>
               <div className="flex min-w-0 flex-col gap-1.5">
@@ -274,51 +305,60 @@ export function IdeaDialog(props: IdeaDialogProps) {
                 </Select>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <Label htmlFor={`${fieldId}-problem`}>Problem Tanımı</Label>
-              <Textarea
-                id={`${fieldId}-problem`}
-                value={problemStatement}
-                onChange={(e) => setProblemStatement(e.target.value)}
-                placeholder={
-                  selectedProject?.problem_statement
-                    ? `Proje varsayılanı (${selectedProject.name}): ${selectedProject.problem_statement}`
-                    : undefined
-                }
-                className="min-h-14 resize-none"
-              />
-              {selectedProject?.problem_statement && !problemStatement && (
-                <p className="text-[0.7rem] text-muted-foreground">
-                  Boş bırakırsanız &apos;{selectedProject.name}&apos; projesinin tanımı kullanılır.
-                </p>
-              )}
-            </div>
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <Label htmlFor={`${fieldId}-audience`}>Hedef Kitle</Label>
-              <Textarea
-                id={`${fieldId}-audience`}
-                value={targetAudience}
-                onChange={(e) => setTargetAudience(e.target.value)}
-                placeholder={
-                  selectedProject?.target_audience
-                    ? `Proje varsayılanı (${selectedProject.name}): ${selectedProject.target_audience}`
-                    : undefined
-                }
-                className="min-h-14 resize-none"
-              />
-              {selectedProject?.target_audience && !targetAudience && (
-                <p className="text-[0.7rem] text-muted-foreground">
-                  Boş bırakırsanız &apos;{selectedProject.name}&apos; projesinin tanımı kullanılır.
-                </p>
-              )}
-            </div>
+                {CANVAS_BLOCKS.map((block) => (
+                  <CanvasField
+                    key={block.key}
+                    id={`${fieldId}-${block.key}`}
+                    blockKey={block.key}
+                    label={block.label}
+                    hint={block.hint}
+                    sub={block.sub}
+                    value={canvasFieldValue(block.key)}
+                    onChange={(value) => setCanvasFieldValue(block.key, value)}
+                    projectName={selectedProject?.name}
+                    projectDefault={
+                      block.key === "problem"
+                        ? selectedProject?.problem_statement
+                        : block.key === "customer_segments"
+                          ? selectedProject?.target_audience
+                          : null
+                    }
+                  />
+                ))}
               </div>
             </section>
-            <section className="rounded-xl border border-border/60 bg-gradient-to-r from-muted/20 to-primary/[0.035] p-2.5">
-              <p className="mb-2 text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">
-                Değerlendirme
-              </p>
-            <div className="grid grid-cols-2 gap-3">
+            {props.mode === "edit" && (
+              <section className="flex min-w-0 flex-col gap-2 rounded-xl border border-primary/25 bg-primary/[0.035] p-2.5">
+                <Label htmlFor={`${fieldId}-change-note`}>Bu değişikliğin nedeni</Label>
+                <Textarea
+                  id={`${fieldId}-change-note`}
+                  value={changeNote}
+                  onChange={(e) => setChangeNote(e.target.value)}
+                  maxLength={1000}
+                  placeholder="Ör. 12 görüşmenin 9'unda bireysel kullanıcılar ödeme niyeti göstermedi; segmenti kuluçka merkezlerine çevirdik."
+                  className="min-h-14 resize-none"
+                />
+                <label className="flex cursor-pointer items-start gap-2 text-sm">
+                  <Checkbox
+                    checked={isPivot}
+                    onCheckedChange={(checked) => setIsPivot(checked === true)}
+                    className="mt-0.5"
+                  />
+                  <span>
+                    Bu bir pivot
+                    <span className="block text-xs text-muted-foreground">
+                      Problem, segment ya da çözümde yön değişikliği. Geçmişte ayrıca işaretlenir.
+                    </span>
+                  </span>
+                </label>
+              </section>
+            )}
+            <details className="group rounded-xl border border-border/60 bg-gradient-to-r from-muted/20 to-primary/[0.035] p-2.5">
+              <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+                Önceliklendirme (isteğe bağlı)
+                <ChevronDownIcon className="size-3.5 transition-transform group-open:rotate-180" />
+              </summary>
+            <div className="mt-2 grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
                 <Label>Etki</Label>
                 <Select
@@ -356,7 +396,7 @@ export function IdeaDialog(props: IdeaDialogProps) {
                 </Select>
               </div>
             </div>
-            </section>
+            </details>
 
             {props.mode === "create" && FEATURES.attachments && (
               <section className="flex flex-col gap-1.5 rounded-xl border border-border/60 bg-muted/10 p-2.5">
@@ -436,5 +476,51 @@ export function IdeaDialog(props: IdeaDialogProps) {
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function CanvasField({
+  id,
+  blockKey,
+  label,
+  hint,
+  sub,
+  value,
+  onChange,
+  projectName,
+  projectDefault,
+}: {
+  id: string;
+  blockKey: CanvasBlockKey;
+  label: string;
+  hint: string;
+  sub?: boolean;
+  value: string;
+  onChange: (value: string) => void;
+  projectName?: string;
+  projectDefault?: string | null;
+}) {
+  return (
+    <div className={sub ? "flex min-w-0 flex-col gap-1.5 sm:border-l sm:border-dashed sm:pl-3" : "flex min-w-0 flex-col gap-1.5"}>
+      <Label htmlFor={id} className={sub ? "text-muted-foreground" : undefined}>
+        {label}
+      </Label>
+      <Textarea
+        id={id}
+        data-canvas-block={blockKey}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        maxLength={CANVAS_MAX_LENGTH}
+        placeholder={
+          projectDefault ? `Proje varsayılanı (${projectName}): ${projectDefault}` : hint
+        }
+        className="min-h-14 resize-none"
+      />
+      {projectDefault && !value && (
+        <p className="text-[0.7rem] text-muted-foreground">
+          Boş bırakırsanız &apos;{projectName}&apos; projesinin tanımı kullanılır.
+        </p>
+      )}
+    </div>
   );
 }

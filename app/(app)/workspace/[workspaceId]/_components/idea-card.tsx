@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TiptapContentView } from "@/components/editor/tiptap-content-view";
 import { toggleIdeaVote } from "@/app/actions/ideaActions";
-import { IMPACT_EFFORT_LABELS, tagColorClasses } from "@/lib/status";
+import { tagColorClasses } from "@/lib/status";
+import { canvasCompleteness, canvasValues, readCanvas } from "@/lib/lean-canvas";
 import { IdeaDetailDialog } from "./idea-detail-dialog";
 import { getInitials } from "@/lib/user-display";
 import { useIdeaPresence } from "@/lib/hooks/use-idea-presence";
@@ -42,6 +43,7 @@ export function IdeaCard({
   defaultOpen,
   hideIdea,
   showIdea,
+  cancellationReason,
 }: {
   workspaceId: string;
   version: IdeaVersion;
@@ -61,6 +63,8 @@ export function IdeaCard({
   defaultOpen?: boolean;
   hideIdea: (ideaId: string) => void;
   showIdea: (ideaId: string) => void;
+  /** Yalnızca kart iptal (vazgeçildi) kolonundayken verilir. */
+  cancellationReason?: string | null;
 }) {
   const router = useRouter();
   const [isVotePending, startVoteTransition] = useTransition();
@@ -76,6 +80,7 @@ export function IdeaCard({
   const displayedHasVoted = isVotePending ? !hasVoted : hasVoted;
   const presence = useIdeaPresence(version.idea_id);
   const activePresence = presence.find((p) => p.action === "editing") ?? presence[0];
+  const completeness = canvasCompleteness(canvasValues(version));
 
   function onVoteClick(e: React.MouseEvent) {
     e.preventDefault();
@@ -129,6 +134,15 @@ export function IdeaCard({
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-2.5">
+        {cancellationReason && (
+          <p
+            className="line-clamp-2 rounded-lg border border-destructive/25 bg-destructive/[0.05] px-2.5 py-1.5 text-xs leading-relaxed text-foreground/85"
+            title={cancellationReason}
+          >
+            <span className="font-semibold text-destructive">Vazgeçildi: </span>
+            {cancellationReason}
+          </p>
+        )}
         {version.content && (
           <div className="rounded-lg border border-border/50 bg-background/35 px-2.5 py-2 shadow-[0_1px_0_rgb(255_255_255/0.02)_inset]">
             <TiptapContentView
@@ -190,21 +204,21 @@ export function IdeaCard({
         </div>
         <div className="-mx-3 -mb-3 mt-0.5 flex items-center justify-between gap-2 border-t border-border/60 bg-muted/20 px-3 py-2.5">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex flex-col">
+            <span className="flex flex-col" title={`Lean Canvas: ${completeness.filled}/${completeness.total} blok dolu`}>
               <span className="text-[0.58rem] leading-none font-medium tracking-[0.08em] text-muted-foreground/60 uppercase">
-                Etki
+                Kanvas
               </span>
-              <strong className="mt-1 text-[0.7rem] leading-none font-semibold text-foreground/90">
-                {IMPACT_EFFORT_LABELS[version.impact_score ?? "MEDIUM"]}
+              <strong className="mt-1 text-[0.7rem] leading-none font-semibold tabular-nums text-foreground/90">
+                {completeness.filled}/{completeness.total}
               </strong>
             </span>
             <span aria-hidden className="h-5 w-px bg-border/70" />
-            <span className="flex flex-col">
+            <span className="flex flex-col" title={`${version.version_number}. versiyon`}>
               <span className="text-[0.58rem] leading-none font-medium tracking-[0.08em] text-muted-foreground/60 uppercase">
-                Efor
+                Versiyon
               </span>
-              <strong className="mt-1 text-[0.7rem] leading-none font-semibold text-foreground/90">
-                {IMPACT_EFFORT_LABELS[version.effort_score ?? "MEDIUM"]}
+              <strong className="mt-1 text-[0.7rem] leading-none font-semibold tabular-nums text-foreground/90">
+                v{version.version_number}
               </strong>
             </span>
           </div>
@@ -259,7 +273,9 @@ export function IdeaCard({
         targetAudience: version.target_audience,
         impactScore: version.impact_score ?? "MEDIUM",
         effortScore: version.effort_score ?? "MEDIUM",
+        canvas: readCanvas(version.canvas),
       }}
+      cancellationReason={cancellationReason}
       assigneeId={assigneeId}
       ideaTags={ideaTags}
       projectId={projectId}

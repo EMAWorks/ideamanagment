@@ -8,8 +8,9 @@ import {
   PencilIcon,
   Trash2Icon,
   HistoryIcon,
-  TargetIcon,
   MessageSquareIcon,
+  BanIcon,
+  LayoutGridIcon,
   UserIcon,
   FolderKanbanIcon,
   SproutIcon,
@@ -64,6 +65,8 @@ import { VersionHistoryDialog } from "./version-history-dialog";
 import { CommentsPanel } from "./comments-panel";
 import { TagPicker } from "./tag-picker";
 import { IdeaAttachmentsSection } from "./idea-attachments-section";
+import { LeanCanvasGrid, CanvasText } from "./lean-canvas-grid";
+import { canvasCompleteness, canvasValues } from "@/lib/lean-canvas";
 import type { getWorkspaceMembers } from "@/app/actions/workspaceActions";
 import type { Database } from "@/lib/types/database.types";
 
@@ -92,6 +95,7 @@ export function IdeaDetailDialog({
   trigger,
   hideIdea,
   showIdea,
+  cancellationReason,
 }: {
   workspaceId: string;
   ideaId: string;
@@ -111,6 +115,8 @@ export function IdeaDetailDialog({
   trigger: ReactElement;
   hideIdea: (ideaId: string) => void;
   showIdea: (ideaId: string) => void;
+  /** Yalnızca fikir şu an iptal (vazgeçildi) durumundaysa verilir. */
+  cancellationReason?: string | null;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -123,6 +129,12 @@ export function IdeaDetailDialog({
   const effectiveTargetAudience = data.targetAudience || project?.target_audience || null;
   const usesProjectProblemStatement = !data.problemStatement && Boolean(project?.problem_statement);
   const usesProjectTargetAudience = !data.targetAudience && Boolean(project?.target_audience);
+  const canvas = canvasValues({
+    problem_statement: effectiveProblemStatement,
+    target_audience: effectiveTargetAudience,
+    canvas: data.canvas,
+  });
+  const completeness = canvasCompleteness(canvas);
   // Bildirim/direkt link tıklamaları client-side navigasyonla aynı sayfaya
   // sadece ?idea= query'sini değiştirerek gelir — board/column/card ağacı
   // yeniden mount olmadığı için useState'in ilk mount değeri güncellenmez.
@@ -254,7 +266,7 @@ export function IdeaDetailDialog({
         <DialogTrigger render={trigger} nativeButton={false} />
         <DialogContent
           showCloseButton
-          className="grid h-[85dvh] max-h-[85dvh] w-full grid-rows-[auto_1fr] gap-0 overflow-hidden p-0 sm:max-w-4xl"
+          className="grid h-[85dvh] max-h-[85dvh] w-full grid-rows-[auto_1fr] gap-0 overflow-hidden p-0 sm:max-w-4xl lg:max-w-6xl"
         >
           <DialogHeader className="min-w-0 flex-col items-start justify-between gap-3 overflow-hidden border-b bg-muted/30 px-5 py-4 pr-12 sm:flex-row">
             <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -453,41 +465,50 @@ export function IdeaDetailDialog({
 
             <ScrollArea className="min-h-0 min-w-0">
               <div className="flex min-w-0 flex-col gap-6 p-4 sm:p-6">
-                {effectiveProblemStatement && (
-                  <section className="flex flex-col gap-1.5">
-                    <h3 className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                      Problem Tanımı
-                      {usesProjectProblemStatement && (
-                        <Badge variant="outline" className="h-4.5 px-1.5 text-[0.6rem] font-normal normal-case">
-                          {project?.name}&apos;den
-                        </Badge>
-                      )}
-                    </h3>
-                    <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
-                      {effectiveProblemStatement}
-                    </p>
+                {cancellationReason && (
+                  <section className="flex gap-2.5 rounded-lg border border-destructive/25 bg-destructive/[0.05] p-3">
+                    <BanIcon className="mt-0.5 size-4 shrink-0 text-destructive" />
+                    <div className="min-w-0">
+                      <h3 className="text-xs font-semibold tracking-wide text-destructive uppercase">
+                        Vazgeçme gerekçesi
+                      </h3>
+                      <p className="mt-1 text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">
+                        {cancellationReason}
+                      </p>
+                    </div>
                   </section>
                 )}
 
-                {effectiveTargetAudience && (
-                  <section className="flex flex-col gap-1.5">
+                <section className="flex flex-col gap-2">
+                  <div className="flex items-center justify-between gap-2">
                     <h3 className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                      <TargetIcon className="size-3.5" /> Hedef Kitle
-                      {usesProjectTargetAudience && (
-                        <Badge variant="outline" className="h-4.5 px-1.5 text-[0.6rem] font-normal normal-case">
+                      <LayoutGridIcon className="size-3.5" /> Lean Canvas
+                      <span className="font-normal normal-case tabular-nums">
+                        {completeness.filled}/{completeness.total} blok
+                      </span>
+                    </h3>
+                    {canEditIdea && completeness.filled < completeness.total && (
+                      <Button type="button" variant="ghost" size="xs" onClick={() => setEditOpen(true)}>
+                        <PencilIcon /> Kanvası doldur
+                      </Button>
+                    )}
+                  </div>
+                  <LeanCanvasGrid
+                    render={(key) => <CanvasText value={canvas[key]} />}
+                    badge={(key) =>
+                      (key === "problem" && usesProjectProblemStatement) ||
+                      (key === "customer_segments" && usesProjectTargetAudience) ? (
+                        <Badge variant="outline" className="h-4 px-1.5 text-[0.6rem] font-normal">
                           {project?.name}&apos;den
                         </Badge>
-                      )}
-                    </h3>
-                    <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
-                      {effectiveTargetAudience}
-                    </p>
-                  </section>
-                )}
+                      ) : null
+                    }
+                  />
+                </section>
 
                 <section className="flex flex-col gap-1.5">
                   <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                    İçerik
+                    Notlar
                   </h3>
                   <div className="min-w-0 overflow-hidden rounded-lg border bg-card p-4">
                     <TiptapContentView content={data.content} />
