@@ -10,7 +10,7 @@
 -- yakalamaz, yalnizca calisma zamaninda gorunur.
 
 BEGIN;
-SELECT plan(18);
+SELECT plan(22);
 
 -- ============================================================
 -- RPC imzalari tek mi?
@@ -175,6 +175,38 @@ SELECT is(
   (move_idea((SELECT (kayit).id FROM t_fikir), '00000000-0000-0000-0000-00000000e001')).cancellation_reason,
   'Pazar cok kucuk',
   'Iptal kolonundan cikarmak gerekceyi SILMIYOR'
+);
+
+-- ============================================================
+-- Asama gecmisi: olusturma, vazgecme ve yeniden ele alma kaydediliyor
+-- ============================================================
+SELECT is(
+  (SELECT count(*)::int FROM idea_stage_events WHERE idea_id = (SELECT (kayit).id FROM t_fikir)),
+  3,
+  'Olusturma ve iki tasima icin uc asama kaydi var'
+);
+
+SELECT is(
+  (SELECT reason FROM idea_stage_events
+    WHERE idea_id = (SELECT (kayit).id FROM t_fikir) AND to_status = 'CANCELLED'),
+  'Pazar cok kucuk',
+  'Vazgecme kaydi gerekceyi ve hedef asamayi tutuyor'
+);
+
+SELECT results_eq(
+  $$SELECT from_status::text, to_column_id, reason FROM idea_stage_events
+    WHERE idea_id = (SELECT (kayit).id FROM t_fikir)
+    ORDER BY created_at DESC, from_status NULLS LAST LIMIT 1$$,
+  $$VALUES ('CANCELLED'::text, '00000000-0000-0000-0000-00000000e001'::uuid, NULL::text)$$,
+  'Yeniden ele alma kaydi iptalden geldigini tutuyor, eski gerekceyi tasimiyor'
+);
+
+SELECT throws_ok(
+  $$INSERT INTO idea_stage_events (idea_id, workspace_id) VALUES
+    ((SELECT (kayit).id FROM t_fikir), '00000000-0000-0000-0000-00000000c001')$$,
+  '42501',
+  NULL,
+  'Kullanici asama gecmisine elle kayit ekleyemiyor'
 );
 
 -- ============================================================

@@ -207,6 +207,80 @@ export type Database = {
           },
         ]
       }
+      idea_stage_events: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          from_column_id: string | null
+          from_column_title: string | null
+          from_status: Database["public"]["Enums"]["status_type"] | null
+          id: string
+          idea_id: string
+          reason: string | null
+          to_column_id: string | null
+          to_column_title: string | null
+          to_status: Database["public"]["Enums"]["status_type"] | null
+          workspace_id: string
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          from_column_id?: string | null
+          from_column_title?: string | null
+          from_status?: Database["public"]["Enums"]["status_type"] | null
+          id?: string
+          idea_id: string
+          reason?: string | null
+          to_column_id?: string | null
+          to_column_title?: string | null
+          to_status?: Database["public"]["Enums"]["status_type"] | null
+          workspace_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          from_column_id?: string | null
+          from_column_title?: string | null
+          from_status?: Database["public"]["Enums"]["status_type"] | null
+          id?: string
+          idea_id?: string
+          reason?: string | null
+          to_column_id?: string | null
+          to_column_title?: string | null
+          to_status?: Database["public"]["Enums"]["status_type"] | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "idea_stage_events_from_column_id_fkey"
+            columns: ["from_column_id"]
+            isOneToOne: false
+            referencedRelation: "kanban_columns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "idea_stage_events_idea_id_fkey"
+            columns: ["idea_id"]
+            isOneToOne: false
+            referencedRelation: "ideas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "idea_stage_events_to_column_id_fkey"
+            columns: ["to_column_id"]
+            isOneToOne: false
+            referencedRelation: "kanban_columns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "idea_stage_events_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       idea_tags: {
         Row: {
           idea_id: string

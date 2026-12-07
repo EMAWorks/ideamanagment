@@ -244,6 +244,33 @@ export async function getIdeaVersionHistory(ideaId: string) {
   }));
 }
 
+/** Fikrin aşama geçmişi (sütun geçişleri ve vazgeçme gerekçeleri), eskiden
+ * yeniye. Versiyonlar yalnızca içeriği tuttuğu için zaman çizelgesinde
+ * versiyonların arasına yerleştirilir. */
+export async function getIdeaStageEvents(ideaId: string) {
+  const id = ideaIdSchema.parse(ideaId);
+  const { supabase } = await requireUser();
+
+  const data = await withAuthRetry(async () => {
+    const { data, error } = await supabase
+      .from("idea_stage_events")
+      .select("id, from_column_title, from_status, to_column_title, to_status, reason, actor_id, created_at")
+      .eq("idea_id", id)
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    return data;
+  });
+
+  const profileById = await resolveAuthorProfiles(
+    data.flatMap((e) => (e.actor_id ? [e.actor_id] : []))
+  );
+
+  return data.map((e) => ({
+    ...e,
+    actorFullName: e.actor_id ? (profileById.get(e.actor_id)?.fullName ?? null) : null,
+  }));
+}
+
 export async function softDeleteIdea(ideaId: string) {
   const id = ideaIdSchema.parse(ideaId);
   const { supabase, user } = await requireUser();

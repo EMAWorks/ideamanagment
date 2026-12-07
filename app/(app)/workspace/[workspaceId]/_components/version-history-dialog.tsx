@@ -2,7 +2,7 @@
 
 import { useState, type ReactElement } from "react";
 import { toast } from "sonner";
-import { ArrowRightIcon, GitBranchIcon, QuoteIcon } from "lucide-react";
+import { ArrowRightIcon, BanIcon, GitBranchIcon, MoveRightIcon, QuoteIcon, RotateCcwIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,8 +20,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { getIdeaVersionHistory } from "@/app/actions/ideaActions";
-import { IMPACT_EFFORT_LABELS } from "@/lib/status";
+import { getIdeaStageEvents, getIdeaVersionHistory } from "@/app/actions/ideaActions";
+import { IMPACT_EFFORT_LABELS, STATUS_LABELS } from "@/lib/status";
 import {
   CANVAS_BLOCKS,
   CANVAS_BLOCK_LABELS,
@@ -33,6 +33,11 @@ import { cn } from "@/lib/utils";
 import { CanvasText, LeanCanvasGrid } from "./lean-canvas-grid";
 
 type VersionWithAuthor = Awaited<ReturnType<typeof getIdeaVersionHistory>>[number];
+type StageEvent = Awaited<ReturnType<typeof getIdeaStageEvents>>[number];
+
+type TimelineEntry =
+  | { kind: "version"; version: VersionWithAuthor; index: number }
+  | { kind: "stage"; event: StageEvent };
 
 type ExtraField = "title" | "content" | "impact_score" | "effort_score";
 type Field = CanvasBlockKey | ExtraField;
@@ -103,6 +108,60 @@ function DiffText({ before, after }: { before: string; after: string }) {
   );
 }
 
+function stageName(title: string | null, status: StageEvent["to_status"]) {
+  return title ?? (status ? STATUS_LABELS[status] : "Bilinmeyen aşama");
+}
+
+/** Fikir oluşturulurken açıldığı sütun da bir aşama kaydı olarak düşer; o
+ * kayıt ayrı satır yerine ilk versiyonun içinde gösterilir. */
+function isCreationEvent(e: StageEvent, firstVersion: VersionWithAuthor | undefined) {
+  if (!firstVersion || e.from_status || e.from_column_title) return false;
+  return Math.abs(new Date(e.created_at).getTime() - new Date(firstVersion.created_at).getTime()) < 5000;
+}
+
+function StageEventRow({ event }: { event: StageEvent }) {
+  const cancelled = event.to_status === "CANCELLED";
+  const revived = event.from_status === "CANCELLED" && !cancelled;
+  const Icon = cancelled ? BanIcon : revived ? RotateCcwIcon : MoveRightIcon;
+  const hasFrom = Boolean(event.from_column_title || event.from_status);
+  return (
+    <div
+      className={cn(
+        "mb-1.5 flex flex-col gap-1 rounded-lg border border-dashed px-2.5 py-1.5 text-xs",
+        cancelled ? "border-rose-500/40 bg-rose-500/[0.06]" : "bg-background/40"
+      )}
+    >
+      <span className="flex flex-wrap items-center gap-1 font-medium text-foreground/85">
+        <Icon className={cn("size-3.5 shrink-0", cancelled ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground")} />
+        {cancelled
+          ? "Vazgeçildi"
+          : revived
+            ? "Yeniden ele alındı"
+            : hasFrom
+              ? "Aşama değişti"
+              : "Aşamaya alındı"}
+      </span>
+      <span className="text-muted-foreground">
+        {hasFrom && (
+          <>
+            {stageName(event.from_column_title, event.from_status)}
+            {" → "}
+          </>
+        )}
+        <span className="font-medium text-foreground/80">{stageName(event.to_column_title, event.to_status)}</span>
+      </span>
+      {event.reason && (
+        <span className="border-l-2 border-rose-500/50 pl-2 leading-relaxed text-foreground/85 [overflow-wrap:anywhere]">
+          {event.reason}
+        </span>
+      )}
+      <span className="text-[0.7rem] text-muted-foreground">
+        {event.actorFullName ?? "Bilinmeyen kullanıcı"} · {formatDate(event.created_at)}
+      </span>
+    </div>
+  );
+}
+
 function PivotBadge() {
   return (
     <Badge className="gap-1 border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-300" variant="outline">
@@ -119,6 +178,7 @@ export function VersionHistoryDialog({
   trigger: ReactElement;
 }) {
   const [versions, setVersions] = useState<VersionWithAuthor[] | null>(null);
+  const [stageEvents, setStageEvents] = useState<StageEvent[]>([]);
   const [loading, setLoading] = useState(false);
   // versions en yeniden en eskiye sıralı; indeksler bu diziye göre.
   const [toIndex, setToIndex] = useState(0);
@@ -130,8 +190,9 @@ export function VersionHistoryDialog({
     setLoading(true);
     try {
       // Her açılışta tazele: başka biri arada yeni versiyon kaydetmiş olabilir.
-      const data = await getIdeaVersionHistory(ideaId);
+      const [data, events] = await Promise.all([getIdeaVersionHistory(ideaId), getIdeaStageEvents(ideaId)]);
       setVersions(data);
+      setStageEvents(events);
       setToIndex(0);
       setFromIndex(data.length > 1 ? 1 : 0);
     } catch (err) {
@@ -164,6 +225,31 @@ export function VersionHistoryDialog({
           .filter((v) => v.change_note || v.is_pivot)
       : [];
 
+  const firstVersion = versions?.[versions.length - 1];
+  const creationEvent = stageEvents.find((e) => isCreationEvent(e, firstVersion));
+  const laterEvents = stageEvents.filter((e) => e !== creationEvent);
+
+  // Versiyonlar ve aşama geçişleri tek çizelgede, yeniden eskiye.
+  const timeline: TimelineEntry[] = [
+    ...(versions ?? []).map((version, index) => ({ kind: "version" as const, version, index })),
+    ...laterEvents.map((event) => ({ kind: "stage" as const, event })),
+  ].sort((a, b) => {
+    const ta = new Date(a.kind === "version" ? a.version.created_at : a.event.created_at).getTime();
+    const tb = new Date(b.kind === "version" ? b.version.created_at : b.event.created_at).getTime();
+    return tb - ta;
+  });
+
+  // Karşılaştırılan iki versiyon arasında olan aşama geçişleri.
+  const stagesBetween =
+    comparing && from && to
+      ? laterEvents.filter((e) => {
+          const t = new Date(e.created_at).getTime();
+          const lo = Math.min(new Date(from.created_at).getTime(), new Date(to.created_at).getTime());
+          const hi = Math.max(new Date(from.created_at).getTime(), new Date(to.created_at).getTime());
+          return t > lo && t <= hi;
+        })
+      : [];
+
   return (
     <Dialog onOpenChange={onOpenChange}>
       <DialogTrigger render={trigger} />
@@ -171,7 +257,7 @@ export function VersionHistoryDialog({
         <DialogHeader className="gap-1.5 border-b px-5 py-4 pr-12">
           <DialogTitle>Versiyon geçmişi</DialogTitle>
           <DialogDescription>
-            Bir versiyon seçin; önceki versiyonla blok blok karşılaştırılır. Karar notları ve pivotlar zaman çizelgesinde görünür.
+            Bir versiyon seçin; önceki versiyonla blok blok karşılaştırılır. Karar notları, pivotlar ve aşama geçişleri (vazgeçme, yeniden ele alma) zaman çizelgesinde görünür.
           </DialogDescription>
         </DialogHeader>
 
@@ -184,7 +270,24 @@ export function VersionHistoryDialog({
           <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,11rem)_1fr] md:grid-cols-[18rem_1fr] md:grid-rows-1">
             {/* Zaman çizelgesi */}
             <ol className="min-h-0 overflow-y-auto border-b bg-muted/20 p-3 md:border-r md:border-b-0">
-              {versions.map((v, idx) => {
+              {timeline.map((entry, pos) => {
+                const isLast = pos === timeline.length - 1;
+                if (entry.kind === "stage") {
+                  return (
+                    <li key={entry.event.id} className="relative pl-5">
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "absolute top-3 left-[0.3rem] size-1.5 rounded-full",
+                          entry.event.to_status === "CANCELLED" ? "bg-rose-500" : "bg-muted-foreground/50"
+                        )}
+                      />
+                      {!isLast && <span aria-hidden className="absolute top-5 bottom-0 left-[0.55rem] w-px bg-border" />}
+                      <StageEventRow event={entry.event} />
+                    </li>
+                  );
+                }
+                const { version: v, index: idx } = entry;
                 const changes = changedFields(v, versions[idx + 1]);
                 const selected = idx === toIndex;
                 return (
@@ -196,7 +299,7 @@ export function VersionHistoryDialog({
                         v.is_pivot ? "border-amber-500" : selected ? "border-primary" : "border-muted-foreground/40"
                       )}
                     />
-                    {idx < versions.length - 1 && (
+                    {!isLast && (
                       <span aria-hidden className="absolute top-6 bottom-0 left-[0.55rem] w-px bg-border" />
                     )}
                     <button
@@ -227,7 +330,11 @@ export function VersionHistoryDialog({
                         </span>
                       )}
                       {idx === versions.length - 1 ? (
-                        <span className="text-[0.7rem] text-muted-foreground">Fikir oluşturuldu</span>
+                        <span className="text-[0.7rem] text-muted-foreground">
+                          Fikir oluşturuldu
+                          {creationEvent &&
+                            ` · ${stageName(creationEvent.to_column_title, creationEvent.to_status)} aşamasında`}
+                        </span>
                       ) : changes.length > 0 ? (
                         <span className="flex flex-wrap gap-1">
                           {changes.slice(0, 4).map((c) => (
@@ -301,11 +408,14 @@ export function VersionHistoryDialog({
                     </p>
                   )}
 
-                  {notesBetween.length > 0 && (
+                  {(notesBetween.length > 0 || stagesBetween.length > 0) && (
                     <section className="flex flex-col gap-2">
                       <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                         Bu aralıktaki kararlar
                       </h3>
+                      {[...stagesBetween].reverse().map((e) => (
+                        <StageEventRow key={e.id} event={e} />
+                      ))}
                       {notesBetween.map((v) => (
                         <div key={v.id} className="flex gap-2.5 rounded-lg border bg-card p-3">
                           <QuoteIcon className="mt-0.5 size-3.5 shrink-0 text-primary" />
