@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getDisplayName } from "@/lib/user-display";
+import type { Json } from "@/lib/types/database.types";
 
 export { getDisplayName };
 
@@ -126,6 +127,9 @@ export async function logActivity(
     ideaId?: string | null;
     type: string;
     message: string;
+    /** Metrikler için yapılandırılmış ayrıntı (ör. kart taşımada durumlar).
+     * Kişisel veri (e-posta, ad) konmamalı. */
+    meta?: Json;
   }
 ) {
   const { error } = await supabase.from("activity_log").insert({
@@ -134,6 +138,7 @@ export async function logActivity(
     idea_id: params.ideaId ?? null,
     type: params.type,
     message: params.message,
+    meta: params.meta ?? null,
   });
   if (error) throw error;
 }

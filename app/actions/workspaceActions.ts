@@ -33,6 +33,17 @@ export async function createWorkspace(title: string, templateId?: string, descri
 
   if (error) throw error;
 
+  // Metrik: ekibi kuran ile davetle katılanı ayırt etmek ve kohort
+  // (kuruluş haftası) hesaplamak için. Kayıt düşmezse ekip yine kurulmuş
+  // olur; kullanıcıya hata göstermeye değmez.
+  await logActivity(supabase, {
+    workspaceId: data.id,
+    actorId: user.id,
+    type: "workspace_created",
+    message: `${getDisplayName(user)}, '${input.title}' çalışma alanını kurdu.`,
+    meta: { template_id: input.templateId ?? null },
+  }).catch(() => undefined);
+
   return data;
 }
 
@@ -529,6 +540,14 @@ export async function sendWorkspaceInviteEmail(workspaceId: string, email: strin
   if (sendError) {
     throw new Error("E-posta gönderilemedi.");
   }
+
+  // Yalnızca sayım için; alıcının adresi kayda geçmez.
+  await logActivity(supabase, {
+    workspaceId: input.workspaceId,
+    actorId: user.id,
+    type: "invite_sent",
+    message: `${actorName} bir e-posta daveti gönderdi.`,
+  }).catch(() => undefined);
 
   return { success: true };
 }

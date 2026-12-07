@@ -10,7 +10,7 @@
 -- yakalamaz, yalnizca calisma zamaninda gorunur.
 
 BEGIN;
-SELECT plan(8);
+SELECT plan(18);
 
 -- ============================================================
 -- RPC imzalari tek mi?
@@ -29,8 +29,29 @@ SELECT is(
 
 SELECT is(
   (SELECT pg_get_function_identity_arguments(oid) FROM pg_proc WHERE proname = 'create_idea'),
-  '_workspace_id uuid, _column_id uuid, _title character varying, _content text, _problem_statement text, _target_audience text, _impact_score impact_effort_level, _effort_score impact_effort_level',
-  'create_idea imzasinda _content TEXT (jsonb degil)'
+  '_workspace_id uuid, _column_id uuid, _title character varying, _content text, _problem_statement text, _target_audience text, _impact_score impact_effort_level, _effort_score impact_effort_level, _canvas jsonb',
+  'create_idea imzasinda _content TEXT (jsonb degil), kanvas jsonb'
+);
+
+-- ============================================================
+-- Kanvas temizleme: yalnizca bilinen bloklar, bos olmayan metinler
+-- ============================================================
+SELECT is(
+  sanitize_idea_canvas('{"solution":"  Kanban  ","bilinmeyen":"x","channels":"","key_metrics":5}'::jsonb),
+  '{"solution":"Kanban"}'::jsonb,
+  'sanitize_idea_canvas bilinmeyen anahtari, bos metni ve metin olmayani atiyor'
+);
+
+SELECT is(
+  sanitize_idea_canvas('[1,2]'::jsonb),
+  '{}'::jsonb,
+  'sanitize_idea_canvas nesne olmayan girdide bos kanvas donuyor'
+);
+
+SELECT is(
+  char_length(sanitize_idea_canvas(jsonb_build_object('solution', repeat('a', 5000))) ->> 'solution'),
+  2000,
+  'sanitize_idea_canvas blok basina 2000 karakterle sinirliyor'
 );
 
 -- ============================================================
@@ -94,6 +115,75 @@ SELECT is(
   (SELECT count(*)::int FROM idea_versions WHERE idea_id = (SELECT (kayit).id FROM t_fikir)),
   2,
   'Eski versiyon korunuyor (gecmis silinmiyor)'
+);
+
+-- ============================================================
+-- Kanvas versiyonlaniyor, karar notu ve pivot kaydediliyor
+-- ============================================================
+CREATE TEMP TABLE t_pivot AS
+SELECT update_idea(
+  (SELECT (kayit).id FROM t_fikir),
+  'Ucuncu baslik',
+  'ucuncu icerik',
+  'Problem',
+  'Kulucka merkezleri',
+  'MEDIUM',
+  'MEDIUM',
+  '{"value_proposition":"Pivot izi","solution":"Versiyonlu kanvas"}'::jsonb,
+  '  12 gorusmenin 9unda odeme niyeti yoktu  ',
+  true
+) AS kayit;
+
+SELECT is(
+  (SELECT v.canvas FROM t_pivot p JOIN idea_versions v ON v.id = (p.kayit).current_version_id),
+  '{"value_proposition":"Pivot izi","solution":"Versiyonlu kanvas"}'::jsonb,
+  'update_idea kanvasi yeni versiyona yaziyor'
+);
+
+SELECT is(
+  (SELECT v.change_note FROM t_pivot p JOIN idea_versions v ON v.id = (p.kayit).current_version_id),
+  '12 gorusmenin 9unda odeme niyeti yoktu',
+  'update_idea karar notunu kirpip kaydediyor'
+);
+
+SELECT ok(
+  (SELECT v.is_pivot FROM t_pivot p JOIN idea_versions v ON v.id = (p.kayit).current_version_id),
+  'update_idea pivot isaretini kaydediyor'
+);
+
+SELECT is(
+  (SELECT v.canvas FROM idea_versions v WHERE v.idea_id = (SELECT (kayit).id FROM t_fikir) AND v.version_number = 2),
+  '{}'::jsonb,
+  'Onceki versiyonun kanvasi degismeden kaliyor'
+);
+
+-- ============================================================
+-- Vazgecme gerekcesi, fikir Iptal kolonundan cikinca silinmiyor
+-- ============================================================
+RESET ROLE;
+INSERT INTO kanban_columns (id, workspace_id, title, status_type, "order") VALUES
+ ('00000000-0000-0000-0000-00000000e002','00000000-0000-0000-0000-00000000c001','Vazgecildi','CANCELLED',1);
+SET LOCAL ROLE authenticated;
+
+SELECT is(
+  (move_idea((SELECT (kayit).id FROM t_fikir), '00000000-0000-0000-0000-00000000e002', 'Pazar cok kucuk')).cancellation_reason,
+  'Pazar cok kucuk',
+  'Iptal kolonuna tasima gerekceyi yaziyor'
+);
+
+SELECT is(
+  (move_idea((SELECT (kayit).id FROM t_fikir), '00000000-0000-0000-0000-00000000e001')).cancellation_reason,
+  'Pazar cok kucuk',
+  'Iptal kolonundan cikarmak gerekceyi SILMIYOR'
+);
+
+-- ============================================================
+-- Metrik gorunumleri istemci rollerine kapali
+-- ============================================================
+SELECT ok(
+  NOT has_schema_privilege('authenticated', 'metrics', 'USAGE')
+    AND NOT has_schema_privilege('anon', 'metrics', 'USAGE'),
+  'metrics semasi anon ve authenticated icin kapali'
 );
 
 SELECT * FROM finish();
