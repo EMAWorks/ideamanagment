@@ -19,7 +19,7 @@ const TABS = [
   {
     label: "Projeler",
     title: "Olgunlaşan fikir projeye dönüşür",
-    text: "Problem tanımı ve hedef kitle projeye taşınır; sonraki fikirler o projenin özellikleri olarak gelişir.",
+    text: "Problem ve müşteri segmenti projeye taşınır; sonraki fikirler o projenin özellikleri olarak gelişir.",
     light: projeLight,
     dark: projeDark,
     alt: "Proje sayfası: açıklama, ana problem tanımı, hedef kitle ve projeye bağlı fikirlerin listesi.",

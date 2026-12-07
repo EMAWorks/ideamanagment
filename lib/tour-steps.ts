@@ -51,7 +51,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: "new-idea",
     title: "Fikir eklemek",
-    body: "Kolonun altındaki “Fikir Ekle” ile başla. Başlık ve açıklama yeterli; istersen problemi, hedef kitleyi, etkiyi ve eforu da belirt ya da bir Markdown dosyası içe aktar.",
+    body: "Kolonun altındaki “Fikir Ekle” ile başla. Başlık yeterli; Lean Canvas bloklarını bildikçe doldur. Sonraki her düzenleme yeni bir versiyon olur, nedenini not düşebilirsin.",
     illustration: "new-idea",
   },
   {

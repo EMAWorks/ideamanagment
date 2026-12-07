@@ -12,7 +12,7 @@ import styles from "./landing.module.css";
 import panoLight from "@/public/landing/pano-light.webp";
 import panoDark from "@/public/landing/pano-dark.webp";
 
-const HEADLINE = "Ekibinizin fikirleri tek panoda, ilk nottan projeye kadar.";
+const HEADLINE = "Dağınık fikirler ve kaybolan pivot kararları, tek panoda.";
 
 const EXTRAS = [
   { icon: UsersIcon, title: "Roller", text: "Sahip, yönetici, üye ve izleyici; herkes yetkisi kadarını görür." },
@@ -50,7 +50,7 @@ export function LandingPage() {
               style={delay(0)}
             >
               <span className="size-1.5 rounded-full bg-primary" />
-              Ema Software · Ekipler için fikir yönetimi
+              Ema Software · Girişim ekipleri için fikir yönetimi
             </p>
             <h1 className="mt-5 max-w-4xl text-[2.35rem] leading-[1.08] font-semibold tracking-tight sm:text-6xl">
               {HEADLINE.split(" ").map((word, i) => (
@@ -65,9 +65,9 @@ export function LandingPage() {
               className={cn("mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground", styles.rise)}
               style={delay(450)}
             >
-              Fikir Kuluçkası; fikirleri toplamak, birlikte değerlendirmek ve olgunlaşanları projeye
-              dönüştürmek için bir çalışma alanı. Kimin neyi önerdiği, fikrin nasıl değiştiği ve hangi
-              kararın neden alındığı aynı yerde kalır.
+              Girişim ekipleri fikirlerini burada toplar, her fikrin Lean Canvas&apos;ını birlikte doldurur ve
+              doğrulananı projeye dönüştürür. Kanvas her değişiklikte yeni bir versiyon olur; neyin, kim
+              tarafından ve neden değiştiği görünür kalır.
             </p>
             <div className={cn("mt-9 flex flex-wrap items-center gap-3", styles.rise)} style={delay(580)}>
               <GoogleSignInButton />
@@ -100,8 +100,8 @@ export function LandingPage() {
           <section id="nasil-isliyor" className="scroll-mt-20 py-24 sm:py-32">
             <SectionHeading
               label="Nasıl işliyor"
-              title="Bir fikrin panodan projeye yolculuğu"
-              text="Fikirler kolonlar arasında ilerler; her aşamada ekip aynı kartın etrafında buluşur."
+              title="Bir fikrin ilk nottan doğrulanmış projeye yolculuğu"
+              text="Fikirler doğrulama aşamaları arasında ilerler; her aşamada ekip aynı kanvasın etrafında buluşur."
             />
             <Reveal className="mt-12 sm:mt-16" delay={100}>
               <FlowDemo />
@@ -114,17 +114,17 @@ export function LandingPage() {
             className="grid scroll-mt-20 items-center gap-12 border-t py-24 sm:py-32 lg:grid-cols-[5fr_6fr] lg:gap-16"
           >
             <div>
-              <SectionHeading label="Versiyon geçmişi" title="Bir fikrin nasıl olgunlaştığı kaybolmaz" />
+              <SectionHeading label="Versiyon geçmişi" title="Hangi kararın sizi bugüne getirdiği kaybolmaz" />
               <Reveal delay={100} className="mt-5 space-y-5 leading-relaxed text-muted-foreground">
                 <p>
-                  Fikirler ilk halleriyle kalmaz. Biri problemi netleştirir, bir başkası kapsamı daraltır,
-                  etki ve efor yeniden değerlendirilir. Her düzenleme yeni bir versiyon olarak saklanır;
-                  eskisinin üzerine yazılmaz.
+                  Kanvaslar ilk halleriyle kalmaz. Müşteri görüşmeleri segmenti değiştirir, değer önerisi
+                  keskinleşir, bazen fikir baştan pivot eder. Her düzenleme yeni bir versiyon olarak
+                  saklanır; eskisinin üzerine yazılmaz.
                 </p>
                 <ul className="space-y-2.5 border-l pl-4">
-                  <li>Kimin neyi ne zaman değiştirdiği, versiyonlar yan yana dizilerek görünür.</li>
-                  <li>Hangi alanın değiştiği her versiyonda işaretlidir.</li>
-                  <li>Bir kararın hangi düşünceden çıktığı sonradan da izlenebilir.</li>
+                  <li>İki versiyon seçilir, kanvas blok blok yan yana karşılaştırılır.</li>
+                  <li>Her değişikliğin nedeni not olarak kalır; pivotlar ayrıca işaretlenir.</li>
+                  <li>Vazgeçilen fikirler gerekçeleriyle saklanır.</li>
                 </ul>
                 <p>Yanlışlıkla silinen bir şey hemen geri alınır; biten fikirler silinmez, arşivlenir.</p>
               </Reveal>
@@ -138,7 +138,7 @@ export function LandingPage() {
           <section id="ozellikler" className="scroll-mt-20 border-t py-24 sm:py-32">
             <SectionHeading
               label="Özellikler"
-              title="Fikirden karara giden her şey tek çalışma alanında"
+              title="Fikirden doğrulanmış projeye giden her şey tek çalışma alanında"
             />
             <Reveal className="mt-12 sm:mt-16" delay={100}>
               <FeatureTabs />
@@ -170,7 +170,8 @@ export function LandingPage() {
                   İlk panonuzu kurmak birkaç dakika sürer.
                 </h2>
                 <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-                  Hazır bir şablon seçin, ekibinizi davet linkiyle çağırın ve ilk fikri ekleyin.
+                  Girişim Doğrulama şablonunu seçin, ekibinizi davet linkiyle çağırın ve ilk fikrin
+                  kanvasını doldurun.
                 </p>
                 <div className="mt-8">
                   <GoogleSignInButton />

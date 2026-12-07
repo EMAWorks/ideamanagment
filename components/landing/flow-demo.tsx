@@ -11,25 +11,25 @@ const STEP_MS = 4600;
 const STEPS = [
   {
     title: "Topla",
-    text: "Fikir bir başlıkla panoya düşer. Problem, hedef kitle, etki ve efor sonradan tamamlanır.",
+    text: "Fikir bir başlıkla panoya düşer. Lean Canvas blokları bildikçe doldurulur.",
   },
   {
     title: "Değerlendir",
-    text: "Ekip yorum yapar, oy verir, etiketler. Fikir kolonlar arasında aşama aşama ilerler.",
+    text: "Ekip yorum yapar, oy verir. Fikir problem doğrulamadan MVP'ye aşama aşama ilerler.",
   },
   {
     title: "Projeye dönüştür",
-    text: "Onaylanan fikir projeye dönüşür; sonraki fikirler o projenin özellikleri olarak gelişir.",
+    text: "Doğrulanan fikir projeye dönüşür; problem ve müşteri segmenti projeye taşınır.",
   },
 ];
 
 const COLUMNS = [
-  { name: "Taslak", dot: "bg-slate-400", cards: ["Haftalık özet e-postası", "Yüksek kontrast teması"] },
-  { name: "İncelemede", dot: "bg-amber-400", cards: ["Notları otomatik metne çevirme"] },
-  { name: "Onaylandı", dot: "bg-primary", cards: ["Portal üzerinden destek talebi"] },
+  { name: "Fikir", dot: "bg-slate-400", cards: ["Kampüs ikinci el pazarı", "Kafeler için artık gıda eşleştirme"] },
+  { name: "Problem doğrulama", dot: "bg-amber-400", cards: ["Serbest çalışanlara fatura asistanı"] },
+  { name: "MVP", dot: "bg-primary", cards: ["Kulüp etkinlikleri için bilet"] },
 ];
 
-const TITLE = "Toplantıda sesli not alma";
+const TITLE = "Kulüpler için ortak ekipman kiralama";
 
 /** "Nasıl işliyor": solda üç adım, sağda adımı canlandıran küçük bir pano.
  * Bir fikir kartı yazılır, ekip onu değerlendirir, sonra projeye dönüşür.
@@ -119,7 +119,7 @@ export function FlowDemo() {
 }
 
 function Board({ step, cycle }: { step: number; cycle: number }) {
-  // Hareket eden kartın kolonu: 0 Taslak, 1 İncelemede, 2 Onaylandı.
+  // Hareket eden kartın kolonu: 0 Fikir, 1 Problem doğrulama, 2 MVP.
   const col = step;
   return (
     <div
@@ -183,7 +183,7 @@ function Board({ step, cycle }: { step: number; cycle: number }) {
                 style={{ "--d": "500ms" } as React.CSSProperties}
               >
                 <span className="size-1.5 rounded-full bg-emerald-500" />
-                Proje: Sesli Notlar
+                Proje: Ekipman Paylaşımı
               </span>
             )}
             <p className="text-[11px] leading-snug font-semibold sm:text-[13px]">
@@ -196,13 +196,13 @@ function Board({ step, cycle }: { step: number; cycle: number }) {
             {step >= 1 && (
               <div className="mt-1.5 flex flex-wrap gap-1">
                 <Tag className="bg-primary/10 text-primary" delay={250}>
-                  Mobil
+                  Kampüs
                 </Tag>
                 <Tag
                   className="hidden bg-amber-500/15 text-amber-700 sm:inline-block dark:text-amber-300"
                   delay={350}
                 >
-                  Etki: Yüksek
+                  Kanvas 6/9
                 </Tag>
               </div>
             )}

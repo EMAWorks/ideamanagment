@@ -2,9 +2,9 @@
  * manifest aynı değerleri buradan okuyor. */
 export const SITE_NAME = "Fikir Kuluçkası";
 export const COMPANY_NAME = "Ema Software";
-export const SITE_TAGLINE = "Ekipler için fikir yönetimi";
+export const SITE_TAGLINE = "Girişim ekipleri için fikir ve Lean Canvas yönetimi";
 export const SITE_DESCRIPTION =
-  "Ekibinizin fikirlerini tek panoda toplayın, birlikte değerlendirin ve olgunlaşanları projeye dönüştürün. Her değişiklik versiyon geçmişinde kalır.";
+  "Girişim fikirlerinizi tek panoda toplayın, her fikrin Lean Canvas'ını versiyonlayın ve pivot kararlarınızı gerekçeleriyle izleyin. Doğrulanan fikir projeye dönüşür.";
 
 /** Canlıda NEXT_PUBLIC_APP_URL (ör. https://alanadiniz.com) olmalı; yoksa
  * paylaşım görseli ve canonical adresler localhost'u gösterir. */
