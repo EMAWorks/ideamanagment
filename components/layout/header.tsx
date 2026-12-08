@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LightbulbIcon } from "lucide-react";
+import { SITE_NAME } from "@/lib/site";
 import { UserMenu } from "@/components/layout/user-menu";
 import type { NotificationEventType } from "@/lib/notification-registry";
 
@@ -18,13 +19,13 @@ export function Header({
     <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b bg-background/90 px-3 backdrop-blur-md sm:px-4">
       <Link
         href="/workspaces"
-        aria-label="Fikir Kuluçkası ana sayfa"
+        aria-label={`${SITE_NAME} ana sayfa`}
         className="flex min-w-0 items-center gap-2 text-sm font-semibold"
       >
         <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
           <LightbulbIcon className="size-4" />
         </span>
-        <span className="truncate">Fikir Kuluçkası</span>
+        <span className="truncate">{SITE_NAME}</span>
       </Link>
       <div className="flex items-center gap-2">
         {children}
