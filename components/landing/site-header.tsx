@@ -1,9 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { LightbulbIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { COMPANY_NAME, SITE_NAME } from "@/lib/site";
 import { GoogleSignInButton } from "./google-sign-in-button";
+import { PivotizMark } from "./pivotiz-mark";
+import styles from "./landing.module.css";
+
+const NAV = [
+  { href: "#problem", label: "Problem" },
+  { href: "#nasil-calisir", label: "Nasıl çalışır" },
+  { href: "#karar-izi", label: "Karar izi" },
+  { href: "#kimler-icin", label: "Kimler için" },
+];
 
 /** Sayfanın üstüne yapışan başlık; sayfa kaydırılınca zemin ve çizgi alır. */
 export function SiteHeader() {
@@ -24,16 +33,25 @@ export function SiteHeader() {
       )}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
-        <a href="#" className="flex items-center gap-2.5">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <LightbulbIcon className="size-4" />
-          </span>
+        <a href="#" className="flex items-center gap-2.5 rounded-lg">
+          <PivotizMark />
           <span className="leading-tight">
-            <span className="block text-[0.95rem] font-semibold">Fikir Kuluçkası</span>
-            <span className="block text-[11px] text-muted-foreground">Ema Software</span>
+            <span className={cn("block text-[1.05rem] font-semibold", styles.display)}>{SITE_NAME}</span>
+            <span className="block text-[11px] text-muted-foreground">{COMPANY_NAME}</span>
           </span>
         </a>
-        <GoogleSignInButton label="Giriş yap" size="sm" variant="outline" />
+        <nav aria-label="Sayfa bölümleri" className="hidden items-center gap-1 md:flex">
+          {NAV.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors duration-200 hover:bg-card hover:text-foreground"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <GoogleSignInButton label="Giriş yap" size="sm" variant="outline" className="cursor-pointer rounded-lg" />
       </div>
     </header>
   );

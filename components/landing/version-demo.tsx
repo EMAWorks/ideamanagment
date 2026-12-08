@@ -79,7 +79,10 @@ export function VersionDemo() {
   const reducedMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [hovered, setHovered] = useState(false);
-  const playing = inView && !hovered && !reducedMotion;
+  const [focused, setFocused] = useState(false);
+  // Ziyaretçi bir versiyona tıkladıysa kendiliğinden ilerlemez.
+  const [stopped, setStopped] = useState(false);
+  const playing = inView && !hovered && !focused && !stopped && !reducedMotion;
 
   useEffect(() => {
     if (!playing) return;
@@ -97,7 +100,11 @@ export function VersionDemo() {
       ref={ref}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="rounded-xl border bg-card shadow-[0_1px_2px_rgb(0_0_0/0.05),0_24px_60px_-28px_rgb(0_0_0/0.3)]"
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+      }}
+      className="rounded-2xl border bg-card shadow-(--soft-shadow)"
     >
       <div className="border-b px-4 pt-4 pb-5 sm:px-6">
         <p className="text-xs font-medium text-muted-foreground">Lean Canvas · versiyon geçmişi</p>
@@ -114,11 +121,14 @@ export function VersionDemo() {
               <li key={i} className="flex flex-col items-center text-center">
                 <button
                   type="button"
-                  onClick={() => setIndex(i)}
+                  onClick={() => {
+                    setStopped(true);
+                    setIndex(i);
+                  }}
                   aria-label={`v${i + 1}: ${v.author}, ${v.date}`}
                   aria-current={i === index ? "true" : undefined}
                   className={cn(
-                    "flex size-8 items-center justify-center rounded-full border bg-card font-mono text-xs font-medium transition-all duration-500",
+                    "flex size-8 cursor-pointer items-center justify-center rounded-full border bg-card font-mono text-xs font-medium transition-all duration-500",
                     i === index
                       ? "scale-110 border-primary bg-primary text-primary-foreground"
                       : i < index

@@ -43,7 +43,10 @@ export function FlowDemo() {
   // Kart başa dönerken geri kaymasın: yeni bir kart olarak yeniden yazılsın.
   const [cycle, setCycle] = useState(0);
   const [hovered, setHovered] = useState(false);
-  const playing = inView && !hovered && !reducedMotion;
+  const [focused, setFocused] = useState(false);
+  // Ziyaretçi bir adıma tıkladıysa kendiliğinden ilerlemez.
+  const [stopped, setStopped] = useState(false);
+  const playing = inView && !hovered && !focused && !stopped && !reducedMotion;
 
   function goTo(next: number) {
     if (next === 0) setCycle((c) => c + 1);
@@ -56,6 +59,10 @@ export function FlowDemo() {
       className="grid items-center gap-10 lg:grid-cols-[4fr_7fr] lg:gap-14"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+      }}
     >
       <ol className="space-y-1">
         {STEPS.map((s, i) => {
@@ -64,7 +71,10 @@ export function FlowDemo() {
             <li key={s.title}>
               <button
                 type="button"
-                onClick={() => goTo(i)}
+                onClick={() => {
+                  setStopped(true);
+                  goTo(i);
+                }}
                 aria-current={active ? "step" : undefined}
                 className={cn(
                   "relative w-full rounded-lg px-4 py-3.5 text-left transition-colors",
@@ -123,7 +133,7 @@ function Board({ step, cycle }: { step: number; cycle: number }) {
   const col = step;
   return (
     <div
-      className="rounded-xl border bg-card p-3 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_24px_60px_-28px_rgb(0_0_0/0.3)] sm:p-4"
+      className="rounded-xl border bg-background p-3 sm:p-4"
       aria-hidden
     >
       <div className="relative grid grid-cols-3 gap-(--gap) [--gap:0.5rem] [--pad:0.5rem] [--slot:9rem] sm:[--gap:0.75rem] sm:[--pad:0.625rem] sm:[--slot:8.5rem]">

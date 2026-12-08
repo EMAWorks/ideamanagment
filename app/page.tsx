@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: SITE_DESCRIPTION,
   keywords: [
+    "pivotiz",
     "lean canvas",
     "lean canvas türkçe",
     "yalın kanvas",

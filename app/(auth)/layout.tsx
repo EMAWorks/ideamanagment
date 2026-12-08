@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LightbulbIcon } from "lucide-react";
+import { SITE_NAME } from "@/lib/site";
 
 /** Giriş ekranı. Buraya genellikle davet linkiyle gelen ya da oturumu
  * düşen kullanıcı düşüyor; amaç tanıtmak değil, hızlıca giriş. Ürünü
@@ -12,7 +13,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <LightbulbIcon className="size-4" />
           </span>
-          Fikir Kuluçkası
+          {SITE_NAME}
         </Link>
       </header>
       <main className="flex flex-1 items-center justify-center px-4 pb-16">

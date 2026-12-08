@@ -32,7 +32,7 @@ export type TourStep = {
 export const TOUR_STEPS: TourStep[] = [
   {
     id: "welcome",
-    title: "Fikir Kuluçkası'na hoş geldin",
+    title: "Pivotiz'e hoş geldin",
     body: "Ekibinin fikirlerini tek yerde toplayıp birlikte olgunlaştırdığı alan. Birkaç adımda nasıl çalıştığını gösterelim.",
     illustration: "welcome",
   },

@@ -2,7 +2,7 @@
 
 <img src="app/icon.svg" width="56" alt="" />
 
-# Fikir Kuluçkası
+# Pivotiz
 
 **Ekiplerin fikirlerini tek panoda topladığı, birlikte değerlendirdiği ve olgunlaşanları projeye dönüştürdüğü çalışma alanı.**
 
@@ -24,7 +24,7 @@
 
 Ekiplerde fikirler kaybolmaz, dağılır: biri toplantıda söyler, biri mesajlaşma uygulamasına yazar, biri not defterine alır. Birkaç hafta sonra "bunu kim önermişti, neden vazgeçmiştik?" sorusunun cevabı kimsede olmaz.
 
-Fikir Kuluçkası fikri, etrafındaki tartışmayı ve geçirdiği her değişikliği aynı yerde tutar.
+Pivotiz fikri, etrafındaki tartışmayı ve geçirdiği her değişikliği aynı yerde tutar.
 
 ## Özellikler
 
@@ -120,5 +120,5 @@ proxy.ts           Oturum kontrolü ve CSP
 ---
 
 <div align="center">
-<sub><b>Fikir Kuluçkası</b>, Ema Software tarafından geliştirilmiştir. © 2026 Ema Software, tüm hakları saklıdır. Ayrıntılar için <a href="LICENSE">LICENSE</a>.</sub>
+<sub><b>Pivotiz</b>, Ema Software tarafından geliştirilmiştir. © 2026 Ema Software, tüm hakları saklıdır. Ayrıntılar için <a href="LICENSE">LICENSE</a>.</sub>
 </div>
