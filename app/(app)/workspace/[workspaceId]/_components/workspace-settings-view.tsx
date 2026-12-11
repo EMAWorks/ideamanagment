@@ -14,6 +14,7 @@ import {
   TriangleAlertIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { FEATURES, type FeatureKey } from "@/lib/features";
 import { GeneralSettingsSection } from "./general-settings-section";
 import { MembersSettingsSection } from "./members-settings-section";
 import { ColumnsSettingsSection } from "./columns-settings-section";
@@ -32,17 +33,23 @@ type Project = Awaited<ReturnType<typeof getWorkspaceProjects>>[number];
 type ColumnRow = Database["public"]["Tables"]["kanban_columns"]["Row"];
 type WorkspaceRole = Database["public"]["Enums"]["workspace_role"];
 
-const SETTINGS_SECTIONS = [
+const ALL_SETTINGS_SECTIONS = [
   { id: "general", label: "Genel", icon: SettingsIcon },
   { id: "members", label: "Üyeler", icon: UsersIcon },
   { id: "columns", label: "Kolonlar", icon: LayoutGridIcon },
-  { id: "tags", label: "Etiketler", icon: TagIcon },
-  { id: "projects", label: "Projeler", icon: FolderKanbanIcon },
+  { id: "tags", label: "Etiketler", icon: TagIcon, feature: "tags" },
+  { id: "projects", label: "Projeler", icon: FolderKanbanIcon, feature: "projects" },
   { id: "invite", label: "Davet", icon: LinkIcon },
   { id: "danger", label: "Tehlikeli Alan", icon: TriangleAlertIcon },
-] as const;
+] as const satisfies readonly { id: string; label: string; icon: unknown; feature?: FeatureKey }[];
 
-type SectionId = (typeof SETTINGS_SECTIONS)[number]["id"];
+type SectionId = (typeof ALL_SETTINGS_SECTIONS)[number]["id"];
+
+/** Bayrağı kapalı özelliğin sekmesi listede yok; `?section=` ile doğrudan
+ * açılmaya çalışılırsa "Genel"e düşer (bkz. lib/features.ts). */
+const SETTINGS_SECTIONS = ALL_SETTINGS_SECTIONS.filter(
+  (s) => !("feature" in s) || FEATURES[s.feature]
+);
 
 export function WorkspaceSettingsView({
   workspaceId,
@@ -96,13 +103,13 @@ export function WorkspaceSettingsView({
           <p className="text-[0.65rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
             {title}
           </p>
-          <h1 className="truncate font-heading text-2xl font-medium">Workspace Ayarları</h1>
+          <h1 className="truncate font-heading text-2xl font-medium">Alan ayarları</h1>
         </div>
       </div>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[13rem_minmax(0,44rem)] lg:gap-8">
         <nav
-          aria-label="Workspace ayar bölümleri"
+          aria-label="Alan ayar bölümleri"
           className="scrollbar-subtle -mx-4 flex gap-1 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:sticky lg:top-6 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0"
         >
           {SETTINGS_SECTIONS.map((s) => (
@@ -145,10 +152,10 @@ export function WorkspaceSettingsView({
           {section === "columns" && (
             <ColumnsSettingsSection workspaceId={workspaceId} initialColumns={currentColumns} />
           )}
-          {section === "tags" && (
+          {FEATURES.tags && section === "tags" && (
             <TagsSettingsSection workspaceId={workspaceId} initialTags={currentTags} />
           )}
-          {section === "projects" && (
+          {FEATURES.projects && section === "projects" && (
             <ProjectsSettingsSection workspaceId={workspaceId} initialProjects={currentProjects} />
           )}
           {section === "invite" && (

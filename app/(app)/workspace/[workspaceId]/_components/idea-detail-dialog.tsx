@@ -17,6 +17,7 @@ import {
   LinkIcon,
   ChevronDownIcon,
   ArchiveIcon,
+  MoreHorizontalIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,13 @@ import {
   AlertDialogMedia,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { TiptapContentView } from "@/components/editor/tiptap-content-view";
 import {
@@ -289,25 +297,28 @@ export function IdeaDetailDialog({
               >
                 {data.title}
               </DialogTitle>
-              <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
-                <Avatar size="sm" className="size-5 ring-1 ring-border">
+              <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+                <Avatar size="sm" className="size-5 shrink-0 ring-1 ring-border">
                   <AvatarFallback className="text-[0.55rem]">{getInitials(creatorName)}</AvatarFallback>
                 </Avatar>
-                <span>
-                  <span className="font-medium text-foreground/85">{creatorName}</span> oluşturdu
+                <span className="min-w-0 truncate">
+                  <span className="font-medium text-foreground/85">{creatorName}</span>
                   {createdAt && <> · {formatDay(createdAt)}</>}
+                  {showLastEdit && (
+                    <span title={`Son düzenleme: ${memberName(lastEdit.by)}, ${new Date(lastEdit.at).toLocaleString("tr-TR")}`}>
+                      {" "}· düzenlendi {formatDay(lastEdit.at)}
+                    </span>
+                  )}
                 </span>
-                {showLastEdit && (
-                  <span title={new Date(lastEdit.at).toLocaleString("tr-TR")}>
-                    · Son düzenleme:{" "}
-                    <span className="font-medium text-foreground/85">{memberName(lastEdit.by)}</span>,{" "}
-                    {formatDay(lastEdit.at)} (v{lastEdit.versionNumber})
-                  </span>
-                )}
               </p>
               <div className="flex flex-wrap items-center gap-1.5">
-                <Badge variant="outline">Etki: {IMPACT_EFFORT_LABELS[data.impactScore ?? "MEDIUM"]}</Badge>
-                <Badge variant="outline">Efor: {IMPACT_EFFORT_LABELS[data.effortScore ?? "MEDIUM"]}</Badge>
+                {FEATURES.impactEffort && (
+                  <>
+                    <Badge variant="outline">Etki: {IMPACT_EFFORT_LABELS[data.impactScore ?? "MEDIUM"]}</Badge>
+                    <Badge variant="outline">Efor: {IMPACT_EFFORT_LABELS[data.effortScore ?? "MEDIUM"]}</Badge>
+                  </>
+                )}
+                {FEATURES.assignment && (
                 <Select
                   value={assigneeId ?? UNASSIGNED}
                   onValueChange={onAssigneeChange}
@@ -331,7 +342,8 @@ export function IdeaDetailDialog({
                     ))}
                   </SelectContent>
                 </Select>
-                {project ? (
+                )}
+                {FEATURES.projects && (project ? (
                   <Link
                     href={`/workspace/${workspaceId}/project/${project.id}`}
                     title={
@@ -357,8 +369,8 @@ export function IdeaDetailDialog({
                     <FolderKanbanIcon className="size-3" />
                     Bağımsız
                   </Badge>
-                )}
-                {canContribute ? (
+                ))}
+                {FEATURES.tags && (canContribute ? (
                   <TagPicker
                     availableTags={availableTags}
                     selectedTagIds={ideaTags.map((t) => t.id)}
@@ -370,7 +382,7 @@ export function IdeaDetailDialog({
                       {tag.name}
                     </Badge>
                   ))
-                )}
+                ))}
                 {editors.length > 0 && (
                   <Badge
                     variant="outline"
@@ -384,44 +396,10 @@ export function IdeaDetailDialog({
                 )}
               </div>
             </div>
-            <div className="flex max-w-full shrink-0 flex-wrap items-center gap-1 sm:gap-1.5">
-              <Button type="button" variant="ghost" size="sm" onClick={onCopyLink}>
-                <LinkIcon /> <span className="hidden sm:inline">Link Kopyala</span>
-              </Button>
-              <VersionHistoryDialog
-                ideaId={ideaId}
-                trigger={
-                  <Button type="button" variant="ghost" size="sm">
-                    <HistoryIcon /> <span className="hidden sm:inline">Geçmiş</span>
-                  </Button>
-                }
-              />
-              {canContribute && !project && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={isConvertPending}
-                  onClick={() => setConvertOpen(true)}
-                  title="Bu fikri, altına başka fikirlerin bağlanabileceği bir projeye dönüştür"
-                >
-                  <SproutIcon /> <span className="hidden sm:inline">Projeye Dönüştür</span>
-                </Button>
-              )}
+            <div className="flex max-w-full shrink-0 items-center gap-1 sm:gap-1.5">
               {canEditIdea && (
                 <Button
                   type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setArchiveOpen(true)}
-                >
-                  <ArchiveIcon /> <span className="hidden sm:inline">Arşivle</span>
-                </Button>
-              )}
-              {canEditIdea && (
-                <Button
-                  type="button"
-                  variant="outline"
                   size="sm"
                   onClick={() => {
                     if (editors.length > 0) {
@@ -432,19 +410,56 @@ export function IdeaDetailDialog({
                     setEditOpen(true);
                   }}
                 >
-                  <PencilIcon /> <span className="hidden sm:inline">Düzenle</span>
+                  <PencilIcon /> Düzenle
                 </Button>
               )}
-              {canEditIdea && (
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => setDeleteOpen(true)}
-                >
-                  <Trash2Icon /> <span className="hidden sm:inline">Sil</span>
-                </Button>
-              )}
+              <VersionHistoryDialog
+                ideaId={ideaId}
+                trigger={
+                  <Button type="button" variant="outline" size="sm">
+                    <HistoryIcon /> Geçmiş
+                    {lastEdit && lastEdit.versionNumber > 1 && (
+                      <span className="text-muted-foreground tabular-nums">{lastEdit.versionNumber}</span>
+                    )}
+                  </Button>
+                }
+              />
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button type="button" variant="ghost" size="icon-sm" aria-label="Diğer işlemler">
+                      <MoreHorizontalIcon />
+                    </Button>
+                  }
+                />
+                <DropdownMenuContent align="end" className="min-w-44">
+                  <DropdownMenuItem onClick={onCopyLink}>
+                    <LinkIcon /> Link kopyala
+                  </DropdownMenuItem>
+                  {FEATURES.projects && canContribute && !project && (
+                    <DropdownMenuItem
+                      disabled={isConvertPending}
+                      onClick={() => setConvertOpen(true)}
+                      title="Bu fikri, altına başka fikirlerin bağlanabileceği bir projeye dönüştür"
+                    >
+                      <SproutIcon /> Projeye dönüştür
+                    </DropdownMenuItem>
+                  )}
+                  {canEditIdea && (
+                    <DropdownMenuItem onClick={() => setArchiveOpen(true)}>
+                      <ArchiveIcon /> Arşivle
+                    </DropdownMenuItem>
+                  )}
+                  {canEditIdea && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
+                        <Trash2Icon /> Sil
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </DialogHeader>
 
@@ -525,8 +540,9 @@ export function IdeaDetailDialog({
                   <LeanCanvasGrid
                     render={(key) => <CanvasText value={canvas[key]} />}
                     badge={(key) =>
-                      (key === "problem" && usesProjectProblemStatement) ||
-                      (key === "customer_segments" && usesProjectTargetAudience) ? (
+                      FEATURES.projects &&
+                      ((key === "problem" && usesProjectProblemStatement) ||
+                        (key === "customer_segments" && usesProjectTargetAudience)) ? (
                         <Badge variant="outline" className="h-4 px-1.5 text-[0.6rem] font-normal">
                           {project?.name}&apos;den
                         </Badge>
@@ -582,7 +598,7 @@ export function IdeaDetailDialog({
               <span>
                 Fikir panodan kaldırılacak. İşlemden sonra kısa bir süre boyunca geri alabilirsiniz.
               </span>
-              {isOriginIdea && (
+              {FEATURES.projects && isOriginIdea && (
                 <span>
                   Bu fikir <strong className="text-foreground">{project?.name}</strong> projesinin
                   çıkış fikri. Proje ve ona bağlı diğer fikirler silinmez, yalnızca bu fikir

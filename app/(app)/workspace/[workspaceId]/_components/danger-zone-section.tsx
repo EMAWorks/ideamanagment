@@ -34,7 +34,7 @@ export function DangerZoneSection({
     return (
       <div className="rounded-xl border bg-card p-5">
         <p className="text-sm text-muted-foreground">
-          Bu bölüme yalnızca workspace&apos;in kurucusu erişebilir.
+          Bu bölüme yalnızca çalışma alanının kurucusu erişebilir.
         </p>
       </div>
     );
@@ -45,7 +45,7 @@ export function DangerZoneSection({
       try {
         await softDeleteWorkspaceAction(workspaceId);
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Workspace silinemedi");
+        toast.error(err instanceof Error ? err.message : "Çalışma alanı silinemedi");
         return;
       }
 
@@ -54,15 +54,15 @@ export function DangerZoneSection({
       function onUndo() {
         undoDeleteWorkspaceAction(workspaceId)
           .then(() => {
-            toast.success("Workspace geri yüklendi");
+            toast.success("Çalışma alanı geri yüklendi");
             router.push(`/workspace/${workspaceId}`);
           })
           .catch((err) => {
-            toast.error(err instanceof Error ? err.message : "Workspace geri yüklenemedi");
+            toast.error(err instanceof Error ? err.message : "Çalışma alanı geri yüklenemedi");
           });
       }
 
-      toast(`'${workspaceTitle}' workspace'i silindi.`, {
+      toast(`'${workspaceTitle}' çalışma alanı silindi.`, {
         position: "bottom-center",
         duration: 30000,
         action: { label: "Geri Al", onClick: onUndo },
@@ -75,7 +75,7 @@ export function DangerZoneSection({
       <div>
         <h2 className="text-sm font-semibold text-destructive">Tehlikeli Alan</h2>
         <p className="text-sm text-muted-foreground">
-          Workspace&apos;e ait tüm kolonlar, fikirler, yorumlar ve bildirimler erişilemez hale
+          Bu alana ait tüm kolonlar, fikirler, yorumlar ve bildirimler erişilemez hale
           gelir. Silme sonrası kısa bir süre geri alabilirsiniz.
         </p>
       </div>
@@ -83,15 +83,15 @@ export function DangerZoneSection({
         <AlertDialogTrigger
           render={
             <Button type="button" variant="destructive" size="sm" className="self-start">
-              <Trash2Icon /> Workspace&apos;i Sil
+              <Trash2Icon /> Çalışma alanını sil
             </Button>
           }
         />
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Workspace&apos;i Sil</AlertDialogTitle>
+            <AlertDialogTitle>Çalışma alanını sil</AlertDialogTitle>
             <AlertDialogDescription>
-              Workspace&apos;e ait tüm kolonlar, fikirler, yorumlar ve bildirimler erişilemez
+              Bu alana ait tüm kolonlar, fikirler, yorumlar ve bildirimler erişilemez
               hale gelir. Silme sonrası kısa bir süre geri alabilirsiniz.
             </AlertDialogDescription>
           </AlertDialogHeader>

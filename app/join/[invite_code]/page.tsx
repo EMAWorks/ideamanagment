@@ -43,7 +43,7 @@ export default async function JoinPage({
     <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4 py-8 text-center">
       <h1 className="font-heading text-2xl font-medium">Katılım Başarısız</h1>
       <p className="text-muted-foreground">{errorMessage}</p>
-      <Button render={<Link href="/workspaces">Workspace&apos;lerime dön</Link>} />
+      <Button render={<Link href="/workspaces">Çalışma alanlarıma dön</Link>} />
     </div>
   );
 }

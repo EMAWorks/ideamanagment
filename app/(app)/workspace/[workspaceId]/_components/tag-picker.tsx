@@ -68,7 +68,7 @@ export function TagPicker({
           ))}
           {availableTags.length === 0 && (
             <p className="px-1.5 py-1 text-xs text-muted-foreground">
-              Workspace&apos;te henüz etiket yok. Etiketleri workspace ayarlarından
+              Bu alanda henüz etiket yok. Etiketleri alan ayarlarından
               ekleyebilirsiniz.
             </p>
           )}

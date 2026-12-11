@@ -224,7 +224,7 @@ export function ActivityPanel({ workspaceId, members }: { workspaceId: string; m
           <div className="flex min-w-0 flex-col">
             <SheetTitle className="p-0 text-sm font-semibold">Aktivite Akışı</SheetTitle>
             <span className="text-[0.68rem] text-muted-foreground">
-              Workspace&apos;teki son hareketler
+              Alandaki son hareketler
             </span>
           </div>
         </div>
@@ -258,7 +258,7 @@ export function ActivityPanel({ workspaceId, members }: { workspaceId: string; m
               </span>
               <p className="text-sm font-medium">{hasFilters ? "Eşleşen aktivite yok" : "Henüz aktivite yok"}</p>
               <p className="max-w-52 text-xs leading-relaxed text-muted-foreground">
-                {hasFilters ? "Filtreleri değiştirerek diğer hareketleri görüntüleyebilirsiniz." : "Workspace'teki hareketler burada görünecek."}
+                {hasFilters ? "Filtreleri değiştirerek diğer hareketleri görüntüleyebilirsiniz." : "Alandaki hareketler burada görünecek."}
               </p>
             </div>
           )}

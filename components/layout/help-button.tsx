@@ -23,9 +23,9 @@ const HINT_DURATION_MS = 4500;
 
 /** Başlık çubuğundaki "?" butonu: iki turun giriş noktası.
  *
- * - Genel tur: uygulamanın özelliklerini kartlarla anlatır. `autoOpen`,
- *   kullanıcı güncel tur sürümünü henüz tamamlamadıysa true gelir (bkz.
- *   app/(app)/layout.tsx); tur ilk girişte kendiliğinden açılır.
+ * - Genel tur: uygulamanın akışını kartlarla anlatır. `autoOpen` true
+ *   gelirse ilk girişte kendiliğinden açılır; sade ilk deneyim kararıyla
+ *   şu an false (bkz. app/(app)/layout.tsx), tur "?" menüsünden açılır.
  * - Sayfa turu: o sayfadaki gerçek butonları sırayla aydınlatır. Yalnızca
  *   turu olan sayfalarda (lib/page-tours.ts) vardır ve kendiliğinden
  *   açılmaz; bunun yerine o sayfaya ilk girildiğinde "?" birkaç saniye
@@ -161,7 +161,7 @@ export function HelpButton({
               </span>
               <span className="flex flex-col">
                 <span>Uygulama turu</span>
-                <span className="text-[0.7rem] text-muted-foreground">Tüm özelliklere genel bakış</span>
+                <span className="text-[0.7rem] text-muted-foreground">Pivotiz&apos;in akışı, adım adım</span>
               </span>
             </DropdownMenuItem>
           </DropdownMenuContent>

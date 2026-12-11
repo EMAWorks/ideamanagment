@@ -1,10 +1,8 @@
 import {
-  ActivityIcon,
   ArchiveIcon,
   ArrowRightIcon,
   AtSignIcon,
   BellIcon,
-  ChartNoAxesCombinedIcon,
   CheckIcon,
   EyeIcon,
   FileTextIcon,
@@ -21,8 +19,6 @@ import {
   ShieldCheckIcon,
   SparklesIcon,
   SproutIcon,
-  TagIcon,
-  ThumbsUpIcon,
   UsersIcon,
 } from "lucide-react";
 import { PivotizMark } from "@/components/brand/pivotiz-mark";
@@ -175,21 +171,15 @@ function BoardScene() {
 function NewIdeaScene() {
   return (
     <MiniCard className="w-56 space-y-2 p-3">
-      <div className="flex items-center justify-between">
-        <p className="text-[0.65rem] font-semibold">Yeni Fikir</p>
-        <Chip className="bg-muted text-muted-foreground">
-          <FileTextIcon className="size-2.5" /> MD İçe Aktar
-        </Chip>
-      </div>
-      <div className="rounded-md bg-muted/60 px-2 py-1.5 text-[0.6rem] font-medium">Mobil uygulamada sesli not</div>
-      <div className="space-y-1 rounded-md bg-muted/40 p-2">
-        <Line className="w-full" />
-        <Line className="w-4/5" />
-        <Line className="w-2/3" />
-      </div>
-      <div className="flex gap-1">
-        <Chip className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Etki: Yüksek</Chip>
-        <Chip className="bg-secondary text-secondary-foreground">Efor: Düşük</Chip>
+      <p className="text-[0.65rem] font-semibold">Yeni fikir</p>
+      <div className="rounded-md bg-muted/60 px-2 py-1.5 text-[0.6rem] font-medium">Kulüpler için ortak ekipman</div>
+      <div className="grid grid-cols-2 gap-1">
+        {["Problem", "Müşteri", "Değer önerisi", "Çözüm"].map((blok, i) => (
+          <div key={blok} className="space-y-1 rounded-md border bg-card p-1.5">
+            <p className="text-[0.5rem] font-semibold text-muted-foreground">{blok}</p>
+            <Line className={i === 3 ? "w-1/3 bg-muted-foreground/15" : "w-4/5"} />
+          </div>
+        ))}
       </div>
     </MiniCard>
   );
@@ -200,16 +190,10 @@ function CollaborateScene() {
     <div className="flex items-start gap-2">
       <MiniCard className="w-32 space-y-2">
         <p className="text-[0.6rem] font-semibold">Sesli not özelliği</p>
-        <div className="flex flex-wrap gap-1">
-          <Chip className="bg-accent text-accent-foreground">
-            <TagIcon className="size-2.5" /> mobil
-          </Chip>
-        </div>
-        <div className="flex items-center justify-between">
+        <Line className="w-4/5 bg-muted-foreground/15" />
+        <div className="flex items-center gap-1">
           <Avatar letter="A" />
-          <Chip className="bg-primary/10 text-primary">
-            <ThumbsUpIcon className="size-2.5" /> 4
-          </Chip>
+          <Avatar letter="B" className="-ml-2" />
         </div>
       </MiniCard>
       <div className="w-32 space-y-1.5">
@@ -282,9 +266,6 @@ function LiveScene() {
             2
           </span>
         </span>
-        <span className="flex size-8 items-center justify-center rounded-full bg-card text-primary ring-1 ring-border">
-          <ActivityIcon className="size-3.5" />
-        </span>
       </div>
     </div>
   );
@@ -297,16 +278,17 @@ function FindShareScene() {
         <div className="flex flex-1 items-center gap-1 rounded-md bg-card px-2 py-1.5 text-[0.6rem] text-muted-foreground ring-1 ring-border">
           <SearchIcon className="size-3" /> Fikir ara…
         </div>
-        <Chip className="bg-primary/10 py-1 text-primary">#mobil</Chip>
       </div>
       <div className="flex gap-2">
         <MiniCard className="flex-1 space-y-1.5">
-          <p className="flex items-center gap-1 text-[0.55rem] font-semibold">
-            <ChartNoAxesCombinedIcon className="size-2.5 text-primary" /> Genel Bakış
-          </p>
-          <div className="flex h-9 items-end gap-1">
-            {[45, 80, 30, 60].map((h, i) => (
-              <span key={i} className="flex-1 rounded-sm bg-primary/70" style={{ height: `${h}%` }} />
+          <p className="text-[0.55rem] font-semibold">Pano görünümü</p>
+          <div className="flex h-9 gap-1">
+            {[3, 2, 1].map((n, i) => (
+              <span key={i} className="flex flex-1 flex-col gap-0.5 rounded-sm bg-muted/60 p-0.5">
+                {Array.from({ length: n }).map((_, j) => (
+                  <span key={j} className="h-1.5 rounded-[2px] bg-card ring-1 ring-border" />
+                ))}
+              </span>
             ))}
           </div>
         </MiniCard>

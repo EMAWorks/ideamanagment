@@ -64,9 +64,9 @@ export function workspaceJoinedEmailHtml({
 }) {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
   return wrapper(
-    `<strong>${actorName}</strong>, '<strong>${workspaceTitle}</strong>' workspace'ine katıldı.`,
+    `<strong>${actorName}</strong>, '<strong>${workspaceTitle}</strong>' çalışma alanına katıldı.`,
     `${appUrl}/workspace/${workspaceId}`,
-    "Workspace'i Görüntüle"
+    "Çalışma alanını aç"
   );
 }
 
@@ -80,7 +80,7 @@ export function workspaceInviteEmailHtml({
   inviteUrl: string;
 }) {
   return wrapper(
-    `<strong>${actorName}</strong>, sizi '<strong>${workspaceTitle}</strong>' workspace'ine davet etti.`,
+    `<strong>${actorName}</strong>, sizi '<strong>${workspaceTitle}</strong>' çalışma alanına davet etti.`,
     inviteUrl,
     "Daveti Görüntüle"
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   ArrowLeftIcon,
   ArrowUpRightIcon,
@@ -21,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { FEATURES } from "@/lib/features";
 
 const STALE_DAYS = 7;
 const ACTIVE_STATUS = new Set(["DRAFT", "IN_REVIEW", "APPROVED"]);
@@ -49,6 +51,8 @@ export default async function WorkspaceOverviewPage({
   params: Promise<{ workspaceId: string }>;
 }) {
   const { workspaceId } = await params;
+  // Sade ilk deneyim: özellik kapalıyken sayfa panoya döner (veri silinmez).
+  if (!FEATURES.overview) redirect(`/workspace/${workspaceId}`);
   const [workspace, ideas, activity, projects, requestTimestamp] = await Promise.all([
     getWorkspaceForUser(workspaceId),
     getIdeasForWorkspace(workspaceId),
@@ -202,13 +206,13 @@ export default async function WorkspaceOverviewPage({
 
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <Card className="bg-card">
-            <CardHeader><CardTitle>Öne çıkan fikirler</CardTitle><CardDescription>Workspace içinde en çok destek alan fikirler.</CardDescription></CardHeader>
+            <CardHeader><CardTitle>Öne çıkan fikirler</CardTitle><CardDescription>Alanda en çok destek alan fikirler.</CardDescription></CardHeader>
             <CardContent className="space-y-2">
               {topVoted.length === 0 ? <EmptyState text="Henüz oy alan bir fikir yok." /> : topVoted.map((idea, index) => <Link key={idea.id} href={`/workspace/${workspaceId}?idea=${idea.id}`} className="flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-muted/60"><span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">{index + 1}</span><span className="min-w-0 flex-1 truncate text-sm font-medium">{idea.title}</span><Badge variant="outline">↑ {idea.voteCount}</Badge></Link>)}
             </CardContent>
           </Card>
           <Card className="bg-card">
-            <CardHeader><CardTitle>Son hareketler</CardTitle><CardDescription>Workspace içindeki en güncel değişiklikler.</CardDescription></CardHeader>
+            <CardHeader><CardTitle>Son hareketler</CardTitle><CardDescription>Alandaki en güncel değişiklikler.</CardDescription></CardHeader>
             <CardContent className="space-y-1">
               {activity.items.length === 0 ? <EmptyState text="Henüz bir aktivite kaydı yok." /> : activity.items.slice(0, 6).map((item) => <div key={item.id} className="flex gap-3 border-b border-border/60 py-2.5 last:border-0"><span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" /><span className="min-w-0"><span className="line-clamp-2 text-sm">{item.message}</span><span className="mt-1 block text-xs text-muted-foreground">{relativeDate(item.created_at, requestTimestamp)}</span></span></div>)}
             </CardContent>

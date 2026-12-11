@@ -19,6 +19,7 @@ import { projectColorHex } from "@/lib/project-colors";
 import { CanvasText, LeanCanvasGrid } from "./lean-canvas-grid";
 import { canvasValues } from "@/lib/lean-canvas";
 import { tagColorClasses, IMPACT_EFFORT_LABELS } from "@/lib/status";
+import { FEATURES } from "@/lib/features";
 
 type ArchiveData = Awaited<ReturnType<typeof getWorkspaceArchive>>;
 type ArchivedIdea = ArchiveData["ideas"][number];
@@ -34,7 +35,11 @@ export function ArchiveBrowser({ initialData, members }: { workspaceId: string; 
   const [restoringId, setRestoringId] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
-  const independentIdeas = useMemo(() => initialData.ideas.filter((idea) => idea.archived_via_project_id === null), [initialData.ideas]);
+  // Projeler kapalıyken "Projeler" sekmesi yok; projeyle birlikte arşivlenen
+  // fikirler gözden kaybolmasın diye fikir listesinde gösterilir (geri
+  // yükleme yalnızca proje üzerinden yapılabildiği için düğmesiz).
+  const independentIdeas = useMemo(() => FEATURES.projects ? initialData.ideas.filter((idea) => idea.archived_via_project_id === null) : initialData.ideas, [initialData.ideas]);
+  const viaProjectCount = useMemo(() => initialData.ideas.filter((idea) => idea.archived_via_project_id !== null).length, [initialData.ideas]);
   const projectIdeas = useMemo(() => {
     const grouped: Record<string, ArchivedIdea[]> = {};
     for (const idea of initialData.ideas) if (idea.archived_via_project_id) (grouped[idea.archived_via_project_id] ??= []).push(idea);
@@ -45,7 +50,7 @@ export function ArchiveBrowser({ initialData, members }: { workspaceId: string; 
     const term = query.trim().toLocaleLowerCase("tr-TR");
     return independentIdeas.filter((idea) => {
       const text = `${idea.currentVersion?.title ?? ""} ${idea.currentVersion?.content ?? ""}`.toLocaleLowerCase("tr-TR");
-      return (!term || text.includes(term)) && (projectFilter === "all" || idea.project_id === projectFilter);
+      return (!term || text.includes(term)) && (!FEATURES.projects || projectFilter === "all" || idea.project_id === projectFilter);
     });
   }, [independentIdeas, projectFilter, query]);
 
@@ -76,21 +81,29 @@ export function ArchiveBrowser({ initialData, members }: { workspaceId: string; 
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 rounded-xl border bg-card p-3 sm:flex-row sm:items-center">
-        <div className="flex rounded-lg bg-muted p-1">
-          <Button size="sm" variant={kind === "ideas" ? "default" : "ghost"} onClick={() => setKind("ideas")}><LightbulbIcon /> Fikirler ({independentIdeas.length})</Button>
-          <Button size="sm" variant={kind === "projects" ? "default" : "ghost"} onClick={() => setKind("projects")}><FolderKanbanIcon /> Projeler ({initialData.projects.length})</Button>
-        </div>
+        {FEATURES.projects && (
+          <div className="flex rounded-lg bg-muted p-1">
+            <Button size="sm" variant={kind === "ideas" ? "default" : "ghost"} onClick={() => setKind("ideas")}><LightbulbIcon /> Fikirler ({independentIdeas.length})</Button>
+            <Button size="sm" variant={kind === "projects" ? "default" : "ghost"} onClick={() => setKind("projects")}><FolderKanbanIcon /> Projeler ({initialData.projects.length})</Button>
+          </div>
+        )}
         <div className="relative min-w-0 flex-1">
           <SearchIcon className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Arşivde ara..." className="pl-9" />
         </div>
-        {kind === "ideas" && (
+        {FEATURES.projects && kind === "ideas" && (
           <Select value={projectFilter} onValueChange={(value) => setProjectFilter(value ?? "all")}>
             <SelectTrigger className="w-full sm:w-56"><SelectValue>{projectFilter === "all" ? "Tüm Projeler" : initialData.activeProjects.find((project) => project.id === projectFilter)?.name}</SelectValue></SelectTrigger>
             <SelectContent><SelectItem value="all">Tüm Projeler</SelectItem>{initialData.activeProjects.map((project) => <SelectItem key={project.id} value={project.id}>{project.name}</SelectItem>)}</SelectContent>
           </Select>
         )}
       </div>
+
+      {!FEATURES.projects && viaProjectCount > 0 && (
+        <p className="rounded-lg border border-dashed bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+          {viaProjectCount} fikir bir projeyle birlikte arşivlendi. Projeler şu an kapalı olduğu için bu fikirler buradan geri yüklenemez; kayıtları korunuyor.
+        </p>
+      )}
 
       {visibleItems.length === 0 ? (
         <div className="flex min-h-56 flex-col items-center justify-center rounded-xl border border-dashed text-center"><ArchiveIcon className="mb-3 size-7 text-muted-foreground" /><p className="font-medium">Eşleşen arşiv kaydı yok</p><p className="mt-1 text-sm text-muted-foreground">Arama veya filtre seçimini değiştirebilirsiniz.</p></div>
@@ -117,16 +130,16 @@ export function ArchiveBrowser({ initialData, members }: { workspaceId: string; 
 }
 
 function ArchivedIdeaCard({ idea, members, projects, onOpen }: { idea: ArchivedIdea; members: Member[]; projects: ArchiveData["activeProjects"]; onOpen: () => void }) {
-  const project = projects.find((item) => item.id === idea.project_id);
+  const project = FEATURES.projects ? projects.find((item) => item.id === idea.project_id) : undefined;
   const color = projectColorHex(project?.color);
-  return <Card role="button" tabIndex={0} onClick={onOpen} onKeyDown={(event) => (event.key === "Enter" || event.key === " ") && onOpen()} className="cursor-pointer overflow-hidden bg-card/85 transition-[transform,box-shadow] hover:shadow-lg" style={project ? { borderLeft: `4px solid ${color}` } : undefined}><CardHeader><CardTitle className="line-clamp-2 text-base">{idea.currentVersion?.title ?? "Başlıksız fikir"}</CardTitle></CardHeader><CardContent className="space-y-3">{idea.currentVersion?.content && <div className="rounded-lg border bg-background/40 px-3 py-2"><TiptapContentView content={idea.currentVersion.content} clamp compact /></div>}<div className="flex flex-wrap gap-1">{project && <ProjectBadge name={project.name} color={color} />}{idea.idea_tags.map(({ tag }) => tag && <Badge key={tag.id} variant="secondary" className={`h-5 gap-1.5 rounded-md border-0 px-2 text-[0.66rem] ${tagColorClasses(tag.color).softClass}`}><span className={`size-1.5 rounded-full ${tagColorClasses(tag.color).dotClass}`} />{tag.name}</Badge>)}</div><ArchiveMeta archivedAt={idea.archived_at} archivedBy={idea.archived_by} members={members} /></CardContent></Card>;
+  return <Card role="button" tabIndex={0} onClick={onOpen} onKeyDown={(event) => (event.key === "Enter" || event.key === " ") && onOpen()} className="cursor-pointer overflow-hidden bg-card/85 transition-[transform,box-shadow] hover:shadow-lg" style={project ? { borderLeft: `4px solid ${color}` } : undefined}><CardHeader><CardTitle className="line-clamp-2 text-base">{idea.currentVersion?.title ?? "Başlıksız fikir"}</CardTitle></CardHeader><CardContent className="space-y-3">{idea.currentVersion?.content && <div className="rounded-lg border bg-background/40 px-3 py-2"><TiptapContentView content={idea.currentVersion.content} clamp compact /></div>}<div className="flex flex-wrap gap-1">{project && <ProjectBadge name={project.name} color={color} />}{FEATURES.tags && idea.idea_tags.map(({ tag }) => tag && <Badge key={tag.id} variant="secondary" className={`h-5 gap-1.5 rounded-md border-0 px-2 text-[0.66rem] ${tagColorClasses(tag.color).softClass}`}><span className={`size-1.5 rounded-full ${tagColorClasses(tag.color).dotClass}`} />{tag.name}</Badge>)}</div><ArchiveMeta archivedAt={idea.archived_at} archivedBy={idea.archived_by} members={members} /></CardContent></Card>;
 }
 
 function ArchivedIdeaDialog({ idea, members, projects, onOpenChange, onRestore, restoring }: { idea: ArchivedIdea | null; members: Member[]; projects: ArchiveData["activeProjects"]; onOpenChange: (open: boolean) => void; onRestore: (id: string) => void; restoring: boolean }) {
   if (!idea) return null;
   const version = idea.currentVersion;
-  const project = projects.find((item) => item.id === idea.project_id);
-  return <Dialog open onOpenChange={onOpenChange}><DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100vw-1rem)] min-w-0 overflow-x-hidden overflow-y-auto sm:max-w-2xl"><DialogHeader className="min-w-0"><DialogTitle className="min-w-0 pr-10 text-xl leading-snug [overflow-wrap:anywhere]">{version?.title ?? "Başlıksız fikir"}</DialogTitle><DialogDescription>Arşivlenmiş fikir ayrıntıları</DialogDescription></DialogHeader><div className="min-w-0 space-y-5 overflow-hidden"><div className="flex min-w-0 flex-wrap gap-2">{project && <ProjectBadge name={project.name} color={projectColorHex(project.color)} />}<Badge variant="outline" className="max-w-full truncate">{idea.column?.title ?? "Bilinmeyen kolon"}</Badge>{idea.idea_tags.map(({ tag }) => tag && <Badge key={tag.id} variant="secondary" className={`max-w-full truncate ${tagColorClasses(tag.color).softClass}`}>{tag.name}</Badge>)}</div><ArchiveMeta archivedAt={idea.archived_at} archivedBy={idea.archived_by} members={members} />{version?.content && <div className="min-w-0 overflow-hidden rounded-xl border bg-muted/25 p-4"><TiptapContentView content={version.content} /></div>}{idea.column?.status_type === "CANCELLED" && idea.cancellation_reason && <div className="min-w-0 rounded-xl border border-destructive/25 bg-destructive/[0.05] p-3"><p className="text-xs font-semibold tracking-wide text-destructive uppercase">Vazgeçme gerekçesi</p><p className="mt-1 text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{idea.cancellation_reason}</p></div>}{version && <LeanCanvasGrid render={(key) => <CanvasText value={canvasValues(version)[key]} />} />}<div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2"><Detail label="Etki" value={IMPACT_EFFORT_LABELS[version?.impact_score ?? "MEDIUM"]} /><Detail label="Efor" value={IMPACT_EFFORT_LABELS[version?.effort_score ?? "MEDIUM"]} /></div>{idea.archived_via_project_id === null && <div className="flex justify-end"><Button disabled={restoring} onClick={() => onRestore(idea.id)}><RotateCcwIcon /> Geri Yükle</Button></div>}</div></DialogContent></Dialog>;
+  const project = FEATURES.projects ? projects.find((item) => item.id === idea.project_id) : undefined;
+  return <Dialog open onOpenChange={onOpenChange}><DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100vw-1rem)] min-w-0 overflow-x-hidden overflow-y-auto sm:max-w-2xl"><DialogHeader className="min-w-0"><DialogTitle className="min-w-0 pr-10 text-xl leading-snug [overflow-wrap:anywhere]">{version?.title ?? "Başlıksız fikir"}</DialogTitle><DialogDescription>Arşivlenmiş fikir ayrıntıları</DialogDescription></DialogHeader><div className="min-w-0 space-y-5 overflow-hidden"><div className="flex min-w-0 flex-wrap gap-2">{project && <ProjectBadge name={project.name} color={projectColorHex(project.color)} />}<Badge variant="outline" className="max-w-full truncate">{idea.column?.title ?? "Bilinmeyen kolon"}</Badge>{FEATURES.tags && idea.idea_tags.map(({ tag }) => tag && <Badge key={tag.id} variant="secondary" className={`max-w-full truncate ${tagColorClasses(tag.color).softClass}`}>{tag.name}</Badge>)}</div><ArchiveMeta archivedAt={idea.archived_at} archivedBy={idea.archived_by} members={members} />{version?.content && <div className="min-w-0 overflow-hidden rounded-xl border bg-muted/25 p-4"><TiptapContentView content={version.content} /></div>}{idea.column?.status_type === "CANCELLED" && idea.cancellation_reason && <div className="min-w-0 rounded-xl border border-destructive/25 bg-destructive/[0.05] p-3"><p className="text-xs font-semibold tracking-wide text-destructive uppercase">Vazgeçme gerekçesi</p><p className="mt-1 text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{idea.cancellation_reason}</p></div>}{version && <LeanCanvasGrid render={(key) => <CanvasText value={canvasValues(version)[key]} />} />}{FEATURES.impactEffort && <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2"><Detail label="Etki" value={IMPACT_EFFORT_LABELS[version?.impact_score ?? "MEDIUM"]} /><Detail label="Efor" value={IMPACT_EFFORT_LABELS[version?.effort_score ?? "MEDIUM"]} /></div>}{idea.archived_via_project_id === null ? <div className="flex justify-end"><Button disabled={restoring} onClick={() => onRestore(idea.id)}><RotateCcwIcon /> Geri Yükle</Button></div> : <p className="rounded-lg border border-dashed bg-muted/30 px-3 py-2 text-xs text-muted-foreground">{FEATURES.projects ? "Bu fikir projesiyle birlikte arşivlendi; projeyi geri yüklediğinizde fikir de panoya döner." : "Bu fikir bir projeyle birlikte arşivlendi. Projeler şu an kapalı olduğu için buradan geri yüklenemez."}</p>}</div></DialogContent></Dialog>;
 }
 
 function ProjectBadge({ name, color }: { name: string; color: string }) { return <Badge className="h-5 max-w-full gap-1.5 rounded-md border px-2 text-[0.66rem]" style={{ backgroundColor: `color-mix(in srgb, ${color} 14%, transparent)`, borderColor: `color-mix(in srgb, ${color} 28%, transparent)`, color }}><span className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: color }} /><FolderKanbanIcon className="size-3 shrink-0" /><span className="truncate">{name}</span></Badge>; }

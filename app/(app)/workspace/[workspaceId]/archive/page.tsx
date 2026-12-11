@@ -3,6 +3,7 @@ import { ArrowLeftIcon, ArchiveIcon } from "lucide-react";
 import { getWorkspaceForUser, getWorkspaceMembers } from "@/app/actions/workspaceActions";
 import { getWorkspaceArchive } from "@/app/actions/archiveActions";
 import { Button } from "@/components/ui/button";
+import { FEATURES } from "@/lib/features";
 import { ArchiveBrowser } from "../_components/archive-browser";
 
 export default async function WorkspaceArchivePage({ params }: {
@@ -27,7 +28,11 @@ export default async function WorkspaceArchivePage({ params }: {
               <ArchiveIcon className="size-4" /> Arşiv
             </div>
             <h1 className="mt-1 font-heading text-3xl font-medium">{workspace.title}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Arşivlenen fikirleri ve projeleri tek yerden yönetin.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {FEATURES.projects
+                ? "Arşivlenen fikirleri ve projeleri tek yerden yönetin."
+                : "Arşivlenen fikirleri görün ve panoya geri yükleyin."}
+            </p>
           </div>
         </header>
         <ArchiveBrowser workspaceId={workspaceId} initialData={archive} members={members} />

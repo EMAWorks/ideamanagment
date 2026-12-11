@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   ArrowLeftIcon,
   ArrowUpRightIcon,
@@ -15,6 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TiptapContentView } from "@/components/editor/tiptap-content-view";
 import { ProjectCreateButton } from "../_components/project-create-button";
 import { projectColorHex } from "@/lib/project-colors";
+import { FEATURES } from "@/lib/features";
 
 export default async function WorkspaceProjectsPage({
   params,
@@ -22,6 +24,8 @@ export default async function WorkspaceProjectsPage({
   params: Promise<{ workspaceId: string }>;
 }) {
   const { workspaceId } = await params;
+  // Sade ilk deneyim: özellik kapalıyken sayfa panoya döner (veri silinmez).
+  if (!FEATURES.projects) redirect(`/workspace/${workspaceId}`);
   const [workspace, projects] = await Promise.all([
     getWorkspaceForUser(workspaceId),
     getWorkspaceProjectsWithCounts(workspaceId),

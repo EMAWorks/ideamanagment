@@ -4,10 +4,16 @@
  * Her adımın görseli `components/layout/product-tour-illustrations.tsx`
  * içinde, `illustration` anahtarıyla eşleşen sahnedir.
  *
+ * Bir adım yalnızca bir özelliği anlatıyorsa `feature` alanına o özelliğin
+ * bayrağını yaz (bkz. lib/features.ts): bayrak kapalıyken adım turdan düşer,
+ * açılınca kendiliğinden geri gelir.
+ *
  * Tura yeni bir özellik adımı eklediğinde PRODUCT_TOUR_VERSION'ı bir
  * artır: turu daha önce tamamlamış herkese güncel tur bir kez daha
- * kendiliğinden açılır. Yalnızca yazım düzeltmesi yapıyorsan artırma.
+ * sunulur. Yalnızca yazım düzeltmesi yapıyorsan artırma.
  */
+import { FEATURES, type FeatureKey } from "@/lib/features";
+
 export const PRODUCT_TOUR_VERSION = 1;
 
 export type TourIllustration =
@@ -27,37 +33,53 @@ export type TourStep = {
   title: string;
   body: string;
   illustration: TourIllustration;
+  /** Adım yalnızca bu özellik açıkken gösterilir. */
+  feature?: FeatureKey;
 };
 
-export const TOUR_STEPS: TourStep[] = [
+/** Turun ana hattı, ürünün vaadiyle aynı sırada:
+ * kanvas → kayıt nedeni / pivot → aşama → vazgeç → geçmiş. */
+const ALL_TOUR_STEPS: TourStep[] = [
   {
     id: "welcome",
     title: "Pivotiz'e hoş geldin",
-    body: "Ekibinin fikirlerini tek yerde toplayıp birlikte olgunlaştırdığı alan. Birkaç adımda nasıl çalıştığını gösterelim.",
+    body: "Girişim fikrini kanvasla yazıp her kararın nedenini kaydederek doğruladığın yer. Akışı birkaç adımda gösterelim.",
     illustration: "welcome",
   },
   {
     id: "workspaces",
-    title: "Workspace'ler ve roller",
-    body: "Her ekip kendi workspace'inde çalışır; yeni bir tane oluştur ya da davet linkiyle katıl. Yöneticiler panoyu ve üyeleri düzenler, üyeler fikir ekler, izleyiciler yalnızca görüntüler.",
+    title: "Çalışma alanı",
+    body: "Her girişim kendi çalışma alanında yürür. Yeni bir alan aç ya da davet linkiyle katıl. Yöneticiler alanı düzenler, üyeler fikir ekler, izleyiciler yalnızca görüntüler.",
     illustration: "workspaces",
   },
   {
-    id: "board",
-    title: "Pano",
-    body: "Fikirler kolonlarda aşama aşama ilerler. Bir kartı sürükleyip başka bir kolona bıraktığında durumu güncellenir.",
-    illustration: "board",
-  },
-  {
     id: "new-idea",
-    title: "Fikir eklemek",
-    body: "Kolonun altındaki “Fikir Ekle” ile başla. Başlık yeterli; Lean Canvas bloklarını bildikçe doldur. Sonraki her düzenleme yeni bir versiyon olur, nedenini not düşebilirsin.",
+    title: "Kanvası yaz",
+    body: "Kolonun altındaki “Fikir Ekle” ile başla. Başlık yeterli; Lean Canvas bloklarını (problem, müşteri, çözüm…) bildikçe doldur.",
     illustration: "new-idea",
   },
   {
-    id: "collaborate",
-    title: "Fikir üzerinde çalışmak",
-    body: "Bir karta tıklayıp detayını aç. Yorum yap, @ ile ekip arkadaşını etiketle, oy ver, birine ata, etiket ekle. Her düzenleme versiyon geçmişinde saklanır.",
+    id: "reason",
+    title: "Kaydet, nedenini yaz",
+    body: "Fikri her düzenlediğinde yeni bir versiyon oluşur. “Bu değişikliğin nedeni” alanına kararını not et; yön değiştirdiysen “Bu bir pivot” kutusunu işaretle.",
+    illustration: "collaborate",
+  },
+  {
+    id: "board",
+    title: "Aşamada ilerlet",
+    body: "Pano kolonları doğrulama aşamalarıdır. Kartı sürükleyip başka bir kolona bıraktığında fikrin aşaması değişir.",
+    illustration: "board",
+  },
+  {
+    id: "cancel",
+    title: "Vazgeçmek de bir karar",
+    body: "Fikir tutmadıysa kartı İptal kolonuna taşı; Pivotiz gerekçesini sorar. Gerekçe kartta ve geçmişte kalır, fikri sonra yeniden ele alabilirsin.",
+    illustration: "board",
+  },
+  {
+    id: "history",
+    title: "Geçmişte karşılaştır",
+    body: "Fikrin detayındaki “Geçmiş” ile versiyonları blok blok karşılaştır. Karar notları, pivotlar ve vazgeçmeler tek bir zaman çizelgesinde.",
     illustration: "collaborate",
   },
   {
@@ -65,23 +87,24 @@ export const TOUR_STEPS: TourStep[] = [
     title: "Projeler",
     body: "Olgunlaşan bir fikri “Projeye Dönüştür” ile projeye çevir. Sonraki fikirleri o projeye bağlayarak projenin özelliklerini birlikte geliştirin.",
     illustration: "projects",
+    feature: "projects",
   },
   {
     id: "live",
-    title: "Birlikte, canlı",
-    body: "Biri bir kartı düzenliyor ya da taşıyorsa kartın üzerinde adını görürsün. Aktivite akışı ve bildirimler, ekipte olan biteni kaçırmamanı sağlar.",
+    title: "Ekiple birlikte",
+    body: "Fikrin detayında yorum yap, @ ile ekip arkadaşını çağır. Biri bir kartı düzenliyorsa adını kartın üzerinde görürsün; bildirimler zilde toplanır.",
     illustration: "live",
   },
   {
     id: "find-share",
-    title: "Bul, özetle, paylaş",
-    body: "Arama ve filtrelerle panoyu daralt. Genel Bakış'ta durumu tek bakışta gör, panoyu PNG ya da PDF olarak dışarı aktar.",
+    title: "Bul ve paylaş",
+    body: "Aramayla panoyu daralt; panoyu PNG ya da PDF olarak dışa aktar.",
     illustration: "find-share",
   },
   {
     id: "archive",
     title: "Arşiv ve geri alma",
-    body: "Sildikten hemen sonra çıkan “Geri Al” ile işlemi geri çevirebilirsin. Biten işleri silmek yerine arşivle; Arşiv sayfasından istediğin zaman geri getir.",
+    body: "Sildikten hemen sonra çıkan “Geri Al” ile işlemi geri çevirebilirsin. Biten işleri silmek yerine arşivle; Arşiv'den istediğin zaman geri getir.",
     illustration: "archive",
   },
   {
@@ -91,3 +114,6 @@ export const TOUR_STEPS: TourStep[] = [
     illustration: "done",
   },
 ];
+
+/** Gösterilecek adımlar: kapalı özellikleri anlatanlar süzülmüş hâli. */
+export const TOUR_STEPS: TourStep[] = ALL_TOUR_STEPS.filter((step) => !step.feature || FEATURES[step.feature]);

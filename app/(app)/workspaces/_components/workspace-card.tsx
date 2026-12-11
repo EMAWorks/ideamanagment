@@ -60,7 +60,7 @@ export function WorkspaceCard({
       <div className="flex min-h-40 flex-col gap-3 px-(--card-spacing) py-5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2.5 font-heading text-base font-medium">
-            <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl text-sm font-semibold text-white shadow-sm ring-1 ring-white/10 ${accentClassFor(id)}`}>
+            <span className={`flex size-10 shrink-0 items-center justify-center rounded-lg text-sm font-semibold text-white ${accentClassFor(id)}`}>
               {title.charAt(0).toUpperCase()}
             </span>
             <span className="truncate">{title}</span>
@@ -73,7 +73,7 @@ export function WorkspaceCard({
                     variant="ghost"
                     size="icon-xs"
                     className="shrink-0"
-                    aria-label="Workspace seçenekleri"
+                    aria-label="Alan seçenekleri"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <MoreVerticalIcon />
@@ -82,7 +82,7 @@ export function WorkspaceCard({
               />
               <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
                 <DropdownMenuItem onClick={() => router.push(`/workspace/${id}/settings`)}>
-                  <SettingsIcon /> Workspace Ayarları
+                  <SettingsIcon /> Alan ayarları
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

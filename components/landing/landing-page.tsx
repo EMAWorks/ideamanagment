@@ -1,10 +1,10 @@
 import {
   ArrowDownIcon,
   ArrowRightIcon,
+  BellIcon,
   BookXIcon,
   CheckIcon,
   FileDownIcon,
-  FileUpIcon,
   GitCompareArrowsIcon,
   GraduationCapIcon,
   HistoryIcon,
@@ -85,7 +85,7 @@ const EXTRAS = [
   { icon: Link2Icon, title: "Davet linki", text: "Ekip arkadaşlarınız tek bir linkle çalışma alanına katılır." },
   { icon: UsersIcon, title: "Roller", text: "Sahip, yönetici, üye ve izleyici; herkes yetkisi kadarını görür." },
   { icon: FileDownIcon, title: "Dışarı aktarma", text: "Panoyu PNG ya da PDF olarak sunumunuza ekleyin." },
-  { icon: FileUpIcon, title: "İçe aktarma", text: "Elinizdeki fikirleri Markdown dosyasından tek seferde alın." },
+  { icon: BellIcon, title: "Bildirimler", text: "Yorumlar ve @ çağrıları uygulamada; isterseniz e-postayla da." },
 ];
 
 function delay(ms: number) {
@@ -302,7 +302,7 @@ export function LandingPage() {
             <SectionHeading
               label="Ekipçe"
               title="Bütün fikirler tek panoda, doğrulama aşamalarıyla"
-              text="Ekip yorum yapar, oy verir, @ ile birbirini çağırır; kim neyi düzenliyor anlık görünür. Doğrulanan fikir projeye dönüşür."
+              text="Ekip yorum yapar, @ ile birbirini çağırır; kim neyi düzenliyor anlık görünür. Fikir aşama aşama ilerler, her kararın nedeni kayıtta kalır."
             />
             <Reveal className="mt-12 rounded-lg border bg-card p-5 sm:mt-14 sm:p-8" delay={80}>
               <FlowDemo />

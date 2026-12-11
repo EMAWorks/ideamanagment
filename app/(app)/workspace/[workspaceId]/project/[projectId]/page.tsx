@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   ArrowLeftIcon,
   ArrowUpRightIcon,
@@ -18,6 +18,7 @@ import { ProjectEditButton } from "../../_components/project-edit-button";
 import { getWorkspaceForUser } from "@/app/actions/workspaceActions";
 import { ProjectArchiveButton } from "../../_components/project-archive-button";
 import { projectColorHex } from "@/lib/project-colors";
+import { FEATURES } from "@/lib/features";
 
 export default async function ProjectDetailPage({
   params,
@@ -25,6 +26,8 @@ export default async function ProjectDetailPage({
   params: Promise<{ workspaceId: string; projectId: string }>;
 }) {
   const { workspaceId, projectId } = await params;
+  // Sade ilk deneyim: özellik kapalıyken sayfa panoya döner (veri silinmez).
+  if (!FEATURES.projects) redirect(`/workspace/${workspaceId}`);
   const [{ project, ideas }, workspace] = await Promise.all([
     getProjectContext(projectId),
     getWorkspaceForUser(workspaceId),

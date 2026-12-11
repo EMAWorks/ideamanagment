@@ -2,7 +2,14 @@
 
 import { z } from "zod";
 import { refresh } from "next/cache";
-import { requireUser, resolveAuthorProfiles, logActivity, getDisplayName, withAuthRetry } from "./_shared";
+import {
+  requireUser,
+  resolveAuthorProfiles,
+  logActivity,
+  getDisplayName,
+  withAuthRetry,
+  assertFeatureEnabled,
+} from "./_shared";
 import { enforceWriteLimit, enforceCreateLimit } from "@/lib/rate-limit";
 import { notifyEvent } from "./_notifications";
 import { assignmentEmailHtml, ideaMovedEmailHtml } from "@/lib/email-templates";
@@ -103,7 +110,7 @@ export async function updateIdea(ideaId: string, versionData: IdeaVersionData, c
 
   if (error) {
     if (error.message.includes("permission_denied")) {
-      throw new Error("Yalnızca fikri oluşturan kişi veya workspace yöneticisi düzenleyebilir.");
+      throw new Error("Yalnızca fikri oluşturan kişi veya alan yöneticisi düzenleyebilir.");
     }
     throw error;
   }
@@ -353,6 +360,7 @@ const assignIdeaSchema = z.object({
 });
 
 export async function assignIdea(ideaId: string, assigneeUserId: string | null) {
+  assertFeatureEnabled("assignment", "Atama");
   const input = assignIdeaSchema.parse({ ideaId, assigneeUserId });
   const { supabase, user } = await requireUser();
   await enforceWriteLimit(supabase, user.id);
@@ -436,6 +444,7 @@ export async function getIdeasForWorkspace(workspaceId: string) {
 }
 
 export async function toggleIdeaVote(ideaId: string) {
+  assertFeatureEnabled("votes", "Oy verme");
   const id = ideaIdSchema.parse(ideaId);
   const { supabase, user } = await requireUser();
   await enforceWriteLimit(supabase, user.id);

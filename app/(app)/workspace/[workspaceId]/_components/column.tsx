@@ -2,9 +2,8 @@
 
 import { PlusIcon, InboxIcon } from "lucide-react";
 import { Droppable, Draggable } from "@hello-pangea/dnd";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { STATUS_LABELS, STATUS_BADGE_VARIANT, STATUS_DOT_CLASS } from "@/lib/status";
+import { STATUS_LABELS, STATUS_DOT_CLASS } from "@/lib/status";
 import { cn } from "@/lib/utils";
 import { IdeaCard } from "./idea-card";
 import { IdeaDialog } from "./idea-dialog";
@@ -18,11 +17,18 @@ type Member = Awaited<ReturnType<typeof getWorkspaceMembers>>[number];
 type Tag = Database["public"]["Tables"]["tags"]["Row"];
 type Project = Database["public"]["Tables"]["projects"]["Row"];
 
+/** Boş kolonun nasıl görüneceği:
+ * - `message`: kısa açıklama (ör. filtreyle eşleşen fikir yok),
+ * - `first-step`: pano tamamen boşken ilk kolondaki tek ilk adım bloğu,
+ * - `quiet`: pano boşken diğer kolonlar; metinsiz, ince kesik çizgili alan. */
+export type ColumnEmptyVariant = "message" | "first-step" | "quiet";
+
 export function Column({
   workspaceId,
   column,
   versions,
   emptyMessage,
+  emptyVariant = "message",
   assigneeByIdea,
   tagsByIdea,
   projectByIdea,
@@ -48,6 +54,7 @@ export function Column({
   column: ColumnRow;
   versions: IdeaVersion[];
   emptyMessage: string;
+  emptyVariant?: ColumnEmptyVariant;
   assigneeByIdea: Record<string, string | null>;
   tagsByIdea: Record<string, Tag[]>;
   projectByIdea: Record<string, string | null>;
@@ -81,13 +88,13 @@ export function Column({
     >
       <div className="flex shrink-0 items-center justify-between px-3 pt-3 pb-2">
         <div className="flex min-w-0 items-center gap-2">
-          <span className={`size-2 shrink-0 rounded-full ${STATUS_DOT_CLASS[column.status_type]}`} />
+          <span
+            role="img"
+            aria-label={`Durum: ${STATUS_LABELS[column.status_type]}`}
+            title={STATUS_LABELS[column.status_type]}
+            className={`size-2 shrink-0 rounded-full ${STATUS_DOT_CLASS[column.status_type]}`}
+          />
           <h2 className="truncate text-sm font-semibold">{column.title}</h2>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <Badge variant={STATUS_BADGE_VARIANT[column.status_type]}>
-            {STATUS_LABELS[column.status_type]}
-          </Badge>
         </div>
       </div>
       <Droppable droppableId={column.id} type="CARD" isDropDisabled={isViewer}>
@@ -121,7 +128,7 @@ export function Column({
                       data-tour={isViewer ? "board-idea-card-readonly" : "board-idea-card"}
                       title={lockedBy ? `${lockedBy.fullName} bu fikri taşıyor` : undefined}
                       className={cn(
-                        "rounded-xl transition-[opacity,filter,box-shadow] duration-150",
+                        "rounded-lg transition-[opacity,filter,box-shadow] duration-150",
                         dragSnapshot.isDragging &&
                           "z-20 rotate-[0.5deg] cursor-grabbing shadow-xl ring-2 ring-primary/30",
                         pendingMoveIdeaId === v.idea_id &&
@@ -162,23 +169,50 @@ export function Column({
               })}
               {provided.placeholder}
               {versions.length === 0 && !snapshot.isDraggingOver && (
-                <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border/60 bg-muted/30 px-3 py-5 text-center">
-                  <span className="flex size-8 items-center justify-center rounded-lg bg-background/70 text-muted-foreground ring-1 ring-border/70">
-                    <InboxIcon className="size-3.5" />
-                  </span>
-                  <p className="max-w-44 text-xs leading-relaxed text-muted-foreground">
-                    {emptyMessage}
-                  </p>
-                </div>
+                emptyVariant === "first-step" ? (
+                  <div className="flex flex-col items-start gap-3 rounded-lg border bg-card px-4 py-5">
+                    <h3 className="font-heading text-lg font-medium">
+                      {isViewer ? "Henüz fikir yok" : "İlk fikrini yaz"}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      {isViewer
+                        ? "Bu panoya fikir eklendiğinde burada göreceksin."
+                        : "Lean Canvas'ın bildiğin kadarını doldur; her kayıt bir versiyon olur."}
+                    </p>
+                    {!isViewer && (
+                      <IdeaDialog
+                        mode="create"
+                        workspaceId={workspaceId}
+                        columnId={column.id}
+                        projects={projects}
+                        trigger={
+                          <Button size="sm">
+                            <PlusIcon /> Fikir ekle
+                          </Button>
+                        }
+                      />
+                    )}
+                  </div>
+                ) : emptyVariant === "quiet" ? (
+                  <div aria-hidden className="h-24 rounded-lg border border-dashed border-border/70" />
+                ) : (
+                  <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border/60 bg-muted/30 px-3 py-5 text-center">
+                    <span className="flex size-8 items-center justify-center rounded-lg bg-background/70 text-muted-foreground ring-1 ring-border/70">
+                      <InboxIcon className="size-3.5" />
+                    </span>
+                    <p className="max-w-44 text-xs leading-relaxed text-muted-foreground">
+                      {emptyMessage}
+                    </p>
+                  </div>
+                )
               )}
             </div>
           </div>
         )}
       </Droppable>
       {!isViewer && (
-        <div className="relative shrink-0">
-          <div className="pointer-events-none absolute inset-x-0 -top-8 h-8 bg-gradient-to-t from-background to-transparent" />
-          <div className="bg-background px-3 pt-1 pb-2">
+        <div className="shrink-0">
+          <div className="px-3 pt-1 pb-2">
             <IdeaDialog
               mode="create"
               workspaceId={workspaceId}
@@ -189,9 +223,9 @@ export function Column({
                   variant="ghost"
                   size="sm"
                   data-tour="board-add-idea"
-                  className="w-full justify-start text-muted-foreground transition-colors hover:bg-transparent hover:text-foreground active:bg-transparent active:text-foreground dark:hover:bg-transparent"
+                  className="w-full justify-start text-muted-foreground hover:text-foreground"
                 >
-                  <PlusIcon /> Fikir Ekle
+                  <PlusIcon /> Fikir ekle
                 </Button>
               }
             />

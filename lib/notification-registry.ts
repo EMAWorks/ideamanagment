@@ -35,8 +35,8 @@ export const NOTIFICATION_EVENTS: Record<NotificationEventType, NotificationEven
     defaultEmailEnabled: true,
   },
   workspace_joined: {
-    label: "Workspace katılımları",
-    description: "Workspace'inize yeni biri katıldığında",
+    label: "Alana katılımlar",
+    description: "Çalışma alanınıza yeni biri katıldığında",
     emailEligible: true,
     defaultEmailEnabled: false,
   },

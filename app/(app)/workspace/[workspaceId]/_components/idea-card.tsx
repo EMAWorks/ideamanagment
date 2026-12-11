@@ -18,6 +18,7 @@ import { useIdeaPresence } from "@/lib/hooks/use-idea-presence";
 import type { getWorkspaceMembers } from "@/app/actions/workspaceActions";
 import type { Database } from "@/lib/types/database.types";
 import { projectColorHex } from "@/lib/project-colors";
+import { FEATURES } from "@/lib/features";
 
 type IdeaVersion = Database["public"]["Tables"]["idea_versions"]["Row"];
 type Member = Awaited<ReturnType<typeof getWorkspaceMembers>>[number];
@@ -70,12 +71,16 @@ export function IdeaCard({
 }) {
   const router = useRouter();
   const [isVotePending, startVoteTransition] = useTransition();
-  const assignee = members.find((m) => m.user_id === assigneeId);
-  const project = projects.find((p) => p.id === projectId) ?? null;
+  // Kapalı özelliklerin karttaki izleri (avatar, proje çipi/şeridi) gizlenir;
+  // veri olduğu gibi detay diyaloğuna aktarılmaya devam eder.
+  const assignee = FEATURES.assignment ? members.find((m) => m.user_id === assigneeId) : undefined;
+  const project = FEATURES.projects ? (projects.find((p) => p.id === projectId) ?? null) : null;
+  const shownTags = FEATURES.tags ? ideaTags : [];
   const projectColor = projectColorHex(project?.color);
   const isOriginIdea = project?.origin_idea_id === version.idea_id;
-  const visibleTags = ideaTags.slice(0, 3);
-  const hiddenTagCount = Math.max(ideaTags.length - visibleTags.length, 0);
+  const visibleTags = shownTags.slice(0, 3);
+  const hiddenTagCount = Math.max(shownTags.length - visibleTags.length, 0);
+  const showChipRow = FEATURES.projects || shownTags.length > 0;
   const displayedVoteCount = isVotePending
     ? Math.max(0, voteCount + (hasVoted ? -1 : 1))
     : voteCount;
@@ -100,7 +105,7 @@ export function IdeaCard({
   const cardTrigger = (
     <Card
       size="sm"
-      className="relative isolate cursor-pointer bg-card transition-[transform,box-shadow] duration-200 hover:shadow-sm hover:ring-primary/35"
+      className="relative isolate cursor-pointer bg-card transition-[box-shadow] duration-200 hover:ring-primary/35"
       style={project ? { borderLeft: `4px solid ${projectColor}`, backgroundColor: `color-mix(in srgb, ${projectColor} 4%, var(--card))` } : undefined}
     >
       <CardHeader>
@@ -142,20 +147,19 @@ export function IdeaCard({
           </p>
         )}
         {version.content && (
-          <div className="rounded-lg border border-border/50 bg-background/35 px-2.5 py-2">
-            <TiptapContentView
-              content={version.content}
-              compact
-              clamp
-              className="text-xs leading-relaxed text-muted-foreground"
-            />
-          </div>
+          <TiptapContentView
+            content={version.content}
+            compact
+            clamp
+            className="text-xs leading-relaxed text-muted-foreground"
+          />
         )}
-        <div className="flex min-w-0 flex-wrap gap-1" aria-label={`${ideaTags.length} etiket`}>
-            {project ? (
+        {showChipRow && (
+          <div className="flex min-w-0 flex-wrap gap-1" aria-label={`${shownTags.length} etiket`}>
+            {FEATURES.projects && (project ? (
               <Badge
                 variant="secondary"
-                className="h-5 gap-1.5 rounded-md border px-2 text-[0.66rem] font-medium shadow-[0_0_0_1px_rgb(255_255_255/0.025)_inset]"
+                className="h-5 gap-1.5 rounded-md border px-2 text-[0.66rem] font-medium"
                 style={{
                   backgroundColor: `color-mix(in srgb, ${projectColor} 14%, transparent)`,
                   borderColor: `color-mix(in srgb, ${projectColor} 28%, transparent)`,
@@ -179,13 +183,13 @@ export function IdeaCard({
                 <LightbulbIcon className="size-3" />
                 Proje Fikri
               </Badge>
-            )}
+            ))}
             {visibleTags.map((tag) => (
               <Badge
                 key={tag.id}
                 variant="secondary"
                 title={tag.name}
-                className={`h-5 max-w-36 gap-1.5 rounded-md border-0 px-2 text-[0.66rem] font-medium shadow-[0_0_0_1px_rgb(255_255_255/0.035)_inset] ${tagColorClasses(tag.color).softClass}`}
+                className={`h-5 max-w-36 gap-1.5 rounded-md border-0 px-2 text-[0.66rem] font-medium ${tagColorClasses(tag.color).softClass}`}
               >
                 <span
                   aria-hidden
@@ -199,41 +203,29 @@ export function IdeaCard({
                 +{hiddenTagCount}
               </Badge>
             )}
-        </div>
-        <div className="-mx-3 -mb-3 mt-0.5 flex items-center justify-between gap-2 border-t border-border/60 bg-muted/20 px-3 py-2.5">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex flex-col" title={`Lean Canvas: ${completeness.filled}/${completeness.total} blok dolu`}>
-              <span className="text-[0.58rem] leading-none font-medium tracking-[0.08em] text-muted-foreground/60 uppercase">
-                Kanvas
-              </span>
-              <strong className="mt-1 text-[0.7rem] leading-none font-semibold tabular-nums text-foreground/90">
-                {completeness.filled}/{completeness.total}
-              </strong>
-            </span>
-            <span aria-hidden className="h-5 w-px bg-border/70" />
-            <span className="flex flex-col" title={`${version.version_number}. versiyon`}>
-              <span className="text-[0.58rem] leading-none font-medium tracking-[0.08em] text-muted-foreground/60 uppercase">
-                Versiyon
-              </span>
-              <strong className="mt-1 text-[0.7rem] leading-none font-semibold tabular-nums text-foreground/90">
-                v{version.version_number}
-              </strong>
-            </span>
           </div>
+        )}
+        <div className="flex min-h-6 items-center justify-between gap-2">
+          <p
+            className="min-w-0 truncate text-xs text-muted-foreground tabular-nums"
+            title={`Lean Canvas: ${completeness.filled}/${completeness.total} blok dolu · ${version.version_number}. versiyon`}
+          >
+            Kanvas {completeness.filled}/{completeness.total} · v{version.version_number}
+          </p>
           <div className="flex shrink-0 items-center gap-1.5">
             {assignee && (
               <Avatar size="sm" className="ring-1 ring-border" title={assignee.fullName}>
                 <AvatarFallback>{getInitials(assignee.fullName)}</AvatarFallback>
               </Avatar>
             )}
-          {canContribute ? (
+            {FEATURES.votes && (canContribute ? (
             <Button
               type="button"
               variant={displayedHasVoted ? "default" : "outline"}
               size="xs"
               disabled={isVotePending}
               onClick={onVoteClick}
-              className="h-7 shrink-0 gap-1 rounded-full px-2 shadow-sm"
+              className="h-7 shrink-0 gap-1 rounded-full px-2"
               title={isVotePending ? "Oy güncelleniyor" : `${voteCount} / ${members.length} kişi oy verdi`}
               aria-label={isVotePending ? "Oy güncelleniyor" : `${voteCount} / ${members.length} kişi oy verdi`}
             >
@@ -253,7 +245,7 @@ export function IdeaCard({
               <ArrowBigUpIcon className="size-3.5" />
               {voteCount}/{members.length}
             </Badge>
-          )}
+          ))}
           </div>
         </div>
       </CardContent>

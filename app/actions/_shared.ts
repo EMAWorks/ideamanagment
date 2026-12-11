@@ -3,8 +3,19 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getDisplayName } from "@/lib/user-display";
 import type { Json } from "@/lib/types/database.types";
+import { FEATURES, type FeatureKey } from "@/lib/features";
 
 export { getDisplayName };
+
+/** Kapalı bir özelliğin yazma action'larını reddeder. Arayüzü gizlemek tek
+ * başına yeterli değil: server action'lar istemciden doğrudan çağrılabilir.
+ * Okuma, arşiv ve geri yükleme action'ları bilerek korunmaz — veri
+ * görünür ve geri alınabilir kalsın (bkz. lib/features.ts). */
+export function assertFeatureEnabled(key: FeatureKey, label: string) {
+  if (!FEATURES[key]) {
+    throw new Error(`${label} özelliği şu anda kullanım dışı.`);
+  }
+}
 
 export async function requireUser() {
   const supabase = await createClient();

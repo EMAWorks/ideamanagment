@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { MessageSquareIcon, ThumbsUpIcon } from "lucide-react";
+import { HistoryIcon, MessageSquareIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useInView, useReducedMotion } from "./use-landing-motion";
 import styles from "./landing.module.css";
@@ -15,11 +15,11 @@ const STEPS = [
   },
   {
     title: "Değerlendir",
-    text: "Ekip yorum yapar, oy verir. Fikir problem doğrulamadan MVP'ye aşama aşama ilerler.",
+    text: "Ekip yorum yapar, @ ile birbirini çağırır. Fikir problem doğrulamadan MVP'ye aşama aşama ilerler.",
   },
   {
-    title: "Projeye dönüştür",
-    text: "Doğrulanan fikir projeye dönüşür; problem ve müşteri segmenti projeye taşınır.",
+    title: "Karar ver",
+    text: "Doğrulanan fikir MVP'ye geçer; tutmayandan gerekçesiyle vazgeçilir. Her karar fikrin geçmişinde kalır.",
   },
 ];
 
@@ -32,7 +32,7 @@ const COLUMNS = [
 const TITLE = "Kulüpler için ortak ekipman kiralama";
 
 /** "Nasıl işliyor": solda üç adım, sağda adımı canlandıran küçük bir pano.
- * Bir fikir kartı yazılır, ekip onu değerlendirir, sonra projeye dönüşür.
+ * Bir fikir kartı yazılır, ekip onu değerlendirir, sonra MVP'ye geçer.
  * Adımın süre çizgisi dolunca sonrakine geçilir; ekrandan çıkınca, fare
  * üzerindeyken ya da "hareketi azalt" açıkken durur. */
 export function FlowDemo() {
@@ -193,7 +193,7 @@ function Board({ step, cycle }: { step: number; cycle: number }) {
                 style={{ "--d": "500ms" } as React.CSSProperties}
               >
                 <span className="size-1.5 rounded-full bg-emerald-500" />
-                Proje: Ekipman Paylaşımı
+                Karar: MVP&apos;ye geçti
               </span>
             )}
             <p className="text-[11px] leading-snug font-semibold sm:text-[13px]">
@@ -206,12 +206,6 @@ function Board({ step, cycle }: { step: number; cycle: number }) {
             {step >= 1 && (
               <div className="mt-1.5 flex flex-wrap gap-1">
                 <Tag className="bg-primary/10 text-primary" delay={250}>
-                  Kampüs
-                </Tag>
-                <Tag
-                  className="hidden bg-amber-500/15 text-amber-700 sm:inline-block dark:text-amber-300"
-                  delay={350}
-                >
                   Kanvas 6/9
                 </Tag>
               </div>
@@ -236,7 +230,7 @@ function Board({ step, cycle }: { step: number; cycle: number }) {
                     <MessageSquareIcon className="size-2.5 sm:size-3" />3
                   </span>
                   <span className={cn("flex items-center gap-0.5", styles.pop)} style={{ "--d": "950ms" } as React.CSSProperties}>
-                    <ThumbsUpIcon className="size-2.5 sm:size-3" />5
+                    <HistoryIcon className="size-2.5 sm:size-3" />v2
                   </span>
                 </span>
               )}

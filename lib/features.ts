@@ -1,14 +1,38 @@
 /** Özellik bayrakları.
  *
  * Bir özelliği kapatmak kodu silmek anlamına gelmiyor: bayrak `false` iken
- * hem arayüz gizleniyor hem de ilgili server action'lar isteği reddediyor
- * (yalnızca arayüzü gizlemek yeterli değildir — action'lar doğrudan
- * çağrılabilir). Yeniden açmak için tek satır yeterli.
+ * arayüz gizleniyor, yazma yapan server action'lar isteği reddediyor.
+ * Veritabanı ve mevcut kayıtlar SİLİNMEZ — bayrak açılınca aynen geri gelir.
+ *
+ * Sade ilk deneyim (docs/kararlar/sade-ilk-deneyim.md): yeni gelen kullanıcı
+ * kanvas → kayıt (neden?) → aşama → vazgeç/pivot → geçmiş akışını karmaşasız
+ * yaşasın diye bu akışa ait olmayan özellikler geçici olarak kapalı.
  */
 export const FEATURES = {
-  /** Fikirlere dosya/ek yükleme. Geçici olarak kapalı.
-   * Kapalıyken: yükleme alanı ve ek listesi gizlenir, attachmentActions
-   * içindeki tüm action'lar hata fırlatır. Mevcut kayıtlar ve depodaki
-   * dosyalar SİLİNMEZ — bayrak açılınca aynen geri gelir. */
+  /** Fikirlere dosya/ek yükleme. */
   attachments: false,
+  /** Projeler: sayfalar, "Projeye dönüştür", kart çipi/şeridi, filtre, ayar sekmesi.
+   * Projeden miras kalan kanvas içeriği gösterilmeye devam eder. */
+  projects: false,
+  /** Etiketler: seçici, kart üzerindeki etiketler, filtre, ayar sekmesi. */
+  tags: false,
+  /** Etki / efor alanları. Gizliyken mevcut değerler yeni versiyona aynen taşınır. */
+  impactEffort: false,
+  /** Fikirlere oy verme. */
+  votes: false,
+  /** Fikri bir üyeye atama (seçici, avatar, filtre, atama bildirimi). */
+  assignment: false,
+  /** Pano üzerindeki aktivite paneli. Karar izi versiyon geçmişinde. */
+  activityPanel: false,
+  /** Genel Bakış metrik sayfası. */
+  overview: false,
+  /** Kolon şablonu kaydetme ve çalışma alanı açarken şablon seçimi.
+   * Kapalıyken yeni alanlar "Girişim Doğrulama" aşamalarıyla açılır. */
+  columnTemplates: false,
 } as const;
+
+export type FeatureKey = keyof typeof FEATURES;
+
+export function isFeatureOn(key: FeatureKey): boolean {
+  return FEATURES[key];
+}

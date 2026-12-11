@@ -66,7 +66,7 @@ export function MembersSettingsSection({
             });
         }
 
-        toast(`${member.fullName} workspace'ten çıkarıldı.`, {
+        toast(`${member.fullName} çalışma alanından çıkarıldı.`, {
           position: "bottom-center",
           duration: 30000,
           action: { label: "Geri Al", onClick: onUndo },

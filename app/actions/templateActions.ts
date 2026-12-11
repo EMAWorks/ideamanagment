@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { requireUser, withAuthRetry } from "./_shared";
+import { requireUser, withAuthRetry, assertFeatureEnabled } from "./_shared";
 import { enforceWriteLimit, enforceCreateLimit } from "@/lib/rate-limit";
 
 export async function getTemplates() {
@@ -24,6 +24,7 @@ const createTemplateFromBoardSchema = z.object({
 });
 
 export async function createTemplateFromBoard(workspaceId: string, title: string) {
+  assertFeatureEnabled("columnTemplates", "Kolon şablonu");
   const input = createTemplateFromBoardSchema.parse({ workspaceId, title });
   const { supabase, user } = await requireUser();
   await enforceWriteLimit(supabase, user.id);

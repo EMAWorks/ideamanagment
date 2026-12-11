@@ -72,7 +72,7 @@ export function PendingWorkspaceCard({
     <Card className="relative isolate overflow-hidden bg-card py-0">
       <CardHeader className="pt-5">
         <CardTitle className="flex items-center gap-2.5">
-          <span className={`flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-semibold text-white shadow-sm ring-1 ring-white/10 ${accentClassFor(id)}`}>
+          <span className={`flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-semibold text-white ${accentClassFor(id)}`}>
             {title.charAt(0).toUpperCase()}
           </span>
           <span className="truncate">{title}</span>

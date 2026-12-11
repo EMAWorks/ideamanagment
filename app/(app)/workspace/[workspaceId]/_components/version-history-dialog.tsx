@@ -30,6 +30,7 @@ import {
 } from "@/lib/lean-canvas";
 import { diffWords } from "@/lib/text-diff";
 import { cn } from "@/lib/utils";
+import { FEATURES } from "@/lib/features";
 import { CanvasText, LeanCanvasGrid } from "./lean-canvas-grid";
 
 type VersionWithAuthor = Awaited<ReturnType<typeof getIdeaVersionHistory>>[number];
@@ -64,7 +65,14 @@ function fieldValues(v: VersionWithAuthor): Record<Field, string> {
   };
 }
 
-const FIELD_ORDER: Field[] = ["title", ...CANVAS_BLOCKS.map((b) => b.key), "content", "impact_score", "effort_score"];
+/** Etki/efor kapalıyken karşılaştırmaya girmez: arayüzde görünmeyen bir
+ * alan için "değişti" demek sahte fark olurdu. */
+const FIELD_ORDER: Field[] = [
+  "title",
+  ...CANVAS_BLOCKS.map((b) => b.key),
+  "content",
+  ...(FEATURES.impactEffort ? (["impact_score", "effort_score"] as const) : []),
+];
 
 function changedFields(current: VersionWithAuthor, previous: VersionWithAuthor | undefined): Field[] {
   if (!previous) return [];
@@ -466,7 +474,9 @@ export function VersionHistoryDialog({
                   )}
 
                   {!onlyChanges && (
-                    <section className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
+                    <section
+                      className={cn("grid grid-cols-1 gap-3", FEATURES.impactEffort && "sm:grid-cols-[1fr_auto]")}
+                    >
                       <div className="flex min-w-0 flex-col gap-1">
                         <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                           Notlar {comparing && changed.has("content") && <span className="text-primary normal-case">· değişti</span>}
@@ -483,10 +493,12 @@ export function VersionHistoryDialog({
                           )}
                         </div>
                       </div>
-                      <div className="flex flex-wrap content-start gap-1.5 sm:flex-col">
-                        <Badge variant="outline">Etki: {after.impact_score}</Badge>
-                        <Badge variant="outline">Efor: {after.effort_score}</Badge>
-                      </div>
+                      {FEATURES.impactEffort && (
+                        <div className="flex flex-wrap content-start gap-1.5 sm:flex-col">
+                          <Badge variant="outline">Etki: {after.impact_score}</Badge>
+                          <Badge variant="outline">Efor: {after.effort_score}</Badge>
+                        </div>
+                      )}
                     </section>
                   )}
                 </div>

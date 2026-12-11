@@ -45,6 +45,18 @@ type Project = Database["public"]["Tables"]["projects"]["Row"];
 
 const IMPACT_EFFORT_OPTIONS: ImpactEffortLevel[] = ["LOW", "MEDIUM", "HIGH"];
 const INDEPENDENT = "independent";
+/** Yeni fikirde ilk açılışta görünen bloklar; kalanı "Kanvasın tamamını
+ * göster" ile açılır. Düzenlemede dolu bloklar her zaman görünür. */
+const CORE_CANVAS_BLOCKS = new Set<CanvasBlockKey>([
+  "problem",
+  "customer_segments",
+  "value_proposition",
+  "solution",
+]);
+
+function hasText(value: string | null | undefined) {
+  return Boolean(value && value.trim());
+}
 
 type IdeaDialogProps =
   | {
@@ -86,6 +98,8 @@ export function IdeaDialog(props: IdeaDialogProps) {
     initial?.effortScore ?? "MEDIUM"
   );
   const [canvas, setCanvas] = useState<IdeaCanvas>(() => readCanvas(initial?.canvas));
+  const [showFullCanvas, setShowFullCanvas] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(() => hasText(initial?.content));
   const [changeNote, setChangeNote] = useState("");
   const [isPivot, setIsPivot] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -106,6 +120,8 @@ export function IdeaDialog(props: IdeaDialogProps) {
     setImpactScore(fresh?.impactScore ?? "MEDIUM");
     setEffortScore(fresh?.effortScore ?? "MEDIUM");
     setCanvas(readCanvas(fresh?.canvas));
+    setShowFullCanvas(false);
+    setNotesOpen(hasText(fresh?.content));
     setChangeNote("");
     setIsPivot(false);
     setStagedFiles([]);
@@ -151,6 +167,16 @@ export function IdeaDialog(props: IdeaDialogProps) {
     return canvas[key] ?? "";
   }
 
+  // Açılıştaki (kaydedilmiş) değere bakılır, canlı değere değil: düzenlerken
+  // bir bloğu boşaltmak onu ekrandan kaldırmasın.
+  const initialCanvas = readCanvas(initial?.canvas);
+  function isBlockVisible(key: CanvasBlockKey) {
+    if (showFullCanvas || CORE_CANVAS_BLOCKS.has(key)) return true;
+    return hasText(initialCanvas[key as CanvasJsonKey]);
+  }
+  const visibleBlocks = CANVAS_BLOCKS.filter((block) => isBlockVisible(block.key));
+  const hiddenBlockCount = CANVAS_BLOCKS.length - visibleBlocks.length;
+
   function setCanvasFieldValue(key: CanvasBlockKey, value: string) {
     if (key === "problem") setProblemStatement(value);
     else if (key === "customer_segments") setTargetAudience(value);
@@ -164,8 +190,10 @@ export function IdeaDialog(props: IdeaDialogProps) {
       content: content || "",
       problemStatement: problemStatement || null,
       targetAudience: targetAudience || null,
-      impactScore,
-      effortScore,
+      // Etki/efor gizliyken kayıttaki değer aynen taşınır; yeni fikirde
+      // varsayılan (Orta) kalır.
+      impactScore: FEATURES.impactEffort ? impactScore : (initial?.impactScore ?? impactScore),
+      effortScore: FEATURES.impactEffort ? effortScore : (initial?.effortScore ?? effortScore),
       canvas,
     };
 
@@ -176,7 +204,7 @@ export function IdeaDialog(props: IdeaDialogProps) {
           const created = await createIdea(props.workspaceId, props.columnId, versionData);
           toast.success("Fikir oluşturuldu");
 
-          if (projectId) {
+          if (FEATURES.projects && projectId) {
             try {
               await setIdeaProject(created.id, projectId);
             } catch (err) {
@@ -205,7 +233,7 @@ export function IdeaDialog(props: IdeaDialogProps) {
             note: changeNote.trim() || undefined,
             isPivot,
           });
-          if (projectId !== initialProjectId) {
+          if (FEATURES.projects && projectId !== initialProjectId) {
             try {
               await setIdeaProject(props.ideaId, projectId);
             } catch (err) {
@@ -265,10 +293,6 @@ export function IdeaDialog(props: IdeaDialogProps) {
                 maxLength={255}
               />
               </div>
-              <div className="flex min-w-0 flex-col gap-1.5">
-              <Label>İçerik</Label>
-              <TiptapEditor content={content} onChange={setContent} compact />
-              </div>
             </section>
             <section className="flex min-w-0 flex-col gap-3 rounded-xl border border-border/60 bg-muted/15 p-2.5">
               <div>
@@ -279,6 +303,7 @@ export function IdeaDialog(props: IdeaDialogProps) {
                   Boş bloklar sorun değil; kanvas her versiyonda olgunlaşır ve değişiklikler geçmişte karşılaştırılabilir.
                 </p>
               </div>
+              {FEATURES.projects && (
               <div className="flex min-w-0 flex-col gap-1.5">
                 <Label>Proje</Label>
                 <Select
@@ -300,8 +325,9 @@ export function IdeaDialog(props: IdeaDialogProps) {
                   </SelectContent>
                 </Select>
               </div>
+              )}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {CANVAS_BLOCKS.map((block) => (
+                {visibleBlocks.map((block) => (
                   <CanvasField
                     key={block.key}
                     id={`${fieldId}-${block.key}`}
@@ -322,7 +348,31 @@ export function IdeaDialog(props: IdeaDialogProps) {
                   />
                 ))}
               </div>
+              {hiddenBlockCount > 0 && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="self-start"
+                  onClick={() => setShowFullCanvas(true)}
+                >
+                  <ChevronDownIcon /> Kanvasın tamamını göster ({hiddenBlockCount} blok daha)
+                </Button>
+              )}
             </section>
+            <details
+              open={notesOpen}
+              onToggle={(e) => setNotesOpen(e.currentTarget.open)}
+              className="group rounded-xl border border-border/60 bg-muted/15 p-2.5"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+                Notlar (isteğe bağlı)
+                <ChevronDownIcon className="size-3.5 transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="mt-2 min-w-0">
+                <TiptapEditor content={content} onChange={setContent} compact />
+              </div>
+            </details>
             {props.mode === "edit" && (
               <section className="flex min-w-0 flex-col gap-2 rounded-xl border border-primary/25 bg-primary/[0.035] p-2.5">
                 <Label htmlFor={`${fieldId}-change-note`}>Bu değişikliğin nedeni</Label>
@@ -349,6 +399,7 @@ export function IdeaDialog(props: IdeaDialogProps) {
                 </label>
               </section>
             )}
+            {FEATURES.impactEffort && (
             <details className="group rounded-xl border border-border/60 bg-muted/30 p-2.5">
               <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">
                 Önceliklendirme (isteğe bağlı)
@@ -393,6 +444,7 @@ export function IdeaDialog(props: IdeaDialogProps) {
               </div>
             </div>
             </details>
+            )}
 
             {props.mode === "create" && FEATURES.attachments && (
               <section className="flex flex-col gap-1.5 rounded-xl border border-border/60 bg-muted/10 p-2.5">
@@ -508,13 +560,19 @@ function CanvasField({
         onChange={(e) => onChange(e.target.value)}
         maxLength={CANVAS_MAX_LENGTH}
         placeholder={
-          projectDefault ? `Proje varsayılanı (${projectName}): ${projectDefault}` : hint
+          projectDefault
+            ? FEATURES.projects
+              ? `Proje varsayılanı (${projectName}): ${projectDefault}`
+              : projectDefault
+            : hint
         }
         className="min-h-14 resize-none"
       />
       {projectDefault && !value && (
         <p className="text-[0.7rem] text-muted-foreground">
-          Boş bırakırsanız &apos;{projectName}&apos; projesinin tanımı kullanılır.
+          {FEATURES.projects
+            ? <>Boş bırakırsanız &apos;{projectName}&apos; projesinin tanımı kullanılır.</>
+            : "Boş bırakırsanız bu metin kullanılır."}
         </p>
       )}
     </div>

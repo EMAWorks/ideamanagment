@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Header } from "@/components/layout/header";
-import { SideRail } from "@/components/layout/side-rail";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { PresenceHeartbeat } from "@/components/layout/presence-heartbeat";
 import { HelpButton } from "@/components/layout/help-button";
@@ -23,8 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const [{ items, nextCursor }, notificationPreferences, tourStatus] = await Promise.all([
     getNotifications(),
     getMyNotificationPreferences(),
-    // Tur durumu okunamazsa bütün uygulama çökmesin: tur kendiliğinden
-    // açılmaz, "?" butonu yine çalışır.
+    // Tur durumu okunamazsa bütün uygulama çökmesin: "?" butonu yine çalışır.
     getProductTourStatus().catch(() => ({
       completedVersion: PRODUCT_TOUR_VERSION,
       seenPageTourHints: [] as string[],
@@ -39,8 +37,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         email={user.email ?? ""}
         initialNotificationPreferences={notificationPreferences}
       >
+        {/* Sade ilk deneyim (docs/kararlar/sade-ilk-deneyim.md): ürün turu ilk
+            girişte kendiliğinden açılmıyor, "?" menüsünden açılıyor. Geri
+            açmak için: autoOpen={tourStatus.completedVersion < PRODUCT_TOUR_VERSION} */}
         <HelpButton
-          autoOpen={tourStatus.completedVersion < PRODUCT_TOUR_VERSION}
+          autoOpen={false}
           seenPageTourHints={tourStatus.seenPageTourHints}
         />
         <NotificationBell
@@ -49,10 +50,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           initialNextCursor={nextCursor}
         />
       </Header>
-      <div className="flex flex-1">
-        <SideRail />
-        <main className="min-w-0 flex-1">{children}</main>
-      </div>
+      <main className="min-w-0 flex-1">{children}</main>
     </div>
   );
 }
