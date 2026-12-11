@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { COMPANY_NAME, SITE_NAME } from "@/lib/site";
 import { GoogleSignInButton } from "./google-sign-in-button";
-import { PivotizMark } from "./pivotiz-mark";
+import { PivotizMark } from "@/components/brand/pivotiz-mark";
 import styles from "./landing.module.css";
 
 const NAV = [

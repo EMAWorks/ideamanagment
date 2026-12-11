@@ -41,7 +41,7 @@ export const STATUS_DOT_CLASS: Record<StatusType, string> = {
   IN_REVIEW: "bg-amber-500",
   APPROVED: "bg-primary",
   CANCELLED: "bg-destructive",
-  DONE: "bg-emerald-500",
+  DONE: "bg-green-600",
 };
 
 export const IMPACT_EFFORT_LABELS: Record<ImpactEffortLevel, string> = {

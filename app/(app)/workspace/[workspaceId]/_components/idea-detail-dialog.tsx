@@ -607,7 +607,7 @@ export function IdeaDetailDialog({
       <AlertDialog open={convertOpen} onOpenChange={setConvertOpen}>
         <AlertDialogContent className="sm:max-w-md">
           <AlertDialogHeader>
-            <AlertDialogMedia className="rounded-full bg-primary/10 text-primary ring-1 ring-primary/15">
+            <AlertDialogMedia className="rounded-full bg-primary/10 text-primary">
               <SproutIcon className="size-5" />
             </AlertDialogMedia>
             <AlertDialogTitle>Bu fikri projeye dönüştürelim mi?</AlertDialogTitle>

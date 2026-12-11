@@ -1,4 +1,3 @@
-import { Libre_Bodoni, Public_Sans } from "next/font/google";
 import {
   ArrowDownIcon,
   ArrowRightIcon,
@@ -22,7 +21,7 @@ import { cn } from "@/lib/utils";
 import { COMPANY_NAME, SITE_NAME } from "@/lib/site";
 import { GoogleSignInButton } from "./google-sign-in-button";
 import { SiteHeader } from "./site-header";
-import { PivotizMark } from "./pivotiz-mark";
+import { PivotizMark } from "@/components/brand/pivotiz-mark";
 import { Reveal } from "./reveal";
 import { CanvasDemo } from "./canvas-demo";
 import { VersionDemo } from "./version-demo";
@@ -30,18 +29,6 @@ import { DecisionTrail } from "./decision-trail";
 import { FlowDemo } from "./flow-demo";
 import styles from "./landing.module.css";
 
-// design-system/pivotiz/pages/landing.md: başlık Libre Bodoni, metin
-// Public Sans ("Magazine Style"). Türkçe karakterler için latin-ext şart.
-const libreBodoni = Libre_Bodoni({
-  variable: "--font-libre-bodoni",
-  subsets: ["latin", "latin-ext"],
-  weight: ["500", "600"],
-  style: ["normal", "italic"],
-});
-const publicSans = Public_Sans({
-  variable: "--font-public-sans",
-  subsets: ["latin", "latin-ext"],
-});
 
 /** Kanvasın Değer önerisi bloğundan; iki parçası ayrı vurgulanır. */
 const HEADLINE = ["Her pivotun bir nedeni var.", "Pivotiz onu kaybetmez."];
@@ -153,8 +140,6 @@ export function LandingPage() {
     <div
       className={cn(
         "min-h-dvh bg-background text-foreground",
-        libreBodoni.variable,
-        publicSans.variable,
         styles.page
       )}
     >

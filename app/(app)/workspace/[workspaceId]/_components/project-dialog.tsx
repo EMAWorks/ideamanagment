@@ -111,7 +111,7 @@ export function ProjectDialog(props: ProjectDialogProps) {
         <form onSubmit={onSubmit} className="flex min-w-0 flex-col gap-4">
           <DialogHeader>
             <div className="flex items-start gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <FolderKanbanIcon className="size-4" />
               </span>
               <div className="flex min-w-0 flex-col gap-1">

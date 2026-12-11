@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LightbulbIcon } from "lucide-react";
+import { PivotizMark } from "@/components/brand/pivotiz-mark";
 import { SITE_NAME } from "@/lib/site";
 import { UserMenu } from "@/components/layout/user-menu";
 import type { NotificationEventType } from "@/lib/notification-registry";
@@ -20,12 +20,10 @@ export function Header({
       <Link
         href="/workspaces"
         aria-label={`${SITE_NAME} ana sayfa`}
-        className="flex min-w-0 items-center gap-2 text-sm font-semibold"
+        className="flex min-w-0 items-center gap-2.5"
       >
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-          <LightbulbIcon className="size-4" />
-        </span>
-        <span className="truncate">{SITE_NAME}</span>
+        <PivotizMark className="rounded-md" />
+        <span className="truncate font-heading text-lg font-medium">{SITE_NAME}</span>
       </Link>
       <div className="flex items-center gap-2">
         {children}

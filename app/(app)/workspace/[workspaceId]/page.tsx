@@ -89,7 +89,7 @@ export default async function WorkspaceBoardPage({
           />
           <div className="min-w-0">
             <p className="hidden text-[0.65rem] font-semibold tracking-wider text-muted-foreground uppercase sm:block">Fikir panosu</p>
-            <h1 className="truncate text-base font-semibold sm:text-lg">{workspace.title}</h1>
+            <h1 className="truncate font-heading text-lg font-medium sm:text-xl">{workspace.title}</h1>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">

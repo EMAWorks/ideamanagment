@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LightbulbIcon, LayoutGridIcon, KanbanSquareIcon } from "lucide-react";
+import { LayoutGridIcon, KanbanSquareIcon } from "lucide-react";
+import { PivotizMark } from "@/components/brand/pivotiz-mark";
 import { cn } from "@/lib/utils";
 
 export function SideRail() {
@@ -12,9 +13,7 @@ export function SideRail() {
 
   return (
     <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-14 shrink-0 flex-col items-center gap-2 border-r bg-sidebar py-3 sm:flex">
-      <div className="mb-1 flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-        <LightbulbIcon className="size-4" />
-      </div>
+      <PivotizMark className="mb-1 rounded-md" />
       {isBoard ? (
         <span
           aria-disabled

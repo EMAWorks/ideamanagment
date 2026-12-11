@@ -64,13 +64,9 @@ export function CreateColumnDialog({
           <Button
             variant="outline"
             data-tour="board-add-column"
-            className="group relative ml-3 h-36 w-[min(20rem,calc(100vw-1.5rem))] shrink-0 snap-start flex-col gap-2.5 self-center overflow-hidden border-border/70 bg-gradient-to-br from-card via-card to-primary/[0.045] text-foreground shadow-[0_1px_0_rgb(255_255_255/0.025)_inset] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-accent/10 hover:text-foreground hover:shadow-lg hover:shadow-black/15 sm:w-72"
+            className="group relative ml-3 h-36 w-[min(20rem,calc(100vw-1.5rem))] shrink-0 snap-start flex-col gap-2.5 self-center overflow-hidden border-border/70 bg-card text-foreground transition-[transform,box-shadow] duration-200 hover:border-primary/30 hover:bg-accent/10 hover:text-foreground hover:shadow-sm sm:w-72"
           >
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent"
-            />
-            <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15 transition-transform duration-200 group-hover:scale-105">
+            <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary transition-transform duration-200 group-hover:scale-105">
               <PlusIcon className="size-4" />
             </span>
             <span className="font-semibold">Yeni kolon</span>
@@ -80,15 +76,11 @@ export function CreateColumnDialog({
           </Button>
         }
       />
-      <DialogContent className="overflow-hidden bg-gradient-to-br from-popover via-popover to-primary/[0.035]">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-primary/75 to-transparent"
-        />
+      <DialogContent className="overflow-hidden bg-popover">
         <form onSubmit={onSubmit}>
           <DialogHeader className="pr-10">
             <div className="flex items-start gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <LayoutPanelTopIcon className="size-4" />
               </span>
               <div className="flex flex-col gap-1">
@@ -99,7 +91,7 @@ export function CreateColumnDialog({
               </div>
             </div>
           </DialogHeader>
-          <div className="my-4 flex flex-col gap-4 rounded-xl border border-border/70 bg-background/30 p-3 shadow-[0_1px_0_rgb(255_255_255/0.02)_inset]">
+          <div className="my-4 flex flex-col gap-4 rounded-xl border border-border/70 bg-background/30 p-3">
             <div className="flex flex-col gap-2">
               <Label htmlFor="column-title">Başlık</Label>
               <Input

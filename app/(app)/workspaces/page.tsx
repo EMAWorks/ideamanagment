@@ -20,7 +20,7 @@ export default async function WorkspacesPage() {
       <div className="mb-7 flex flex-col items-start justify-between gap-4 sm:mb-8 sm:flex-row sm:items-center">
         <div>
           <p className="mb-1 text-xs font-semibold tracking-wider text-primary uppercase">Çalışma alanları</p>
-          <h1 className="text-2xl font-semibold tracking-tight">Workspace&apos;lerim</h1>
+          <h1 className="font-heading text-3xl font-medium">Workspace&apos;lerim</h1>
           <p className="mt-1 text-sm text-muted-foreground">Fikirlerinizi topladığınız ve ekibinizle geliştirdiğiniz alanlar.</p>
         </div>
         <CreateWorkspaceDialog templates={templates} />
@@ -46,12 +46,8 @@ export default async function WorkspacesPage() {
       )}
 
       {active.length === 0 && pendingWithCounts.length === 0 ? (
-        <div data-tour="ws-empty" className="relative isolate flex flex-col items-center gap-3 overflow-hidden rounded-2xl border bg-gradient-to-br from-card via-card to-primary/[0.045] px-5 py-16 text-center shadow-[0_1px_0_rgb(255_255_255/0.025)_inset] sm:py-20">
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-x-1/3 top-0 h-px bg-gradient-to-r from-transparent via-primary/80 to-transparent"
-          />
-          <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 ring-1 ring-primary/15">
+        <div data-tour="ws-empty" className="relative isolate flex flex-col items-center gap-3 overflow-hidden rounded-lg border bg-card px-5 py-16 text-center sm:py-20">
+          <div className="flex size-14 items-center justify-center rounded-lg bg-primary/10">
             <FolderKanbanIcon className="size-6 text-primary" />
           </div>
           <h2 className="text-base font-medium">Henüz bir workspace&apos;iniz yok</h2>

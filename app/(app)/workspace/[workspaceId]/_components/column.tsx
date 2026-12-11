@@ -162,7 +162,7 @@ export function Column({
               })}
               {provided.placeholder}
               {versions.length === 0 && !snapshot.isDraggingOver && (
-                <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border/60 bg-gradient-to-br from-muted/20 to-primary/[0.025] px-3 py-5 text-center">
+                <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border/60 bg-muted/30 px-3 py-5 text-center">
                   <span className="flex size-8 items-center justify-center rounded-lg bg-background/70 text-muted-foreground ring-1 ring-border/70">
                     <InboxIcon className="size-3.5" />
                   </span>

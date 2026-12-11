@@ -228,11 +228,7 @@ export function IdeaDialog(props: IdeaDialogProps) {
       {props.trigger && (
         <DialogTrigger render={props.trigger} nativeButton={props.mode === "create"} />
       )}
-      <DialogContent className="max-h-[calc(100dvh-1rem)] overflow-x-hidden overflow-y-auto bg-gradient-to-br from-popover via-popover to-primary/[0.025] sm:max-h-[calc(100dvh-1.5rem)] sm:max-w-2xl">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-x-16 top-0 h-px bg-gradient-to-r from-transparent via-primary/75 to-transparent"
-        />
+      <DialogContent className="max-h-[calc(100dvh-1rem)] overflow-x-hidden overflow-y-auto bg-popover sm:max-h-[calc(100dvh-1.5rem)] sm:max-w-2xl">
         <form
           onSubmit={onSubmit}
           onPointerDown={(event) => event.stopPropagation()}
@@ -241,7 +237,7 @@ export function IdeaDialog(props: IdeaDialogProps) {
         >
           <DialogHeader className="pr-10">
             <div className="flex items-start gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <LightbulbIcon className="size-4" />
               </span>
               <div className="flex min-w-0 flex-col gap-1">
@@ -257,7 +253,7 @@ export function IdeaDialog(props: IdeaDialogProps) {
             </div>
           </DialogHeader>
           <div className="flex min-w-0 max-w-full flex-col gap-2.5 py-3">
-            <section className="flex min-w-0 flex-col gap-3 rounded-xl border border-border/70 bg-background/30 p-2.5 shadow-[0_1px_0_rgb(255_255_255/0.02)_inset]">
+            <section className="flex min-w-0 flex-col gap-3 rounded-xl border border-border/70 bg-background/30 p-2.5">
               <div className="flex min-w-0 flex-col gap-1.5">
               <Label htmlFor={`${fieldId}-title`}>Başlık</Label>
               <Input
@@ -353,7 +349,7 @@ export function IdeaDialog(props: IdeaDialogProps) {
                 </label>
               </section>
             )}
-            <details className="group rounded-xl border border-border/60 bg-gradient-to-r from-muted/20 to-primary/[0.035] p-2.5">
+            <details className="group rounded-xl border border-border/60 bg-muted/30 p-2.5">
               <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">
                 Önceliklendirme (isteğe bağlı)
                 <ChevronDownIcon className="size-3.5 transition-transform group-open:rotate-180" />

@@ -97,7 +97,7 @@ export function NotificationBell({
           "group/notification relative items-start gap-3 rounded-lg border px-3 py-3 transition-colors " +
           (notification.is_read
             ? "border-transparent text-muted-foreground hover:border-border/60 hover:bg-muted/30"
-            : "border-primary/10 bg-gradient-to-r from-primary/[0.09] to-primary/[0.025] shadow-[0_1px_0_rgb(255_255_255/0.02)_inset] hover:border-primary/20 hover:from-primary/[0.12]")
+            : "border-primary/20 bg-accent hover:border-primary/35")
         }
       >
         {!notification.is_read && (
@@ -202,16 +202,12 @@ export function NotificationBell({
       />
       <DropdownMenuContent
         align="end"
-        className="w-[min(24rem,calc(100vw-1rem))] overflow-hidden bg-gradient-to-br from-popover via-popover to-primary/[0.025] p-0"
+        className="w-[min(24rem,calc(100vw-1rem))] overflow-hidden bg-popover p-0"
       >
         <DropdownMenuGroup>
           <div className="relative flex items-center justify-between gap-3 px-3.5 py-3">
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent"
-            />
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <BellIcon className="size-3.5" />
               </span>
               <div className="flex min-w-0 flex-col">

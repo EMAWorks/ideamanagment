@@ -96,7 +96,7 @@ export function WorkspaceSettingsView({
           <p className="text-[0.65rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
             {title}
           </p>
-          <h1 className="truncate text-xl font-semibold tracking-tight">Workspace Ayarları</h1>
+          <h1 className="truncate font-heading text-2xl font-medium">Workspace Ayarları</h1>
         </div>
       </div>
 

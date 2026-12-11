@@ -100,13 +100,9 @@ export function IdeaCard({
   const cardTrigger = (
     <Card
       size="sm"
-      className="relative isolate cursor-pointer bg-gradient-to-br from-card via-card to-primary/[0.035] shadow-[0_1px_0_rgb(255_255_255/0.025)_inset] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/15 hover:ring-primary/35"
-      style={project ? { borderLeft: `4px solid ${projectColor}`, backgroundImage: `linear-gradient(135deg, color-mix(in srgb, ${projectColor} 8%, var(--card)), var(--card) 55%)` } : undefined}
+      className="relative isolate cursor-pointer bg-card transition-[transform,box-shadow] duration-200 hover:shadow-sm hover:ring-primary/35"
+      style={project ? { borderLeft: `4px solid ${projectColor}`, backgroundColor: `color-mix(in srgb, ${projectColor} 4%, var(--card))` } : undefined}
     >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent opacity-80"
-      />
       <CardHeader>
         <div className="flex items-start justify-between gap-2">
           <CardTitle
@@ -146,7 +142,7 @@ export function IdeaCard({
           </p>
         )}
         {version.content && (
-          <div className="rounded-lg border border-border/50 bg-background/35 px-2.5 py-2 shadow-[0_1px_0_rgb(255_255_255/0.02)_inset]">
+          <div className="rounded-lg border border-border/50 bg-background/35 px-2.5 py-2">
             <TiptapContentView
               content={version.content}
               compact

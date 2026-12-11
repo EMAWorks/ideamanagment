@@ -55,12 +55,8 @@ export function WorkspaceCard({
       onKeyDown={(e) => {
         if (e.key === "Enter") goToWorkspace();
       }}
-      className="group relative isolate cursor-pointer overflow-hidden bg-gradient-to-br from-card via-card to-primary/[0.035] py-0 shadow-[0_1px_0_rgb(255_255_255/0.025)_inset] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/15 hover:ring-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group relative isolate cursor-pointer overflow-hidden bg-card py-0 transition-all duration-200 hover:shadow-sm hover:ring-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent"
-      />
       <div className="flex min-h-40 flex-col gap-3 px-(--card-spacing) py-5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2.5 font-heading text-base font-medium">

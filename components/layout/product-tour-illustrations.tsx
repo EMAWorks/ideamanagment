@@ -25,6 +25,7 @@ import {
   ThumbsUpIcon,
   UsersIcon,
 } from "lucide-react";
+import { PivotizMark } from "@/components/brand/pivotiz-mark";
 import { cn } from "@/lib/utils";
 import type { TourIllustration } from "@/lib/tour-steps";
 
@@ -37,7 +38,7 @@ export function TourIllustrationScene({ name }: { name: TourIllustration }) {
   return (
     <div
       aria-hidden
-      className="relative flex h-44 items-center justify-center overflow-hidden border-b bg-[radial-gradient(circle_at_30%_20%,color-mix(in_oklch,var(--primary)_22%,transparent),transparent_60%),radial-gradient(circle_at_80%_90%,color-mix(in_oklch,var(--primary)_12%,transparent),transparent_55%)] sm:h-48"
+      className="relative flex h-44 items-center justify-center overflow-hidden border-b bg-muted/60 sm:h-48"
     >
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,color-mix(in_oklch,var(--foreground)_5%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklch,var(--foreground)_5%,transparent)_1px,transparent_1px)] bg-[size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_75%)]" />
       <div className="relative sm:scale-[1.15]">
@@ -98,12 +99,7 @@ function IconTile({ icon: Icon, className }: { icon: React.ElementType; classNam
 function WelcomeScene() {
   return (
     <div className="relative flex items-center justify-center">
-      <span className="absolute size-28 rounded-full bg-primary/15 blur-2xl" />
-      <span className="relative flex size-20 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/30">
-        <LightbulbIcon className="size-9" />
-      </span>
-      <SparklesIcon className="absolute -top-3 -right-6 size-5 text-primary" />
-      <SparklesIcon className="absolute -bottom-2 -left-7 size-4 text-primary/60" />
+      <PivotizMark className="size-20 rounded-xl" />
     </div>
   );
 }
@@ -193,7 +189,7 @@ function NewIdeaScene() {
       </div>
       <div className="flex gap-1">
         <Chip className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Etki: Yüksek</Chip>
-        <Chip className="bg-sky-500/15 text-sky-600 dark:text-sky-400">Efor: Düşük</Chip>
+        <Chip className="bg-secondary text-secondary-foreground">Efor: Düşük</Chip>
       </div>
     </MiniCard>
   );
@@ -205,7 +201,7 @@ function CollaborateScene() {
       <MiniCard className="w-32 space-y-2">
         <p className="text-[0.6rem] font-semibold">Sesli not özelliği</p>
         <div className="flex flex-wrap gap-1">
-          <Chip className="bg-violet-500/15 text-violet-600 dark:text-violet-400">
+          <Chip className="bg-accent text-accent-foreground">
             <TagIcon className="size-2.5" /> mobil
           </Chip>
         </div>
@@ -347,8 +343,7 @@ function ArchiveScene() {
 function DoneScene() {
   return (
     <div className="relative flex items-center justify-center">
-      <span className="absolute size-28 rounded-full bg-emerald-500/15 blur-2xl" />
-      <span className="relative flex size-16 items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-500/30">
+      <span className="relative flex size-16 items-center justify-center rounded-full bg-green-700 text-white">
         <CheckIcon className="size-8" strokeWidth={3} />
       </span>
       <span className="absolute -top-3 -right-10 flex size-7 items-center justify-center rounded-full bg-card text-xs font-bold text-primary ring-1 ring-border">

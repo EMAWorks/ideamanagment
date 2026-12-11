@@ -216,13 +216,9 @@ export function ActivityPanel({ workspaceId, members }: { workspaceId: string; m
           </Button>
         }
       />
-      <SheetContent className="gap-0 overflow-hidden bg-gradient-to-br from-popover via-popover to-primary/[0.025] p-0">
+      <SheetContent className="gap-0 overflow-hidden bg-popover p-0">
         <div className="relative flex items-center gap-2.5 border-b px-4 py-3.5">
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent"
-          />
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <ActivityIcon className="size-3.5" />
           </span>
           <div className="flex min-w-0 flex-col">

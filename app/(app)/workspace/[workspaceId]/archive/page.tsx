@@ -26,7 +26,7 @@ export default async function WorkspaceArchivePage({ params }: {
             <div className="flex items-center gap-2 text-xs font-semibold tracking-widest text-primary uppercase">
               <ArchiveIcon className="size-4" /> Arşiv
             </div>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight">{workspace.title}</h1>
+            <h1 className="mt-1 font-heading text-3xl font-medium">{workspace.title}</h1>
             <p className="mt-1 text-sm text-muted-foreground">Arşivlenen fikirleri ve projeleri tek yerden yönetin.</p>
           </div>
         </header>

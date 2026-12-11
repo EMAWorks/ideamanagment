@@ -14,7 +14,10 @@ export function ThemeProvider({
   nonce?: string;
 }) {
   return (
-    <NextThemesProvider attribute="class" defaultTheme="dark" enableSystem nonce={nonce}>
+    // Koyu tema geçici olarak kapalı: yeni palet (design-system/pivotiz)
+    // önce açık temada oturuyor. .dark değişkenleri globals.css'te hazır;
+    // açmak için forcedTheme'i kaldırıp ayarlardaki tema seçimini geri getirin.
+    <NextThemesProvider attribute="class" defaultTheme="light" forcedTheme="light" enableSystem={false} nonce={nonce}>
       {children}
     </NextThemesProvider>
   );
