@@ -126,7 +126,7 @@ export function CanvasDemo() {
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
       }}
-      className="rounded-2xl border bg-card shadow-(--soft-shadow-lg)"
+      className="rounded-lg border bg-card shadow-(--soft-shadow-lg)"
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b px-4 py-3 sm:px-5">
         <div className="min-w-0">

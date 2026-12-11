@@ -1,4 +1,4 @@
-import { DM_Sans, Space_Grotesk } from "next/font/google";
+import { Libre_Bodoni, Public_Sans } from "next/font/google";
 import {
   ArrowDownIcon,
   ArrowRightIcon,
@@ -30,15 +30,16 @@ import { DecisionTrail } from "./decision-trail";
 import { FlowDemo } from "./flow-demo";
 import styles from "./landing.module.css";
 
-// design-system/pivotiz/MASTER.md: başlık Space Grotesk, metin DM Sans.
-// Türkçe karakterler için latin-ext şart.
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+// design-system/pivotiz/pages/landing.md: başlık Libre Bodoni, metin
+// Public Sans ("Magazine Style"). Türkçe karakterler için latin-ext şart.
+const libreBodoni = Libre_Bodoni({
+  variable: "--font-libre-bodoni",
   subsets: ["latin", "latin-ext"],
-  weight: ["500", "600", "700"],
+  weight: ["500", "600"],
+  style: ["normal", "italic"],
 });
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
+const publicSans = Public_Sans({
+  variable: "--font-public-sans",
   subsets: ["latin", "latin-ext"],
 });
 
@@ -106,7 +107,7 @@ function delay(ms: number) {
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="inline-flex items-center gap-2 rounded-full border bg-card/70 px-3 py-1 text-sm font-medium text-primary">
+    <p className="inline-flex items-center gap-2 text-sm font-medium text-primary">
       {children}
     </p>
   );
@@ -126,7 +127,7 @@ function SectionHeading({
   return (
     <Reveal className={cn("max-w-2xl", center && "mx-auto text-center")}>
       <Eyebrow>{label}</Eyebrow>
-      <h2 className={cn("mt-4 text-3xl leading-[1.1] font-semibold text-balance sm:text-[2.6rem]", styles.display)}>
+      <h2 className={cn("mt-3 text-[2rem] leading-[1.1] font-medium text-balance sm:text-[2.75rem]", styles.display)}>
         {title}
       </h2>
       {text && <p className="mt-4 text-lg leading-relaxed text-pretty text-muted-foreground">{text}</p>}
@@ -139,9 +140,7 @@ function Checklist({ items }: { items: string[] }) {
     <ul className="space-y-3">
       {items.map((item) => (
         <li key={item} className="flex gap-3 leading-relaxed">
-          <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-accent/12 text-accent">
-            <CheckIcon className="size-3.5" strokeWidth={2.5} />
-          </span>
+          <CheckIcon className="mt-1 size-4 shrink-0 text-primary" strokeWidth={2.25} aria-hidden />
           <span>{item}</span>
         </li>
       ))}
@@ -154,8 +153,8 @@ export function LandingPage() {
     <div
       className={cn(
         "min-h-dvh bg-background text-foreground",
-        spaceGrotesk.variable,
-        dmSans.variable,
+        libreBodoni.variable,
+        publicSans.variable,
         styles.page
       )}
     >
@@ -164,23 +163,21 @@ export function LandingPage() {
       <main>
         {/* Açılış: değer önerisi, ardından ürünün kendisi */}
         <section className="relative -mt-16 overflow-hidden pt-16">
-          <div className={cn("pointer-events-none absolute inset-0", styles.glow)} aria-hidden />
-          <div className={cn("pointer-events-none absolute inset-0 opacity-60", styles.grid)} aria-hidden />
+          <div className={cn("pointer-events-none absolute inset-0 opacity-50", styles.grid)} aria-hidden />
           <div className="relative mx-auto max-w-6xl px-4 pt-16 text-center sm:px-6 sm:pt-24">
             <div className={styles.rise} style={delay(0)}>
               <Eyebrow>
-                <span className="size-1.5 rounded-full bg-accent" />
                 Girişim ekipleri için Lean Canvas ve pivot takibi
               </Eyebrow>
             </div>
             <h1
               className={cn(
-                "mx-auto mt-6 max-w-4xl text-[2.6rem] leading-[1.04] font-semibold sm:text-7xl",
+                "mx-auto mt-6 max-w-5xl text-[2.75rem] leading-[1.02] font-medium text-balance sm:text-[5.25rem]",
                 styles.display
               )}
             >
               {HEADLINE.map((line, l) => (
-                <span key={l} className={cn("block", l === 1 && "text-primary")}>
+                <span key={l} className={cn("block", l === 1 && "text-primary italic")}>
                   {line.split(" ").map((word, i) => (
                     <span key={i}>
                       <span className={styles.word}>
@@ -205,10 +202,10 @@ export function LandingPage() {
               className={cn("mt-9 flex flex-wrap items-center justify-center gap-3", styles.rise)}
               style={delay(580)}
             >
-              <GoogleSignInButton className={cn("cursor-pointer rounded-xl", styles.soft)} />
+              <GoogleSignInButton className="cursor-pointer rounded-md" />
               <a
                 href="#problem"
-                className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border bg-card/70 px-5 text-[0.9rem] font-medium transition-colors duration-200 hover:bg-card"
+                className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-md border bg-card px-5 text-[0.9rem] font-medium transition-colors duration-200 hover:bg-card"
               >
                 Nasıl çalıştığını görün
                 <ArrowDownIcon className="size-4" />
@@ -228,10 +225,10 @@ export function LandingPage() {
 
         {/* Taahhütler */}
         <section aria-label="Öne çıkanlar" className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 sm:pt-20">
-          <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-px overflow-hidden border-y bg-border lg:grid-cols-4">
             {PROMISES.map((item, i) => (
-              <li key={item.title}>
-                <Reveal delay={i * 60} className={cn("h-full rounded-2xl border bg-card p-4 sm:p-5", styles.soft)}>
+              <li key={item.title} className="bg-background">
+                <Reveal delay={i * 60} className="h-full px-1 py-5 sm:px-5 sm:py-6">
                   <item.icon className="size-5 text-primary" strokeWidth={1.75} />
                   <p className={cn("mt-3 font-semibold", styles.display)}>{item.title}</p>
                   <p className="mt-0.5 text-sm text-muted-foreground">{item.text}</p>
@@ -250,13 +247,11 @@ export function LandingPage() {
               title="Fikir değişir, kanvas eskir, karar unutulur"
               text="Erken aşamadaki ekipler haftada birkaç kez fikrini değiştirir. Sorun değişmek değil; neyin, neden değiştiğinin kaybolması."
             />
-            <ul className="mt-14 grid gap-4 md:grid-cols-3">
+            <ul className="mt-14 grid gap-px overflow-hidden rounded-lg border bg-border md:grid-cols-3">
               {PROBLEMS.map((item, i) => (
-                <li key={item.title}>
-                  <Reveal delay={i * 60} className={cn("h-full rounded-2xl border bg-card p-6 sm:p-7", styles.soft)}>
-                    <span className="flex size-11 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
-                      <item.icon className="size-5" strokeWidth={1.75} />
-                    </span>
+                <li key={item.title} className="bg-card">
+                  <Reveal delay={i * 60} className="h-full p-6 sm:p-8">
+                    <item.icon className="size-5 text-primary" strokeWidth={1.75} />
                     <h3 className={cn("mt-5 text-lg font-semibold", styles.display)}>{item.title}</h3>
                     <p className="mt-2 leading-relaxed text-muted-foreground">{item.text}</p>
                   </Reveal>
@@ -324,7 +319,7 @@ export function LandingPage() {
               title="Bütün fikirler tek panoda, doğrulama aşamalarıyla"
               text="Ekip yorum yapar, oy verir, @ ile birbirini çağırır; kim neyi düzenliyor anlık görünür. Doğrulanan fikir projeye dönüşür."
             />
-            <Reveal className={cn("mt-12 rounded-3xl border bg-card p-5 sm:mt-14 sm:p-8", styles.soft)} delay={80}>
+            <Reveal className="mt-12 rounded-lg border bg-card p-5 sm:mt-14 sm:p-8" delay={80}>
               <FlowDemo />
             </Reveal>
           </section>
@@ -335,17 +330,15 @@ export function LandingPage() {
             <ul className="mt-14 grid gap-4 md:grid-cols-3">
               {SEGMENTS.map((item, i) => (
                 <li key={item.title}>
-                  <Reveal delay={i * 60} className={cn("h-full rounded-2xl border bg-card p-6 sm:p-7", styles.soft)}>
-                    <span className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                      <item.icon className="size-5" strokeWidth={1.75} />
-                    </span>
+                  <Reveal delay={i * 60} className="h-full border-t-2 border-foreground pt-5">
+                    <item.icon className="size-5 text-primary" strokeWidth={1.75} />
                     <h3 className={cn("mt-5 text-lg font-semibold", styles.display)}>{item.title}</h3>
                     <p className="mt-2 leading-relaxed text-muted-foreground">{item.text}</p>
                   </Reveal>
                 </li>
               ))}
             </ul>
-            <Reveal delay={150} className="mt-6 rounded-2xl border border-dashed bg-card/60 p-5 sm:p-6">
+            <Reveal delay={150} className="mt-12 rounded-lg border border-dashed bg-card p-5 sm:p-6">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div>
                   <p className={cn("font-semibold", styles.display)}>Hazır şablon: Girişim Doğrulama</p>
@@ -390,27 +383,19 @@ export function LandingPage() {
           <section className="pb-24 sm:pb-32">
             <Reveal
               className={cn(
-                "relative overflow-hidden rounded-3xl bg-[#312e81] px-6 py-16 text-center text-white sm:px-14 sm:py-20 dark:bg-[#1e1b4b]",
-                styles.softLg
+                "relative overflow-hidden rounded-lg bg-(--ink) px-6 py-16 text-center text-(--ink-foreground) sm:px-14 sm:py-20"
               )}
             >
-              <div
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,rgb(129_140_248/0.45),transparent_70%)]"
-                aria-hidden
-              />
               <div className="relative mx-auto max-w-xl">
-                <h2 className={cn("text-3xl leading-[1.1] font-semibold text-balance sm:text-[2.6rem]", styles.display)}>
+                <h2 className={cn("text-[2rem] leading-[1.1] font-medium text-balance sm:text-[2.75rem]", styles.display)}>
                   İlk kanvasınızı bugün doldurun.
                 </h2>
-                <p className="mt-4 text-lg leading-relaxed text-pretty text-indigo-100">
+                <p className="mt-4 text-lg leading-relaxed text-pretty opacity-80">
                   Girişim Doğrulama şablonuyla çalışma alanınızı açın, ekibinizi davet linkiyle çağırın. Bir
                   sonraki pivotunuz nedeniyle birlikte kayda geçsin.
                 </p>
                 <div className="mt-9 flex justify-center">
-                  <GoogleSignInButton
-                    variant="outline"
-                    className="cursor-pointer rounded-xl border-white/0 bg-white text-[#312e81] hover:bg-indigo-50 hover:text-[#312e81]"
-                  />
+                  <GoogleSignInButton className="cursor-pointer rounded-md" />
                 </div>
               </div>
             </Reveal>

@@ -51,7 +51,7 @@ const ICON = {
  * alma ve pivot, üründeki versiyon geçmişi zaman çizelgesindeki gibi. */
 export function DecisionTrail() {
   return (
-    <ol className="rounded-2xl border bg-card p-4 shadow-(--soft-shadow) sm:p-6">
+    <ol className="rounded-lg border bg-card p-4 shadow-(--soft-shadow) sm:p-6">
       {EVENTS.map((e, i) => {
         const Icon = ICON[e.kind];
         const last = i === EVENTS.length - 1;

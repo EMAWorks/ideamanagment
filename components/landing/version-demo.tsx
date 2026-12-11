@@ -104,7 +104,7 @@ export function VersionDemo() {
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
       }}
-      className="rounded-2xl border bg-card shadow-(--soft-shadow)"
+      className="rounded-lg border bg-card shadow-(--soft-shadow)"
     >
       <div className="border-b px-4 pt-4 pb-5 sm:px-6">
         <p className="text-xs font-medium text-muted-foreground">Lean Canvas · versiyon geçmişi</p>
