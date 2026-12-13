@@ -26,6 +26,7 @@ export type TourIllustration =
   | "board"
   | "new-idea"
   | "collaborate"
+  | "compare"
   | "projects"
   | "live"
   | "find-share"
@@ -88,7 +89,7 @@ export const ALL_TOUR_STEPS: TourStep[] = [
     id: "history",
     title: "Geçmişte karşılaştır",
     body: "Fikrin detayındaki “Geçmiş”te iki versiyonu seç, blok blok karşılaştır. Karar notları, pivotlar ve vazgeçmeler tek bir zaman çizelgesinde.",
-    illustration: "collaborate",
+    illustration: "compare",
     core: true,
   },
   {

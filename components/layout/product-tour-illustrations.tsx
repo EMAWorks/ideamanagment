@@ -218,6 +218,37 @@ function CollaborateScene() {
   );
 }
 
+/** İki versiyonun blok blok karşılaştırması: eski metin üstü çizili,
+ * yeni metin vurgulu; pivot rozeti ve gerekçe notu. */
+function CompareScene() {
+  return (
+    <div className="flex items-center gap-2">
+      <MiniCard className="w-24 space-y-1.5 p-2">
+        <Chip className="bg-muted text-muted-foreground">v1</Chip>
+        <p className="text-[0.5rem] font-semibold text-muted-foreground">Müşteri segmentleri</p>
+        <p className="text-[0.55rem] leading-snug">Bireysel öğrenciler</p>
+      </MiniCard>
+      <ArrowRightIcon className="size-3.5 shrink-0 text-muted-foreground" />
+      <MiniCard className="w-36 space-y-1.5 p-2">
+        <div className="flex items-center gap-1">
+          <Chip className="bg-primary text-primary-foreground">v2</Chip>
+          <Chip className="bg-primary/10 text-primary">
+            <RotateCcwIcon className="size-2.5" /> Pivot
+          </Chip>
+        </div>
+        <p className="text-[0.5rem] font-semibold text-muted-foreground">Müşteri segmentleri</p>
+        <p className="text-[0.55rem] leading-snug">
+          <span className="text-muted-foreground line-through decoration-primary/70">Bireysel öğrenciler</span>{" "}
+          <span className="rounded-sm bg-emerald-500/15 px-0.5 text-emerald-800">Üniversite kulüpleri</span>
+        </p>
+        <p className="border-l-2 border-primary/40 pl-1.5 text-[0.5rem] leading-snug text-muted-foreground">
+          12 görüşmenin 9&apos;unda asıl sorun kulüplerdi.
+        </p>
+      </MiniCard>
+    </div>
+  );
+}
+
 function ProjectsScene() {
   return (
     <div className="flex items-center gap-3">
@@ -346,6 +377,7 @@ const SCENES: Record<TourIllustration, () => React.JSX.Element> = {
   board: BoardScene,
   "new-idea": NewIdeaScene,
   collaborate: CollaborateScene,
+  compare: CompareScene,
   projects: ProjectsScene,
   live: LiveScene,
   "find-share": FindShareScene,

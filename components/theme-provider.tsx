@@ -7,7 +7,12 @@
  * Koyu temayı açmak için: next-themes'in ThemeProvider'ını
  * (attribute="class", nonce={nonce}) buraya geri koyun, components/ui/sonner.tsx'te
  * useTheme'i geri getirin ve ayarlardaki tema seçimini açın. .dark değişkenleri
- * globals.css'te hazır. `nonce` CSP için (bkz. proxy.ts) o zaman gerekecek. */
+ * globals.css'te hazır. `nonce` CSP için (bkz. proxy.ts) o zaman gerekecek.
+ *
+ * Ön koşul (konsey, dördüncü tur): bileşenlerdeki ham renkler (ör.
+ * version-history-dialog, workspace-card, pending-workspace-card, overview)
+ * tema değişkenlerine taşınmalı; açılınca varsayılan "Açık" olmalı, sistem
+ * tercihi değil. React 19'un "Encountered a script tag" hatası da çözülmeli. */
 export function ThemeProvider({
   children,
 }: {

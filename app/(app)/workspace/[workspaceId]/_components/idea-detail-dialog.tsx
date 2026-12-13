@@ -452,7 +452,7 @@ export function IdeaDetailDialog({
         <DialogTrigger render={trigger} nativeButton={false} />
         <DialogContent
           showCloseButton
-          className="grid h-[85dvh] max-h-[85dvh] w-full grid-rows-[auto_1fr] gap-0 overflow-hidden p-0 sm:max-w-4xl lg:max-w-6xl xl:max-w-[76rem]"
+          className="grid h-[85dvh] max-h-[85dvh] w-full grid-rows-[auto_1fr] gap-0 overflow-hidden p-0 sm:max-w-4xl lg:max-w-5xl 2xl:max-w-[76rem]"
         >
           <DialogHeader className="min-w-0 flex-col items-start justify-between gap-3 overflow-hidden border-b bg-muted/30 px-5 py-4 pr-12 sm:flex-row">
             <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -559,19 +559,19 @@ export function IdeaDetailDialog({
             className={cn(
               "grid min-h-0 min-w-0 grid-cols-1 overflow-hidden sm:grid-rows-1",
               commentsOpen
-                ? "grid-rows-[1fr_40vh] sm:grid-cols-[1fr_300px] xl:grid-cols-[208px_1fr_300px]"
-                : "grid-rows-1 xl:grid-cols-[208px_1fr]"
+                ? "grid-rows-[1fr_40vh] sm:grid-cols-[1fr_300px] 2xl:grid-cols-[208px_1fr_300px]"
+                : "grid-rows-1 2xl:grid-cols-[208px_1fr]"
             )}
           >
-            {/* Bilgiler: xl ve üstünde solda dar sütun. Daha dar ekranda
-                kanvasın üstünde kompakt liste olarak (aşağıda) gösterilir;
-                lg'de üç sütun kanvası ~620px'in altına iterdi. */}
-            <ScrollArea className="hidden min-h-0 min-w-0 border-r bg-muted/20 xl:block">
+            {/* Bilgiler: yalnız 2xl'de solda dar sütun (konsey kararı: bayraklar
+                kapalıyken 4 kısa satır için 1280–1535px'te yer harcamasın).
+                Daha dar ekranda kanvasın üstünde kompakt liste (aşağıda). */}
+            <ScrollArea className="hidden min-h-0 min-w-0 border-r bg-muted/20 2xl:block">
               <IdeaMetaList rows={metaRows} variant="column" className="px-4 py-5" />
             </ScrollArea>
             <ScrollArea className="min-h-0 min-w-0">
               <div className="flex min-w-0 flex-col gap-6 p-4 sm:p-6">
-                <IdeaMetaList rows={metaRows} variant="inline" className="xl:hidden" />
+                <IdeaMetaList rows={metaRows} variant="inline" className="2xl:hidden" />
 
                 {cancellationReason && (
                   <section className="flex gap-2.5 rounded-lg border border-destructive/25 bg-destructive/[0.05] p-3">

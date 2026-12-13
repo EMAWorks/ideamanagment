@@ -50,9 +50,10 @@ export const NOTIFICATION_EVENTS: Record<NotificationEventType, NotificationEven
     description: "Çalışma alanınıza yeni biri katıldığında",
     emailEligible: true,
     defaultEmailEnabled: false,
-    // Sade ilk deneyim: zil yalnız doğrudan kişiye yönelik konuşmaları
-    // (yorum, @) taşısın. Katılım bilgisi Üyeler listesinde görünür.
-    active: false,
+    // Açık ama dar: yalnız davet yetkisi olanlara (sahip, yönetici) gider;
+    // daveti gönderenin "link işe yaradı mı?" döngüsünü kapatır. Tek üyeli
+    // alanda alıcı olmadığı için ilk deneyimi etkilemez.
+    active: true,
   },
   comment_added: {
     label: "Yorumlar",

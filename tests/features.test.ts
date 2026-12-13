@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { FEATURES, type FeatureKey } from "@/lib/features";
 import { TOUR_STEPS } from "@/lib/tour-steps";
 import { PAGE_TOURS, isPageTourItemEnabled } from "@/lib/page-tours";
+import { isNotificationTypeActive } from "@/lib/notification-registry";
 
 /** Özellik bayrakları (lib/features.ts) bir özelliği kapatırken üç şeyi
  * birlikte yapmalı: arayüzü gizlemek, yazma action'larını reddetmek,
@@ -80,5 +81,30 @@ describe("turlar kapalı özelliği anlatmaz", () => {
         if (step.feature) expect(isPageTourItemEnabled(step)).toBe(FEATURES[step.feature]);
       }
     }
+  });
+});
+
+describe("bildirim zili: konseyin dördüncü tur kararı", () => {
+  it("yorum, @ ve alana katılım açık; atama ve aşama değişikliği kapalı", () => {
+    expect(isNotificationTypeActive("comment_added")).toBe(true);
+    expect(isNotificationTypeActive("mention")).toBe(true);
+    expect(isNotificationTypeActive("workspace_joined")).toBe(true);
+    expect(isNotificationTypeActive("idea_moved")).toBe(false);
+    // Atama bildirimi atama özelliğiyle birlikte açılır, tek başına değil.
+    expect(isNotificationTypeActive("idea_assigned")).toBe(FEATURES.assignment);
+  });
+
+  it("alana katılım bildirimi yalnız sahip ve yöneticilere gider", () => {
+    const body = functionBody(read("app/actions/workspaceActions.ts"), "joinWorkspaceByInviteCode") +
+      functionBody(read("app/actions/workspaceActions.ts"), "acceptWorkspaceInvite");
+    expect(body).toContain('.in("role", ["OWNER", "ADMIN"])');
+  });
+});
+
+describe("MD içe aktarma bayrağı", () => {
+  it("düğme bayrağa bağlı", () => {
+    const source = read("components/editor/tiptap-editor.tsx");
+    expect(source).toContain("FEATURES.markdownImport &&");
+    expect(source.indexOf("FEATURES.markdownImport &&")).toBeLessThan(source.indexOf("MD İçe Aktar"));
   });
 });

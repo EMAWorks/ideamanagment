@@ -21,6 +21,7 @@ yerde gerekçe yazılı.
 | Genel Bakış | Metriklerinin çoğu kapanan özelliklere dayanıyor; boş alanda %0 kartları. |
 | Kolon şablonları | Varsayılan "Boş board" kolonsuz pano açıyordu. Yeni alan artık doğrudan Girişim Doğrulama aşamalarıyla açılır. |
 | Ekler | Zaten kapalıydı. |
+| MD içe aktarma | Vaatte yok, dolu notun üstüne uyarısız yazıyordu. Dördüncü turda kapatıldı (`markdownImport`); açılırsa onay sorar. |
 | Dışa aktarma | İlk gün kimse sunum hazırlamıyor. İkinci turda kapatıldı; tanıtım sayfasındaki maddesi de kaldırıldı. |
 
 ## Açık kalanlar
@@ -92,5 +93,32 @@ migration'lara dokunulmadı.
 6. **"Davet linkim var":** çalışma alanları sayfasında; link ya da kod
    yapıştırılır (lib/invite-code.ts).
 7. **Bildirimler yalnız yorum ve @:** atama, aşama değişikliği ve "alana
-   katıldı" bildirimleri geçici olarak üretilmiyor; kayıt defterinde `active`
+   katıldı" bildirimleri geçici olarak üretilmiyor ("alana katıldı" dördüncü
+   turda yalnız sahip/yöneticiye geri açıldı); kayıt defterinde `active`
    alanıyla tek yerden açılır. Kayıtlı tercihler silinmedi.
+
+## Dördüncü tur (konsey: ertelenen kararlar ve kapalı özellikler)
+- **"Alana katıldı" bildirimi açık, dar:** yalnız sahip ve yöneticilere gider;
+  daveti gönderenin döngüsünü kapatır. E-posta varsayılanı kapalı.
+- **Fikir detayı:** Bilgiler sütunu yalnız 2xl'de (≥1536px) solda; altında
+  kanvasın üstünde satır. Pencere lg'de 5xl, 2xl'de 76rem.
+- **MD içe aktarma** bayrakla kapalı.
+- **Tutarlılık:** Arşiv ve Ayarlar'da geri oku ve tekrar eden alan adı
+  kaldırıldı (alan adı ve sekmeler üst başlıkta). Ürün turunun "Geçmişte
+  karşılaştır" adımı kendi görselini aldı (v1 → v2, pivot, gerekçe).
+- **Paylaşım görseli** (app/opengraph-image.png) yeni ad ve kâğıt-mürekkep
+  paletiyle yenilendi.
+
+| Kapalı olan | Karar | Koşul / nasıl açılır |
+|---|---|---|
+| projects | Sonra | Fikirler son aşamaya ulaşmaya başlayınca; "Projeye dönüştür" yalnız son kolondaki fikrin menüsünde. |
+| tags | Kapalı | Arama yetiyor; alan 25+ fikre çıkarsa ayarlardan isteğe bağlı. |
+| impactEffort | Kapalı | Vaatte yok, formu uzatıyor. |
+| votes | Kapalı | Önceliklendirme, karar izi değil; istenirse 3+ üyeli alanlarda ayar. |
+| assignment (+ idea_assigned) | Sonra | 2+ üyeli alanlarda talep gelince; seçici yalnız Bilgiler listesinde, bildirimiyle birlikte. |
+| activityPanel | Kapalı | Versiyon geçmişiyle çakışan ikinci zaman çizelgesi. |
+| overview | Sonra | Metrikler kapalı özelliklerden bağımsızlaşınca (pivot sayısı, vazgeçme gerekçeleri); 5+ fikirli alanlarda. |
+| export | Sonra | Jüri/mentör sunumu için tek fikrin kanvas PDF'i, fikir menüsünde. |
+| columnTemplates, attachments | Kapalı | Varsayılan aşamalar yetiyor; ekler vaatte yok. |
+| idea_moved bildirimi | Kapalı | Karar izinde ve "Detayı aç" mesajında zaten görünüyor. |
+| Koyu tema | Sonra | Ham renkler temizlenince; bkz. components/theme-provider.tsx. |

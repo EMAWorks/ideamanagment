@@ -1,10 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import {
-  ArrowLeftIcon,
   SettingsIcon,
   UsersIcon,
   LayoutGridIcon,
@@ -91,21 +89,8 @@ export function WorkspaceSettingsView({
 
   return (
     <div className="mx-auto flex w-full max-w-[64rem] flex-col gap-7 px-4 py-6 sm:px-6 sm:py-8">
-      <div className="flex items-center gap-3">
-        <Link
-          href={`/workspace/${workspaceId}`}
-          aria-label="Panoya dön"
-          className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-muted/60 hover:text-foreground"
-        >
-          <ArrowLeftIcon className="size-4" />
-        </Link>
-        <div className="min-w-0">
-          <p className="text-[0.65rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
-            {title}
-          </p>
-          <h1 className="truncate font-heading text-2xl font-medium">Alan ayarları</h1>
-        </div>
-      </div>
+      {/* Alan adı ve bölüm sekmeleri üst başlıkta (WorkspaceHeaderNav). */}
+      <h1 className="font-heading text-2xl font-medium">Alan ayarları</h1>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[13rem_minmax(0,44rem)] lg:gap-8">
         <nav

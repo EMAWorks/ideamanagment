@@ -29,6 +29,10 @@ export const FEATURES = {
   /** Panoyu PNG / PDF olarak dışa aktarma. İlk gün kimse sunum
    * hazırlamıyor; tanıtım sayfasındaki maddesi de kaldırıldı. */
   export: false,
+  /** Not editöründe .md dosyası içe aktarma ("MD İçe Aktar"). Vaatte yok,
+   * ilk ekranı kalabalıklaştırıyor (konsey kararı). Açılırsa dolu notu
+   * değiştirmeden önce onay sorar. */
+  markdownImport: false,
   /** Kolon şablonu kaydetme ve çalışma alanı açarken şablon seçimi.
    * Kapalıyken yeni alanlar "Girişim Doğrulama" aşamalarıyla açılır. */
   columnTemplates: false,

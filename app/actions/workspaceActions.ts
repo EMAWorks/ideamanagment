@@ -465,8 +465,8 @@ export async function acceptWorkspaceInvite(workspaceId: string) {
     throw error;
   }
 
-  // Katılan kişi hariç, workspace'teki mevcut aktif üyelere bildirim +
-  // aktivite akışı kaydı düşülür (e-posta tercihi varsayılan kapalı —
+  // Katılan kişi hariç, alanın sahip ve yöneticilerine (daveti onlar
+  // yönetiyor) bildirim + aktivite akışı kaydı düşülür (e-posta tercihi varsayılan kapalı —
   // registry'deki workspace_joined.defaultEmailEnabled).
   const { data: workspace } = await supabase
     .from("workspaces")
@@ -483,6 +483,7 @@ export async function acceptWorkspaceInvite(workspaceId: string) {
     .select("user_id")
     .eq("workspace_id", id)
     .eq("status", "ACTIVE")
+    .in("role", ["OWNER", "ADMIN"])
     .neq("user_id", user.id);
 
   if (existingMembers && existingMembers.length > 0) {
