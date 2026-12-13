@@ -3,11 +3,11 @@
 import { useEffect } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import Link from "@tiptap/extension-link";
 import { Markdown } from "@tiptap/markdown";
 import { cn } from "@/lib/utils";
 
-const EXTENSIONS = [StarterKit, Link, Markdown];
+// StarterKit 3 bağlantı eklentisini kendisi içeriyor.
+const EXTENSIONS = [StarterKit, Markdown];
 
 export function TiptapContentView({
   content,

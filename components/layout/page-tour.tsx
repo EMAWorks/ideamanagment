@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { ArrowLeftIcon, ArrowRightIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { PageTourStep } from "@/lib/page-tours";
+import { isPageTourItemEnabled, type PageTourStep } from "@/lib/page-tours";
 
 export type ResolvedTourStep = { element: HTMLElement; title: string; body: string };
 type Rect = { top: number; left: number; width: number; height: number };
@@ -25,17 +25,20 @@ function isVisible(el: HTMLElement) {
   if (el.getClientRects().length === 0) return false;
   const rect = el.getBoundingClientRect();
   if (rect.width === 0 || rect.height === 0) return false;
-  return getComputedStyle(el).visibility !== "hidden";
+  const style = getComputedStyle(el);
+  // Üzerine gelince beliren düğmeler (opacity-0) turda boşluğu aydınlatmasın.
+  return style.visibility !== "hidden" && style.opacity !== "0";
 }
 
 /** Her adım için ekranda GÖRÜNEN ilk hedefi bulur; hiçbiri yoksa adımı
  * atlar. Rol, ekran genişliği ya da boş durum yüzünden ekranda olmayan
  * butonlar böylece kendiliğinden turdan düşüyor. Tur açılmadan, tıklama
- * anında çağrılıyor: sonuç boşsa tur hiç açılmıyor. */
+ * anında çağrılıyor: sonuç boşsa tur hiç açılmıyor. Bayrağı kapalı
+ * özelliğe ait adım ve hedefler (bkz. lib/features.ts) baştan atlanıyor. */
 export function resolvePageTourSteps(steps: PageTourStep[]): ResolvedTourStep[] {
   const resolved: ResolvedTourStep[] = [];
-  for (const step of steps) {
-    for (const target of step.targets) {
+  for (const step of steps.filter(isPageTourItemEnabled)) {
+    for (const target of step.targets.filter(isPageTourItemEnabled)) {
       const element = Array.from(
         document.querySelectorAll<HTMLElement>(`[data-tour="${target.id}"]`)
       ).find(isVisible);

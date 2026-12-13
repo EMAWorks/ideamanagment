@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { requireUser, logActivity, getDisplayName, withAuthRetry } from "./_shared";
+import { requireUser, logActivity, getDisplayName, withAuthRetry, assertFeatureEnabled } from "./_shared";
 import { enforceWriteLimit, enforceCreateLimit } from "@/lib/rate-limit";
 
 const workspaceIdSchema = z.string().uuid();
@@ -77,6 +77,7 @@ export type ProjectFormData = {
 };
 
 export async function createProject(workspaceId: string, data: ProjectFormData) {
+  assertFeatureEnabled("projects", "Proje");
   const input = createProjectSchema.parse({ workspaceId, ...data });
   const { supabase, user } = await requireUser();
   await enforceWriteLimit(supabase, user.id);
@@ -123,6 +124,7 @@ const updateProjectSchema = z.object({
 });
 
 export async function updateProject(projectId: string, data: ProjectFormData) {
+  assertFeatureEnabled("projects", "Proje");
   const input = updateProjectSchema.parse({ projectId, ...data });
   const { supabase, user } = await requireUser();
   await enforceWriteLimit(supabase, user.id);
@@ -173,6 +175,7 @@ export async function getProjectIdeaCount(projectId: string) {
 }
 
 export async function softDeleteProject(projectId: string) {
+  assertFeatureEnabled("projects", "Proje");
   const id = projectIdSchema.parse(projectId);
   const { supabase, user } = await requireUser();
   await enforceWriteLimit(supabase, user.id);
@@ -277,6 +280,7 @@ export async function restoreArchivedProject(projectId: string) {
  * ilk fikri olur. Proje oluşturmanın ANA yolu budur; Ayarlar'daki doğrudan
  * oluşturma (createProject) ikincil yoldur. */
 export async function convertIdeaToProject(ideaId: string) {
+  assertFeatureEnabled("projects", "Proje");
   const id = projectIdSchema.parse(ideaId);
   const { supabase, user } = await requireUser();
   await enforceWriteLimit(supabase, user.id);
@@ -319,6 +323,7 @@ const setIdeaProjectSchema = z.object({
 });
 
 export async function setIdeaProject(ideaId: string, projectId: string | null) {
+  assertFeatureEnabled("projects", "Proje");
   const input = setIdeaProjectSchema.parse({ ideaId, projectId });
   const { supabase, user } = await requireUser();
   await enforceWriteLimit(supabase, user.id);

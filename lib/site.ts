@@ -1,10 +1,10 @@
 /** Sitenin adı, şirketi ve kök adresi: metadata, robots, sitemap ve
  * manifest aynı değerleri buradan okuyor. */
-export const SITE_NAME = "Fikir Kuluçkası";
+export const SITE_NAME = "Pivotiz";
 export const COMPANY_NAME = "Ema Software";
-export const SITE_TAGLINE = "Ekipler için fikir yönetimi";
+export const SITE_TAGLINE = "Girişim ekipleri için Lean Canvas ve pivot takibi";
 export const SITE_DESCRIPTION =
-  "Ekibinizin fikirlerini tek panoda toplayın, birlikte değerlendirin ve olgunlaşanları projeye dönüştürün. Her değişiklik versiyon geçmişinde kalır.";
+  "Lean Canvas'ı ekibinizle birlikte doldurun, her değişikliği versiyonlayın ve iki versiyonu blok blok karşılaştırın. Pivotlar ve vazgeçilen fikirler gerekçeleriyle kayıtlı kalır.";
 
 /** Canlıda NEXT_PUBLIC_APP_URL (ör. https://alanadiniz.com) olmalı; yoksa
  * paylaşım görseli ve canonical adresler localhost'u gösterir. */

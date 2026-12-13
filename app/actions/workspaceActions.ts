@@ -8,6 +8,7 @@ import { notifyEvent } from "./_notifications";
 import { getResendClient } from "@/lib/resend";
 import { workspaceInviteEmailHtml, workspaceJoinedEmailHtml } from "@/lib/email-templates";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { FEATURES } from "@/lib/features";
 
 const createWorkspaceSchema = z.object({
   title: z.string().trim().min(1).max(255),
@@ -20,6 +21,20 @@ export async function createWorkspace(title: string, templateId?: string, descri
   const { supabase, user } = await requireUser();
   await enforceRateLimit(supabase, `createWorkspace:${user.id}`, 10, 3600);
 
+  // Şablon seçimi kapalıyken (FEATURES.columnTemplates) her yeni alan
+  // "Girişim Doğrulama" aşamalarıyla açılır: kolonsuz bir pano ilk
+  // deneyimi kopartıyordu. Şablon bulunamazsa eski davranışa düşer.
+  let effectiveTemplateId = input.templateId;
+  if (!FEATURES.columnTemplates) {
+    const { data: tpl } = await supabase
+      .from("board_templates")
+      .select("id")
+      .eq("is_system", true)
+      .eq("title", "Girişim Doğrulama")
+      .maybeSingle();
+    effectiveTemplateId = tpl?.id ?? effectiveTemplateId;
+  }
+
   // workspaces tablosundaki SELECT RLS policy'si workspace_members
   // üyeliğine bağlı olduğundan, workspace + ilk üyelik (OWNER) + (opsiyonel)
   // şablon kolonlarının kopyalanması SECURITY DEFINER bir RPC
@@ -27,11 +42,22 @@ export async function createWorkspace(title: string, templateId?: string, descri
   // ..._workspace_functions.sql, ..._workspace_roles.sql).
   const { data, error } = await supabase.rpc("create_workspace", {
     _title: input.title,
-    _template_id: input.templateId,
+    _template_id: effectiveTemplateId,
     _description: input.description || undefined,
   });
 
   if (error) throw error;
+
+  // Metrik: ekibi kuran ile davetle katılanı ayırt etmek ve kohort
+  // (kuruluş haftası) hesaplamak için. Kayıt düşmezse ekip yine kurulmuş
+  // olur; kullanıcıya hata göstermeye değmez.
+  await logActivity(supabase, {
+    workspaceId: data.id,
+    actorId: user.id,
+    type: "workspace_created",
+    message: `${getDisplayName(user)}, '${input.title}' çalışma alanını kurdu.`,
+    meta: { template_id: effectiveTemplateId ?? null },
+  }).catch(() => undefined);
 
   return data;
 }
@@ -169,7 +195,7 @@ export async function removeMember(workspaceId: string, userId: string) {
   if (targetError) throw targetError;
 
   if (target.role === "OWNER") {
-    throw new Error("Workspace sahibi çıkarılamaz. Önce sahipliği başka bir üyeye devretmeli.");
+    throw new Error("Alan sahibi çıkarılamaz. Önce sahipliği başka bir üyeye devretmeli.");
   }
 
   const { error, count } = await supabase
@@ -285,10 +311,10 @@ export async function transferOwnership(workspaceId: string, newOwnerUserId: str
 
   if (error) {
     if (error.message.includes("only the current owner")) {
-      throw new Error("Sahipliği yalnızca mevcut workspace sahibi devredebilir.");
+      throw new Error("Sahipliği yalnızca mevcut alan sahibi devredebilir.");
     }
     if (error.message.includes("not a member")) {
-      throw new Error("Seçilen kullanıcı bu workspace'in üyesi değil.");
+      throw new Error("Seçilen kullanıcı bu çalışma alanının üyesi değil.");
     }
     throw error;
   }
@@ -311,7 +337,7 @@ export async function leaveWorkspace(workspaceId: string) {
 
   if (membership.role === "OWNER") {
     throw new Error(
-      "Workspace sahibi olarak ayrılmadan önce sahipliği başka bir üyeye devretmelisiniz."
+      "Alan sahibi olarak ayrılmadan önce sahipliği başka bir üyeye devretmelisiniz."
     );
   }
 
@@ -342,6 +368,40 @@ export async function regenerateInviteCode(workspaceId: string) {
   if (error) throw error;
 
   return data;
+}
+
+/** Panodaki "Ekibini davet et" önerisi için davet linkinin yolu
+ * (`/join/<kod>`). Davet bağlantısını ayarlarda yalnız sahip ve yöneticiler
+ * görüyor; aynı kural burada da geçerli. Origin istemcide eklenir. */
+export async function getWorkspaceInvitePath(workspaceId: string) {
+  const id = workspaceIdSchema.parse(workspaceId);
+  const { supabase, user } = await requireUser();
+
+  const { data: membership } = await supabase
+    .from("workspace_members")
+    .select("role")
+    .eq("workspace_id", id)
+    .eq("user_id", user.id)
+    .eq("status", "ACTIVE")
+    .maybeSingle();
+
+  if (!membership || (membership.role !== "OWNER" && membership.role !== "ADMIN")) {
+    throw new Error("Davet linkini yalnızca alan sahibi ve yöneticiler paylaşabilir.");
+  }
+
+  const { data: workspace, error } = await supabase
+    .from("workspaces")
+    .select("invite_code")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) throw error;
+  const code = workspace?.invite_code?.trim();
+  if (!code) {
+    throw new Error("Bu alanın davet linki şu an kapalı. Ayarlar › Davet bölümünden yeni bir kod oluşturabilirsin.");
+  }
+
+  return { path: `/join/${encodeURIComponent(code)}` };
 }
 
 const updateWorkspaceTitleSchema = z.object({
@@ -405,8 +465,8 @@ export async function acceptWorkspaceInvite(workspaceId: string) {
     throw error;
   }
 
-  // Katılan kişi hariç, workspace'teki mevcut aktif üyelere bildirim +
-  // aktivite akışı kaydı düşülür (e-posta tercihi varsayılan kapalı —
+  // Katılan kişi hariç, alanın sahip ve yöneticilerine (daveti onlar
+  // yönetiyor) bildirim + aktivite akışı kaydı düşülür (e-posta tercihi varsayılan kapalı —
   // registry'deki workspace_joined.defaultEmailEnabled).
   const { data: workspace } = await supabase
     .from("workspaces")
@@ -416,13 +476,14 @@ export async function acceptWorkspaceInvite(workspaceId: string) {
 
   const joinerName = getDisplayName(user);
   const workspaceTitle = workspace?.title ?? "";
-  const message = `${joinerName}, '${workspaceTitle}' workspace'ine katıldı.`;
+  const message = `${joinerName}, '${workspaceTitle}' çalışma alanına katıldı.`;
 
   const { data: existingMembers } = await supabase
     .from("workspace_members")
     .select("user_id")
     .eq("workspace_id", id)
     .eq("status", "ACTIVE")
+    .in("role", ["OWNER", "ADMIN"])
     .neq("user_id", user.id);
 
   if (existingMembers && existingMembers.length > 0) {
@@ -434,7 +495,7 @@ export async function acceptWorkspaceInvite(workspaceId: string) {
       ideaId: null,
       message,
       email: {
-        subject: `${joinerName} workspace'inize katıldı`,
+        subject: `${joinerName} çalışma alanınıza katıldı`,
         html: workspaceJoinedEmailHtml({ actorName: joinerName, workspaceTitle, workspaceId: id }),
       },
     });
@@ -508,7 +569,7 @@ export async function sendWorkspaceInviteEmail(workspaceId: string, email: strin
     .eq("id", input.workspaceId)
     .single();
 
-  if (workspaceError || !workspace) throw new Error("Workspace bulunamadı.");
+  if (workspaceError || !workspace) throw new Error("Çalışma alanı bulunamadı.");
 
   const resend = getResendClient();
   if (!resend) {
@@ -522,13 +583,21 @@ export async function sendWorkspaceInviteEmail(workspaceId: string, email: strin
   const { error: sendError } = await resend.emails.send({
     from: process.env.EMAIL_FROM!,
     to: input.email,
-    subject: `${actorName} sizi '${workspace.title}' workspace'ine davet etti`,
+    subject: `${actorName} sizi '${workspace.title}' çalışma alanına davet etti`,
     html: workspaceInviteEmailHtml({ actorName, workspaceTitle: workspace.title, inviteUrl }),
   });
 
   if (sendError) {
     throw new Error("E-posta gönderilemedi.");
   }
+
+  // Yalnızca sayım için; alıcının adresi kayda geçmez.
+  await logActivity(supabase, {
+    workspaceId: input.workspaceId,
+    actorId: user.id,
+    type: "invite_sent",
+    message: `${actorName} bir e-posta daveti gönderdi.`,
+  }).catch(() => undefined);
 
   return { success: true };
 }
@@ -561,7 +630,7 @@ export async function undoDeleteWorkspaceAction(workspaceId: string) {
 
   if (error) {
     if (error.message.includes("permission_denied")) {
-      throw new Error("Bu workspace'i geri yükleme yetkiniz yok.");
+      throw new Error("Bu çalışma alanını geri yükleme yetkiniz yok.");
     }
     throw error;
   }

@@ -3,14 +3,16 @@
 import { useEffect, useRef } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import Link from "@tiptap/extension-link";
 import { Markdown } from "@tiptap/markdown";
+import { FEATURES } from "@/lib/features";
 import { Bold, Italic, List, ListOrdered, Heading2, UploadIcon } from "lucide-react";
 import { Toggle } from "@/components/ui/toggle";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const EXTENSIONS = [StarterKit, Link.configure({ openOnClick: false }), Markdown];
+// StarterKit 3 bağlantı eklentisini kendisi içeriyor; ayrıca eklemek
+// "Duplicate extension names: link" uyarısı veriyordu.
+const EXTENSIONS = [StarterKit.configure({ link: { openOnClick: false } }), Markdown];
 
 export function TiptapEditor({
   content,
@@ -65,6 +67,10 @@ export function TiptapEditor({
     const reader = new FileReader();
     reader.onload = () => {
       const text = typeof reader.result === "string" ? reader.result : "";
+      // Dolu notun üstüne uyarısız yazmasın.
+      if (!editor.isEmpty && !window.confirm("Mevcut not, içe aktarılan dosyayla değiştirilecek. Devam edilsin mi?")) {
+        return;
+      }
       editor.commands.setContent(text, { contentType: "markdown" });
     };
     reader.readAsText(file);
@@ -108,22 +114,26 @@ export function TiptapEditor({
         >
           <ListOrdered className="size-3.5" />
         </Toggle>
-        <Button
-          type="button"
-          variant="ghost"
-          size="xs"
-          className="ml-auto text-muted-foreground"
-          onClick={onImportClick}
-        >
-          <UploadIcon /> MD İçe Aktar
-        </Button>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept=".md,text/markdown"
-          className="hidden"
-          onChange={onFileSelected}
-        />
+        {FEATURES.markdownImport && (
+          <>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className="ml-auto text-muted-foreground"
+              onClick={onImportClick}
+            >
+              <UploadIcon /> MD İçe Aktar
+            </Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".md,text/markdown"
+              className="hidden"
+              onChange={onFileSelected}
+            />
+          </>
+        )}
       </div>
       <EditorContent editor={editor} className="min-w-0 max-w-full overflow-hidden" />
     </div>

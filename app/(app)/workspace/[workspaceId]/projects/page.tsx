@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   ArrowLeftIcon,
   ArrowUpRightIcon,
@@ -15,6 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TiptapContentView } from "@/components/editor/tiptap-content-view";
 import { ProjectCreateButton } from "../_components/project-create-button";
 import { projectColorHex } from "@/lib/project-colors";
+import { FEATURES } from "@/lib/features";
 
 export default async function WorkspaceProjectsPage({
   params,
@@ -22,6 +24,8 @@ export default async function WorkspaceProjectsPage({
   params: Promise<{ workspaceId: string }>;
 }) {
   const { workspaceId } = await params;
+  // Sade ilk deneyim: özellik kapalıyken sayfa panoya döner (veri silinmez).
+  if (!FEATURES.projects) redirect(`/workspace/${workspaceId}`);
   const [workspace, projects] = await Promise.all([
     getWorkspaceForUser(workspaceId),
     getWorkspaceProjectsWithCounts(workspaceId),
@@ -30,7 +34,7 @@ export default async function WorkspaceProjectsPage({
   const canContribute = workspace.role !== "VIEWER";
 
   return (
-    <div className="min-h-[calc(100dvh-3.5rem)] bg-[radial-gradient(circle_at_top_left,color-mix(in_oklch,var(--primary)_10%,transparent),transparent_32rem)]">
+    <div className="min-h-[calc(100dvh-3.5rem)]">
       <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
         <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 items-start gap-3">
@@ -50,7 +54,7 @@ export default async function WorkspaceProjectsPage({
                 <FolderKanbanIcon className="size-3.5" />
                 Projeler
               </div>
-              <h1 className="truncate text-2xl font-semibold tracking-tight sm:text-3xl">
+              <h1 className="truncate font-heading text-3xl font-medium sm:text-4xl">
                 {workspace.title}
               </h1>
               <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
@@ -84,7 +88,7 @@ export default async function WorkspaceProjectsPage({
                 href={`/workspace/${workspaceId}/project/${project.id}`}
                 className="group focus-visible:outline-none"
               >
-                <Card className="h-full overflow-hidden border-0 bg-card/80 backdrop-blur-sm transition-[transform,box-shadow] duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lg group-hover:shadow-black/10 group-focus-visible:ring-2 group-focus-visible:ring-ring" style={{ borderTop: `4px solid ${projectColorHex(project.color)}` }}>
+                <Card className="h-full overflow-hidden bg-card transition-[transform,box-shadow] duration-200 group-hover:shadow-sm group-focus-visible:ring-2 group-focus-visible:ring-ring" style={{ borderTop: `4px solid ${projectColorHex(project.color)}` }}>
                   <CardHeader className="flex-row items-start justify-between gap-2">
                     <CardTitle className="min-w-0 [overflow-wrap:anywhere] line-clamp-2 text-base">
                       {project.name}

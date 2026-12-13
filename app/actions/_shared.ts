@@ -2,8 +2,20 @@ import "server-only";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getDisplayName } from "@/lib/user-display";
+import type { Json } from "@/lib/types/database.types";
+import { FEATURES, type FeatureKey } from "@/lib/features";
 
 export { getDisplayName };
+
+/** Kapalı bir özelliğin yazma action'larını reddeder. Arayüzü gizlemek tek
+ * başına yeterli değil: server action'lar istemciden doğrudan çağrılabilir.
+ * Okuma, arşiv ve geri yükleme action'ları bilerek korunmaz — veri
+ * görünür ve geri alınabilir kalsın (bkz. lib/features.ts). */
+export function assertFeatureEnabled(key: FeatureKey, label: string) {
+  if (!FEATURES[key]) {
+    throw new Error(`${label} özelliği şu anda kullanım dışı.`);
+  }
+}
 
 export async function requireUser() {
   const supabase = await createClient();
@@ -26,17 +38,15 @@ function isTransientAuthError(err: unknown): boolean {
   return code === "PGRST303" || message.includes("JWT issued at future");
 }
 
-/** Google OAuth'tan hemen sonra mint edilen JWT'nin "iat" (issued-at)
- * değeri, PostgREST'in sunucu saatine göre "gelecekte" kalabiliyor — bu da
- * girişten hemen sonraki ilk sorguda "JWT issued at future" (PGRST303)
- * hatasına yol açıyor. Üretimde bu birkaç milisaniyelik ağ/saat toleransı
- * meselesi, ama yerel geliştirmede Docker Desktop'ın VM saati (özellikle
- * uyku/yeniden başlatma sonrası) saniyeler mertebesinde kayabiliyor — tek
- * seferlik sabit bir bekleme bunu kapatamayabiliyor ve kullanıcı elle
- * yenilemek zorunda kalıyordu. Bu yüzden artan gecikmeyle birkaç kez
- * deneniyor; gerçek yetki hataları (giriş yapılmamış vb.) olduğu gibi
- * fırlatılmaya devam ediyor. */
-const RETRY_DELAYS_MS = [400, 1000, 2000];
+/** "JWT issued at future" (PGRST303) hatasına karşı son bir deneme.
+ *
+ * Asıl koruma artık iki katmanda: lib/supabase/iat-retry-fetch.ts her
+ * PostgREST isteğini (okuma, yazma, tarayıcı) kendi içinde tekrarlıyor;
+ * lib/dev/clock-guard.ts de yerel Docker saatinin kaymasını düzeltiyor.
+ * Eskiden burada üç kat bekleme vardı; fetch katmanıyla iç içe geçince bir
+ * sayfa 40+ sn bekleyebiliyordu. Bu yüzden yalnız tek, kısa bir deneme
+ * kaldı. Gerçek yetki hataları olduğu gibi fırlatılır. */
+const RETRY_DELAYS_MS = [1000];
 
 export async function withAuthRetry<T>(fn: () => Promise<T>): Promise<T> {
   for (let attempt = 0; ; attempt++) {
@@ -126,6 +136,9 @@ export async function logActivity(
     ideaId?: string | null;
     type: string;
     message: string;
+    /** Metrikler için yapılandırılmış ayrıntı (ör. kart taşımada durumlar).
+     * Kişisel veri (e-posta, ad) konmamalı. */
+    meta?: Json;
   }
 ) {
   const { error } = await supabase.from("activity_log").insert({
@@ -134,6 +147,7 @@ export async function logActivity(
     idea_id: params.ideaId ?? null,
     type: params.type,
     message: params.message,
+    meta: params.meta ?? null,
   });
   if (error) throw error;
 }

@@ -1,13 +1,16 @@
 "use client";
 
-import { PlusIcon, InboxIcon } from "lucide-react";
+import { useTransition } from "react";
+import { toast } from "sonner";
+import { PlusIcon, InboxIcon, LoaderCircleIcon, SparklesIcon } from "lucide-react";
 import { Droppable, Draggable } from "@hello-pangea/dnd";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { STATUS_LABELS, STATUS_BADGE_VARIANT, STATUS_DOT_CLASS } from "@/lib/status";
+import { STATUS_LABELS, STATUS_DOT_CLASS } from "@/lib/status";
 import { cn } from "@/lib/utils";
 import { IdeaCard } from "./idea-card";
 import { IdeaDialog } from "./idea-dialog";
+import { createIdea, updateIdea } from "@/app/actions/ideaActions";
+import { EXAMPLE_IDEA_V1, EXAMPLE_IDEA_V2, EXAMPLE_PIVOT_NOTE } from "@/lib/example-idea";
 import { useIdeaPresenceMap } from "@/lib/hooks/use-idea-presence";
 import type { getWorkspaceMembers } from "@/app/actions/workspaceActions";
 import type { Database } from "@/lib/types/database.types";
@@ -18,11 +21,19 @@ type Member = Awaited<ReturnType<typeof getWorkspaceMembers>>[number];
 type Tag = Database["public"]["Tables"]["tags"]["Row"];
 type Project = Database["public"]["Tables"]["projects"]["Row"];
 
+/** Boş kolonun nasıl görüneceği:
+ * - `message`: kısa açıklama (ör. filtreyle eşleşen fikir yok),
+ * - `first-step`: pano tamamen boşken ilk kolondaki tek ilk adım bloğu,
+ * - `quiet`: pano boşken diğer kolonlar; metinsiz, ince kesik çizgili alan. */
+export type ColumnEmptyVariant = "message" | "first-step" | "quiet";
+
 export function Column({
   workspaceId,
   column,
   versions,
   emptyMessage,
+  emptyVariant = "message",
+  isFirst = false,
   assigneeByIdea,
   tagsByIdea,
   projectByIdea,
@@ -30,7 +41,9 @@ export function Column({
   voteCountByIdea,
   hasVotedByIdea,
   createdByIdea,
+  createdAtByIdea,
   commentCountByIdea,
+  cancellationReasonByIdea,
   currentUserId,
   members,
   tags,
@@ -46,6 +59,9 @@ export function Column({
   column: ColumnRow;
   versions: IdeaVersion[];
   emptyMessage: string;
+  emptyVariant?: ColumnEmptyVariant;
+  /** Fikirlerin başladığı ilk aşama: "Fikir ekle" orada hep görünür. */
+  isFirst?: boolean;
   assigneeByIdea: Record<string, string | null>;
   tagsByIdea: Record<string, Tag[]>;
   projectByIdea: Record<string, string | null>;
@@ -53,7 +69,9 @@ export function Column({
   voteCountByIdea: Record<string, number>;
   hasVotedByIdea: Record<string, boolean>;
   createdByIdea: Record<string, string>;
+  createdAtByIdea: Record<string, string>;
   commentCountByIdea: Record<string, number>;
+  cancellationReasonByIdea: Record<string, string | null>;
   currentUserId: string;
   members: Member[];
   tags: Tag[];
@@ -73,17 +91,17 @@ export function Column({
       id={`board-column-${column.id}`}
       data-tour="board-column"
       aria-label={`${column.title} kolonu, ${ideaCount} fikir`}
-      className="flex h-full w-[min(20rem,calc(100vw-1.5rem))] shrink-0 flex-col border-r last:border-r-0 sm:w-72"
+      className="group/column flex w-[min(20rem,calc(100vw-1.5rem))] shrink-0 flex-col border-r last:border-r-0 sm:w-72"
     >
-      <div className="flex shrink-0 items-center justify-between px-3 pt-3 pb-2">
+      <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between bg-background px-3 pt-3 pb-2">
         <div className="flex min-w-0 items-center gap-2">
-          <span className={`size-2 shrink-0 rounded-full ${STATUS_DOT_CLASS[column.status_type]}`} />
+          <span
+            role="img"
+            aria-label={`Durum: ${STATUS_LABELS[column.status_type]}`}
+            title={STATUS_LABELS[column.status_type]}
+            className={`size-2 shrink-0 rounded-full ${STATUS_DOT_CLASS[column.status_type]}`}
+          />
           <h2 className="truncate text-sm font-semibold">{column.title}</h2>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <Badge variant={STATUS_BADGE_VARIANT[column.status_type]}>
-            {STATUS_LABELS[column.status_type]}
-          </Badge>
         </div>
       </div>
       <Droppable droppableId={column.id} type="CARD" isDropDisabled={isViewer}>
@@ -92,7 +110,7 @@ export function Column({
             ref={provided.innerRef}
             {...provided.droppableProps}
             className={
-              "min-h-8 flex-1 overflow-y-auto transition-colors" +
+              "min-h-8 flex-1 transition-colors" +
               (snapshot.isDraggingOver ? " bg-accent/50" : "")
             }
           >
@@ -117,7 +135,7 @@ export function Column({
                       data-tour={isViewer ? "board-idea-card-readonly" : "board-idea-card"}
                       title={lockedBy ? `${lockedBy.fullName} bu fikri taşıyor` : undefined}
                       className={cn(
-                        "rounded-xl transition-[opacity,filter,box-shadow] duration-150",
+                        "rounded-lg transition-[opacity,filter,box-shadow] duration-150",
                         dragSnapshot.isDragging &&
                           "z-20 rotate-[0.5deg] cursor-grabbing shadow-xl ring-2 ring-primary/30",
                         pendingMoveIdeaId === v.idea_id &&
@@ -135,7 +153,14 @@ export function Column({
                         voteCount={voteCountByIdea[v.idea_id] ?? 0}
                         hasVoted={hasVotedByIdea[v.idea_id] ?? false}
                         createdBy={createdByIdea[v.idea_id]}
+                        createdAt={createdAtByIdea[v.idea_id]}
                         commentCount={commentCountByIdea[v.idea_id] ?? 0}
+                        stage={{ title: column.title, statusType: column.status_type }}
+                        cancellationReason={
+                          column.status_type === "CANCELLED"
+                            ? (cancellationReasonByIdea[v.idea_id] ?? null)
+                            : null
+                        }
                         currentUserId={currentUserId}
                         canManageContent={canManageContent}
                         canContribute={canContribute}
@@ -152,23 +177,53 @@ export function Column({
               })}
               {provided.placeholder}
               {versions.length === 0 && !snapshot.isDraggingOver && (
-                <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border/60 bg-gradient-to-br from-muted/20 to-primary/[0.025] px-3 py-5 text-center">
-                  <span className="flex size-8 items-center justify-center rounded-lg bg-background/70 text-muted-foreground ring-1 ring-border/70">
-                    <InboxIcon className="size-3.5" />
-                  </span>
-                  <p className="max-w-44 text-xs leading-relaxed text-muted-foreground">
-                    {emptyMessage}
-                  </p>
-                </div>
+                emptyVariant === "first-step" ? (
+                  <div className="flex flex-col items-start gap-3 rounded-lg border bg-card px-4 py-5">
+                    <h3 className="font-heading text-lg font-medium">
+                      {isViewer ? "Henüz fikir yok" : "İlk fikrini yaz"}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      {isViewer
+                        ? "Bu panoya fikir eklendiğinde burada göreceksin."
+                        : "Lean Canvas'ın bildiğin kadarını doldur; her kayıt bir versiyon olur."}
+                    </p>
+                    {!isViewer && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <IdeaDialog
+                          mode="create"
+                          workspaceId={workspaceId}
+                          columnId={column.id}
+                          projects={projects}
+                          trigger={
+                            <Button size="sm">
+                              <PlusIcon /> Fikir ekle
+                            </Button>
+                          }
+                        />
+                        <ExampleIdeaButton workspaceId={workspaceId} columnId={column.id} />
+                      </div>
+                    )}
+                  </div>
+                ) : emptyVariant === "quiet" ? (
+                  <div aria-hidden className="h-24 rounded-lg border border-dashed border-border/70" />
+                ) : (
+                  <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border/60 bg-muted/30 px-3 py-5 text-center">
+                    <span className="flex size-8 items-center justify-center rounded-lg bg-background/70 text-muted-foreground ring-1 ring-border/70">
+                      <InboxIcon className="size-3.5" />
+                    </span>
+                    <p className="max-w-44 text-xs leading-relaxed text-muted-foreground">
+                      {emptyMessage}
+                    </p>
+                  </div>
+                )
               )}
             </div>
           </div>
         )}
       </Droppable>
       {!isViewer && (
-        <div className="relative shrink-0">
-          <div className="pointer-events-none absolute inset-x-0 -top-8 h-8 bg-gradient-to-t from-background to-transparent" />
-          <div className="bg-background px-3 pt-1 pb-2">
+        <div className="shrink-0">
+          <div className="px-3 pt-1 pb-2">
             <IdeaDialog
               mode="create"
               workspaceId={workspaceId}
@@ -179,9 +234,14 @@ export function Column({
                   variant="ghost"
                   size="sm"
                   data-tour="board-add-idea"
-                  className="w-full justify-start text-muted-foreground transition-colors hover:bg-transparent hover:text-foreground active:bg-transparent active:text-foreground dark:hover:bg-transparent"
+                  // İlk kolonda hep görünür; diğerlerinde masaüstünde yalnız
+                  // üzerine gelince ya da klavyeyle odaklanınca (dokunmatikte hep).
+                  className={cn(
+                    "w-full justify-start text-muted-foreground transition-opacity hover:text-foreground",
+                    !isFirst && "focus-visible:opacity-100 sm:opacity-0 sm:group-hover/column:opacity-100"
+                  )}
                 >
-                  <PlusIcon /> Fikir Ekle
+                  <PlusIcon /> Fikir ekle
                 </Button>
               }
             />
@@ -189,5 +249,33 @@ export function Column({
         </div>
       )}
     </section>
+  );
+}
+
+/** Boş panoda ikincil yol: kanvası boş sayfadan doldurmak zor geliyorsa
+ * hazır, iki versiyonlu bir örnekle başla (lib/example-idea.ts). */
+function ExampleIdeaButton({ workspaceId, columnId }: { workspaceId: string; columnId: string }) {
+  const [pending, startTransition] = useTransition();
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      disabled={pending}
+      onClick={() =>
+        startTransition(async () => {
+          try {
+            const created = await createIdea(workspaceId, columnId, EXAMPLE_IDEA_V1);
+            await updateIdea(created.id, EXAMPLE_IDEA_V2, { note: EXAMPLE_PIVOT_NOTE, isPivot: true });
+            toast.success("Örnek fikir eklendi", {
+              description: "Aç ve Geçmiş'e bak: v1 ile v2 arasındaki pivotu blok blok görürsün.",
+            });
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Örnek fikir eklenemedi");
+          }
+        })
+      }
+    >
+      {pending ? <LoaderCircleIcon className="animate-spin" /> : <SparklesIcon />} Örnekle başla
+    </Button>
   );
 }

@@ -19,6 +19,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { STATUS_DOT_CLASS } from "@/lib/status";
+import { FEATURES } from "@/lib/features";
 import { reorderColumns, updateColumn, softDeleteColumn, undoDeleteColumn } from "@/app/actions/columnActions";
 import { SaveAsTemplateDialog } from "./save-as-template-dialog";
 import type { Database } from "@/lib/types/database.types";
@@ -246,16 +247,19 @@ export function ColumnsSettingsSection({
         </div>
       </section>
 
-      <section className="flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <div className="max-w-xl">
-          <h2 className="font-semibold">Şablon olarak kaydet</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Bu workspace&apos;in mevcut kolon yapısını, ileride yeni workspace&apos;ler
-            kurarken kullanılabilecek bir şablon olarak kaydedin.
-          </p>
-        </div>
-        <SaveAsTemplateDialog workspaceId={workspaceId} />
-      </section>
+      {/* Kolon şablonları kapalıyken (bkz. lib/features.ts) gizli. */}
+      {FEATURES.columnTemplates && (
+        <section className="flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          <div className="max-w-xl">
+            <h2 className="font-semibold">Şablon olarak kaydet</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Bu alanın mevcut kolon yapısını, ileride yeni alanlar açarken
+              kullanılabilecek bir şablon olarak kaydedin.
+            </p>
+          </div>
+          <SaveAsTemplateDialog workspaceId={workspaceId} />
+        </section>
+      )}
 
       <AlertDialog
         open={deleteTargetId !== null}

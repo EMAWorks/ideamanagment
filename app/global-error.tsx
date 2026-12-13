@@ -38,7 +38,7 @@ export default function GlobalError({
               marginBottom: "0.75rem",
             }}
           >
-            Fikir Kuluçkası
+            Pivotiz
           </div>
           <h1 style={{ fontSize: "1.25rem", margin: "0 0 0.5rem", fontWeight: 600 }}>
             Beklenmeyen bir hata oluştu

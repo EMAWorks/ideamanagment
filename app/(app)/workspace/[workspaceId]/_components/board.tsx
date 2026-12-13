@@ -1,15 +1,15 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore, useTransition } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ChevronDownIcon, SearchIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
+import { ChevronDownIcon, ImageIcon, SearchIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
 import { DragDropContext, type DragStart, type DropResult } from "@hello-pangea/dnd";
 import { moveIdea } from "@/app/actions/ideaActions";
 import { useRealtimeSubscription } from "@/lib/hooks/use-realtime-subscription";
 import { IdeaPresenceProvider, useIdeaPresenceActions } from "@/lib/hooks/use-idea-presence";
 import { cn } from "@/lib/utils";
+import { FEATURES } from "@/lib/features";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -24,6 +24,8 @@ import { Column } from "./column";
 import { CreateColumnDialog } from "./create-column-dialog";
 import { CancellationReasonDialog } from "./cancellation-reason-dialog";
 import { WorkspaceExportDialog } from "./workspace-export-dialog";
+import { IdeaDialog } from "./idea-dialog";
+import { NEW_IDEA_EVENT } from "@/lib/new-idea-event";
 import type { getWorkspaceMembers } from "@/app/actions/workspaceActions";
 import type { Database } from "@/lib/types/database.types";
 
@@ -33,18 +35,22 @@ type Member = Awaited<ReturnType<typeof getWorkspaceMembers>>[number];
 type Tag = Database["public"]["Tables"]["tags"]["Row"];
 type Project = Database["public"]["Tables"]["projects"]["Row"];
 
-/** Portal hedefi hiç değişmediği için abonelik bir no-op; modül
- * seviyesinde sabit tutuluyor ki her render'da yeni bir referans üretip
- * useSyncExternalStore'u gereksiz yere yeniden abone etmesin. */
-const EXPORT_SLOT_SUBSCRIBE = () => () => {};
-
 const ALL_TAGS = "all";
 const ALL_ASSIGNEES = "all";
 const UNASSIGNED = "unassigned";
 const ALL_PROJECTS = "all";
 const INDEPENDENT = "independent";
 
+/** Arama dışındaki filtrelerden en az biri açık mı? Hepsi kapalıyken filtre
+ * satırı yalnızca arama kutusundan ibaret (mobilde açılır panel de yok). */
+const HAS_EXTRA_FILTERS = FEATURES.tags || FEATURES.assignment || FEATURES.projects;
+
 export function Board(props: {
+  /** Arama satırının sağındaki eylemler (ör. aktivite paneli). Alan adı,
+   * sekmeler ve "Yeni fikir" üst başlıkta (components/layout/workspace-header-nav). */
+  headerActions?: ReactNode;
+  /** Arama satırının altında, kolonların üstünde gösterilecek tek satırlık öneri. */
+  notice?: ReactNode;
   workspaceId: string;
   workspaceTitle: string;
   initialColumns: ColumnRow[];
@@ -56,7 +62,9 @@ export function Board(props: {
   voteCountByIdea: Record<string, number>;
   hasVotedByIdea: Record<string, boolean>;
   createdByIdea: Record<string, string>;
+  createdAtByIdea: Record<string, string>;
   commentCountByIdea: Record<string, number>;
+  cancellationReasonByIdea: Record<string, string | null>;
   currentUserId: string;
   members: Member[];
   tags: Tag[];
@@ -80,6 +88,8 @@ export function Board(props: {
 }
 
 function BoardInner({
+  headerActions,
+  notice,
   workspaceId,
   workspaceTitle,
   initialColumns,
@@ -91,7 +101,9 @@ function BoardInner({
   voteCountByIdea,
   hasVotedByIdea,
   createdByIdea,
+  createdAtByIdea,
   commentCountByIdea,
+  cancellationReasonByIdea,
   currentUserId,
   members,
   tags,
@@ -100,6 +112,8 @@ function BoardInner({
   canContribute,
   autoOpenIdeaId,
 }: {
+  headerActions?: ReactNode;
+  notice?: ReactNode;
   workspaceId: string;
   workspaceTitle: string;
   initialColumns: ColumnRow[];
@@ -111,7 +125,9 @@ function BoardInner({
   voteCountByIdea: Record<string, number>;
   hasVotedByIdea: Record<string, boolean>;
   createdByIdea: Record<string, string>;
+  createdAtByIdea: Record<string, string>;
   commentCountByIdea: Record<string, number>;
+  cancellationReasonByIdea: Record<string, string | null>;
   currentUserId: string;
   members: Member[];
   tags: Tag[];
@@ -133,22 +149,25 @@ function BoardInner({
   const [assigneeFilter, setAssigneeFilter] = useState(ALL_ASSIGNEES);
   const [projectFilter, setProjectFilter] = useState(ALL_PROJECTS);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [newIdeaOpen, setNewIdeaOpen] = useState(false);
+  const firstColumnId = initialColumns[0]?.id ?? null;
+
+  // Üst başlıktaki "Yeni fikir" düğmesi (layout'ta) bu olayı yayınlar.
+  useEffect(() => {
+    function onNewIdea() {
+      if (!firstColumnId) {
+        toast.info("Önce bir aşama ekle; fikirler aşamalarda ilerler.");
+        return;
+      }
+      setNewIdeaOpen(true);
+    }
+    window.addEventListener(NEW_IDEA_EVENT, onNewIdea);
+    return () => window.removeEventListener(NEW_IDEA_EVENT, onNewIdea);
+  }, [firstColumnId]);
   const [hiddenIdeaIds, setHiddenIdeaIds] = useState<Set<string>>(new Set());
   const [columnOverrides, setColumnOverrides] = useState<Record<string, string>>({});
   const [pendingMoveIdeaId, setPendingMoveIdeaId] = useState<string | null>(null);
-  // "Dışarı Aktar" butonu, başlık çubuğundaki bir slot'a portal'lanıyor.
-  // Hedef eleman yalnızca tarayıcıda var; bunu `typeof document !==
-  // "undefined"` ile render sırasında kontrol etmek sunucu ve istemcinin
-  // İLK render'ını farklılaştırıp hydration uyuşmazlığına yol açıyordu.
-  // useSyncExternalStore tam olarak bu iş için: sunucu anlık görüntüsü
-  // null, istemci anlık görüntüsü gerçek düğüm — ilk render iki tarafta
-  // da aynı, portal hydration'dan sonra bağlanıyor.
-  const exportSlot = useSyncExternalStore(
-    EXPORT_SLOT_SUBSCRIBE,
-    () => document.getElementById("workspace-export-slot"),
-    () => null
-  );
-
   // Sunucudan gelen versionsByColumn artık taşımayı yansıtınca override gereksizleşir;
   // bunu setState ile effect içinde temizlemek yerine render sırasında türetiyoruz.
   const activeColumnOverrides = useMemo(() => {
@@ -192,8 +211,9 @@ function BoardInner({
     [
       { table: "ideas", filter: `workspace_id=eq.${workspaceId}` },
       { table: "kanban_columns", filter: `workspace_id=eq.${workspaceId}` },
-      { table: "tags", filter: `workspace_id=eq.${workspaceId}` },
-      ...(allIdeaIds.length > 0
+      // Kapalı özelliklerin tablolarını dinlemeye gerek yok.
+      ...(FEATURES.tags ? [{ table: "tags", filter: `workspace_id=eq.${workspaceId}` }] : []),
+      ...(FEATURES.votes && allIdeaIds.length > 0
         ? [{ table: "idea_votes", filter: `idea_id=in.(${allIdeaIds.join(",")})` }]
         : []),
     ],
@@ -262,13 +282,26 @@ function BoardInner({
     hiddenIdeaIds,
   ]);
 
+  const isBoardEmpty =
+    !hasActiveFilters &&
+    initialColumns.every((col) => (filteredVersionsByColumn[col.id] ?? []).length === 0);
+
   function moveCard(ideaId: string, targetColumnId: string, cancellationReason?: string) {
     setColumnOverrides((prev) => ({ ...prev, [ideaId]: targetColumnId }));
     setPendingMoveIdeaId(ideaId);
     startMoveTransition(async () => {
       try {
         await moveIdea(ideaId, targetColumnId, cancellationReason);
-        toast.success("Fikir taşındı");
+        const target = initialColumns.find((col) => col.id === targetColumnId);
+        // Aşama geçişi karar izine yazıldı; kullanıcı fikre dönüp notunu
+        // ya da geçmişini görebilsin.
+        toast.success(target ? `“${target.title}” aşamasına taşındı` : "Fikir taşındı", {
+          action: {
+            label: "Detayı aç",
+            onClick: () => router.replace(`/workspace/${workspaceId}?idea=${ideaId}`, { scroll: false }),
+          },
+          duration: 8000,
+        });
         router.refresh();
       } catch (err) {
         setColumnOverrides((prev) => {
@@ -318,147 +351,223 @@ function BoardInner({
 
   return (
     <>
-      {exportSlot && createPortal(
-        <WorkspaceExportDialog
-          data={{
-            workspaceTitle,
-            columns: initialColumns,
-            visibleVersionsByColumn: filteredVersionsByColumn,
-            allVersionsByColumn: effectiveVersionsByColumn,
-            tagsByIdea,
-            projectByIdea,
-            projects,
-            voteCountByIdea,
-          }}
-        />,
-        exportSlot
+      <h1 className="sr-only">{workspaceTitle}</h1>
+      {canContribute && firstColumnId && (
+        <IdeaDialog
+          mode="create"
+          workspaceId={workspaceId}
+          columnId={firstColumnId}
+          projects={projects}
+          open={newIdeaOpen}
+          onOpenChange={setNewIdeaOpen}
+        />
       )}
-      <div className="border-b bg-muted/15" data-tour="board-filters">
-        <button
-          type="button"
-          onClick={() => setFiltersOpen((v) => !v)}
-          className="flex w-full items-center justify-between gap-2 px-3 py-2.5 sm:hidden"
-        >
-          <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-            <SlidersHorizontalIcon className="size-4 text-muted-foreground" />
-            Arama ve Filtreleme
-            {hasActiveFilters && (
-              <Badge
-                variant="secondary"
-                className="h-4.5 min-w-4.5 justify-center px-1 text-[0.65rem] tabular-nums"
-              >
-                {activeFilterCount}
-              </Badge>
-            )}
-          </span>
-          <ChevronDownIcon
-            className={cn(
-              "size-4 shrink-0 text-muted-foreground transition-transform",
-              filtersOpen && "rotate-180"
-            )}
-          />
-        </button>
-        <div
-          className={cn(
-            "gap-2 px-3 pb-3 sm:flex sm:flex-wrap sm:items-center sm:px-4 sm:py-2.5",
-            filtersOpen ? "grid grid-cols-2" : "hidden sm:flex"
-          )}
-        >
-          <div className="relative col-span-2 w-full sm:w-64">
+      {FEATURES.export && (
+      <WorkspaceExportDialog
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        data={{
+          workspaceTitle,
+          columns: initialColumns,
+          visibleVersionsByColumn: filteredVersionsByColumn,
+          allVersionsByColumn: effectiveVersionsByColumn,
+          tagsByIdea,
+          projectByIdea,
+          projects,
+          voteCountByIdea,
+        }}
+      />
+      )}
+      {!HAS_EXTRA_FILTERS ? (
+        <div className="flex items-center gap-2 border-b px-3 py-2 sm:px-4 sm:py-2.5" data-tour="board-filters">
+          <div className="relative w-full sm:w-64">
             <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Fikir ara..."
+              aria-label="Fikir ara"
               className="h-8 pl-8"
             />
           </div>
-          <Select value={tagFilter} onValueChange={(v) => v && setTagFilter(v)}>
-            <SelectTrigger size="sm" className="w-full sm:w-auto" aria-label="Etikete göre filtrele">
-              <SelectValue>
-                {() => (tagFilter === ALL_TAGS ? "Tüm etiketler" : tags.find((t) => t.id === tagFilter)?.name)}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL_TAGS}>Tüm etiketler</SelectItem>
-              {tags.map((tag) => (
-                <SelectItem key={tag.id} value={tag.id}>
-                  {tag.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select value={assigneeFilter} onValueChange={(v) => v && setAssigneeFilter(v)}>
-            <SelectTrigger size="sm" className="w-full sm:w-auto" aria-label="Atanan kişiye göre filtrele">
-              <SelectValue>
-                {() =>
-                  assigneeFilter === ALL_ASSIGNEES
-                    ? "Tüm atananlar"
-                    : assigneeFilter === UNASSIGNED
-                      ? "Atanmamış"
-                      : members.find((m) => m.user_id === assigneeFilter)?.fullName
-                }
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL_ASSIGNEES}>Tüm atananlar</SelectItem>
-              <SelectItem value={UNASSIGNED}>Atanmamış</SelectItem>
-              {members.map((m) => (
-                <SelectItem key={m.user_id} value={m.user_id}>
-                  {m.fullName}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select value={projectFilter} onValueChange={(v) => v && setProjectFilter(v)}>
-            <SelectTrigger size="sm" className="w-full sm:w-auto" aria-label="Projeye göre filtrele">
-              <SelectValue>
-                {() =>
-                  projectFilter === ALL_PROJECTS
-                    ? "Tüm Fikirler"
-                    : projectFilter === INDEPENDENT
-                      ? "Sadece Bağımsız"
-                      : projects.find((p) => p.id === projectFilter)?.name
-                }
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL_PROJECTS}>Tüm Fikirler</SelectItem>
-              <SelectItem value={INDEPENDENT}>Sadece Bağımsız</SelectItem>
-              {projects.map((project) => (
-                <SelectItem key={project.id} value={project.id}>
-                  {project.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
           {hasActiveFilters && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="col-span-2 justify-self-start sm:col-auto"
-              onClick={() => {
-                setSearchQuery("");
-                setTagFilter(ALL_TAGS);
-                setAssigneeFilter(ALL_ASSIGNEES);
-                setProjectFilter(ALL_PROJECTS);
-              }}
-            >
+            <Button type="button" variant="ghost" size="sm" onClick={() => setSearchQuery("")}>
               <XIcon /> Temizle
             </Button>
           )}
+          {(headerActions || FEATURES.export) && (
+            <div className="ml-auto flex shrink-0 items-center gap-2">
+              {headerActions}
+              {FEATURES.export && (
+                <Button type="button" variant="ghost" size="sm" data-tour="board-export" onClick={() => setExportOpen(true)}>
+                  <ImageIcon /> Dışa aktar
+                </Button>
+              )}
+            </div>
+          )}
         </div>
-      </div>
+      ) : (
+        <div className="border-b bg-muted/15" data-tour="board-filters">
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((v) => !v)}
+            className="flex w-full items-center justify-between gap-2 px-3 py-2.5 sm:hidden"
+          >
+            <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <SlidersHorizontalIcon className="size-4 text-muted-foreground" />
+              Arama ve Filtreleme
+              {hasActiveFilters && (
+                <Badge
+                  variant="secondary"
+                  className="h-4.5 min-w-4.5 justify-center px-1 text-[0.65rem] tabular-nums"
+                >
+                  {activeFilterCount}
+                </Badge>
+              )}
+            </span>
+            <ChevronDownIcon
+              className={cn(
+                "size-4 shrink-0 text-muted-foreground transition-transform",
+                filtersOpen && "rotate-180"
+              )}
+            />
+          </button>
+          <div
+            className={cn(
+              "gap-2 px-3 pb-3 sm:flex sm:flex-wrap sm:items-center sm:px-4 sm:py-2.5",
+              filtersOpen ? "grid grid-cols-2" : "hidden sm:flex"
+            )}
+          >
+            <div className="relative col-span-2 w-full sm:w-64">
+              <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Fikir ara..."
+                className="h-8 pl-8"
+              />
+            </div>
+            {FEATURES.tags && (
+              <Select value={tagFilter} onValueChange={(v) => v && setTagFilter(v)}>
+                <SelectTrigger size="sm" className="w-full sm:w-auto" aria-label="Etikete göre filtrele">
+                  <SelectValue>
+                    {() => (tagFilter === ALL_TAGS ? "Tüm etiketler" : tags.find((t) => t.id === tagFilter)?.name)}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL_TAGS}>Tüm etiketler</SelectItem>
+                  {tags.map((tag) => (
+                    <SelectItem key={tag.id} value={tag.id}>
+                      {tag.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+            {FEATURES.assignment && (
+              <Select value={assigneeFilter} onValueChange={(v) => v && setAssigneeFilter(v)}>
+                <SelectTrigger size="sm" className="w-full sm:w-auto" aria-label="Atanan kişiye göre filtrele">
+                  <SelectValue>
+                    {() =>
+                      assigneeFilter === ALL_ASSIGNEES
+                        ? "Tüm atananlar"
+                        : assigneeFilter === UNASSIGNED
+                          ? "Atanmamış"
+                          : members.find((m) => m.user_id === assigneeFilter)?.fullName
+                    }
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL_ASSIGNEES}>Tüm atananlar</SelectItem>
+                  <SelectItem value={UNASSIGNED}>Atanmamış</SelectItem>
+                  {members.map((m) => (
+                    <SelectItem key={m.user_id} value={m.user_id}>
+                      {m.fullName}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+            {FEATURES.projects && (
+              <Select value={projectFilter} onValueChange={(v) => v && setProjectFilter(v)}>
+                <SelectTrigger size="sm" className="w-full sm:w-auto" aria-label="Projeye göre filtrele">
+                  <SelectValue>
+                    {() =>
+                      projectFilter === ALL_PROJECTS
+                        ? "Tüm Fikirler"
+                        : projectFilter === INDEPENDENT
+                          ? "Sadece Bağımsız"
+                          : projects.find((p) => p.id === projectFilter)?.name
+                    }
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL_PROJECTS}>Tüm Fikirler</SelectItem>
+                  <SelectItem value={INDEPENDENT}>Sadece Bağımsız</SelectItem>
+                  {projects.map((project) => (
+                    <SelectItem key={project.id} value={project.id}>
+                      {project.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+            {hasActiveFilters && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="col-span-2 justify-self-start sm:col-auto"
+                onClick={() => {
+                  setSearchQuery("");
+                  setTagFilter(ALL_TAGS);
+                  setAssigneeFilter(ALL_ASSIGNEES);
+                  setProjectFilter(ALL_PROJECTS);
+                }}
+              >
+                <XIcon /> Temizle
+              </Button>
+            )}
+            {(headerActions || FEATURES.export) && (
+              <div className="ml-auto flex shrink-0 items-center gap-2">
+                {headerActions}
+                {FEATURES.export && (
+                  <Button type="button" variant="ghost" size="sm" data-tour="board-export" onClick={() => setExportOpen(true)}>
+                    <ImageIcon /> Dışa aktar
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+      {notice}
       <DragDropContext onDragStart={onDragStart} onDragEnd={onDragEnd}>
-        <div className="scrollbar-subtle flex flex-1 items-stretch overflow-x-auto overflow-y-hidden overscroll-x-contain px-3 sm:px-4">
-          {initialColumns.map((col) => (
+        {/* Tek kaydırma alanı: sürükle-bırak (hello-pangea/dnd) iç içe kaydırmayı
+            desteklemiyor; kolonlar kendi içinde kaydırmaz, pano iki yönde kaydırır. */}
+        <div className="scrollbar-subtle flex min-h-0 flex-1 items-stretch overflow-auto overscroll-contain px-3 sm:px-4">
+          {initialColumns.length === 0 && (
+            <div className="m-auto flex max-w-sm flex-col items-center gap-3 px-4 py-10 text-center">
+              <h2 className="font-heading text-xl font-medium">Önce bir aşama ekle</h2>
+              <p className="text-sm text-muted-foreground">
+                {canManageContent
+                  ? "Fikirler aşamalarda ilerler. İlk kolonu ekle, ardından ilk fikrini yaz."
+                  : "Bu panoda henüz aşama yok. Aşamaları alanın yöneticisi ekleyebilir."}
+              </p>
+              {canManageContent && (
+                <CreateColumnDialog workspaceId={workspaceId} nextOrder={0} trigger="button" />
+              )}
+            </div>
+          )}
+          {initialColumns.map((col, index) => (
             <Column
               key={col.id}
               workspaceId={workspaceId}
               column={col}
               versions={filteredVersionsByColumn[col.id] ?? []}
               emptyMessage={hasActiveFilters ? "Bu filtrelerle eşleşen fikir yok" : "Bu kolonda fikir yok"}
+              emptyVariant={isBoardEmpty ? (index === 0 ? "first-step" : "quiet") : hasActiveFilters ? "message" : "quiet"}
+              isFirst={index === 0}
               assigneeByIdea={assigneeByIdea}
               tagsByIdea={tagsByIdea}
               projectByIdea={projectByIdea}
@@ -466,7 +575,9 @@ function BoardInner({
               voteCountByIdea={voteCountByIdea}
               hasVotedByIdea={hasVotedByIdea}
               createdByIdea={createdByIdea}
+              createdAtByIdea={createdAtByIdea}
               commentCountByIdea={commentCountByIdea}
+              cancellationReasonByIdea={cancellationReasonByIdea}
               currentUserId={currentUserId}
               members={members}
               tags={tags}
@@ -479,7 +590,7 @@ function BoardInner({
               showIdea={showIdea}
             />
           ))}
-          {canManageContent && (
+          {canManageContent && initialColumns.length > 0 && (
             <CreateColumnDialog workspaceId={workspaceId} nextOrder={initialColumns.length} />
           )}
         </div>

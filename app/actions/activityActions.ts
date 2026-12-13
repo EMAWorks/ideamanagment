@@ -18,7 +18,7 @@ const ACTIVITY_TYPES_BY_GROUP = {
   comments: ["comment_added"],
   tags: ["tag_created", "tag_deleted", "idea_tags_updated"],
   columns: ["column_created", "column_deleted"],
-  members: ["member_joined"],
+  members: ["member_joined", "invite_sent", "workspace_created"],
   archives: ["idea_archived", "project_archived"],
 } as const;
 
@@ -54,12 +54,19 @@ export async function getActivityLog(workspaceId: string, cursor?: string, filte
     return data;
   });
 
-  const profileById = await resolveAuthorProfiles(data.map((row) => row.actor_id));
-  const items = data.map((row) => ({
-    ...row,
-    actorEmail: profileById.get(row.actor_id)?.email ?? null,
-    actorFullName: profileById.get(row.actor_id)?.fullName ?? null,
-  }));
+  // actor_id, hesabı silinmiş kişilerin olaylarında NULL olur (olay metrik
+  // için saklanır, kişiyle bağı kopar).
+  const profileById = await resolveAuthorProfiles(
+    data.flatMap((row) => (row.actor_id ? [row.actor_id] : []))
+  );
+  const items = data.map((row) => {
+    const profile = row.actor_id ? profileById.get(row.actor_id) : undefined;
+    return {
+      ...row,
+      actorEmail: profile?.email ?? null,
+      actorFullName: profile?.fullName ?? null,
+    };
+  });
 
   const last = data[data.length - 1];
   const nextCursor =

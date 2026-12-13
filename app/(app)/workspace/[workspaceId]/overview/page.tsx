@@ -1,30 +1,37 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   ArrowLeftIcon,
   ArrowUpRightIcon,
   ChartNoAxesCombinedIcon,
   CircleAlertIcon,
   Clock3Icon,
+  GitCompareArrowsIcon,
   InboxIcon,
+  LayoutGridIcon,
   SparklesIcon,
+  SproutIcon,
   UserRoundXIcon,
 } from "lucide-react";
 import { getActivityLog } from "@/app/actions/activityActions";
 import { getIdeasForWorkspace } from "@/app/actions/ideaActions";
 import { getWorkspaceForUser } from "@/app/actions/workspaceActions";
+import { getWorkspaceProjects } from "@/app/actions/projectActions";
+import { canvasCompleteness, canvasValues } from "@/lib/lean-canvas";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { FEATURES } from "@/lib/features";
 
 const STALE_DAYS = 7;
 const ACTIVE_STATUS = new Set(["DRAFT", "IN_REVIEW", "APPROVED"]);
 const STATUS_COLORS: Record<string, string> = {
-  DRAFT: "bg-slate-400",
-  IN_REVIEW: "bg-amber-400",
-  APPROVED: "bg-indigo-400",
-  CANCELLED: "bg-rose-400",
-  DONE: "bg-emerald-400",
+  DRAFT: "bg-muted-foreground/50",
+  IN_REVIEW: "bg-amber-500",
+  APPROVED: "bg-primary",
+  CANCELLED: "bg-destructive",
+  DONE: "bg-green-600",
 };
 
 async function getRequestTimestamp() {
@@ -44,10 +51,13 @@ export default async function WorkspaceOverviewPage({
   params: Promise<{ workspaceId: string }>;
 }) {
   const { workspaceId } = await params;
-  const [workspace, ideas, activity, requestTimestamp] = await Promise.all([
+  // Sade ilk deneyim: özellik kapalıyken sayfa panoya döner (veri silinmez).
+  if (!FEATURES.overview) redirect(`/workspace/${workspaceId}`);
+  const [workspace, ideas, activity, projects, requestTimestamp] = await Promise.all([
     getWorkspaceForUser(workspaceId),
     getIdeasForWorkspace(workspaceId),
     getActivityLog(workspaceId),
+    getWorkspaceProjects(workspaceId),
     getRequestTimestamp(),
   ]);
 
@@ -65,6 +75,8 @@ export default async function WorkspaceOverviewPage({
       columnTitle: column.title,
       status: column.status_type,
       isActive: ACTIVE_STATUS.has(column.status_type),
+      versionNumber: version.version_number,
+      canvas: canvasCompleteness(canvasValues(version)),
       isStale: ACTIVE_STATUS.has(column.status_type) && requestTimestamp - new Date(idea.updated_at).getTime() >= STALE_DAYS * 86_400_000,
     }];
   });
@@ -90,31 +102,62 @@ export default async function WorkspaceOverviewPage({
     ...workspace.kanban_columns.map((column) => ideaSummaries.filter((idea) => idea.columnTitle === column.title).length)
   );
 
+  // Kanvastaki temel metriklerin ekip düzeyindeki karşılıkları. Ürün
+  // genelindeki sayılar metrics şemasındaki görünümlerde (yalnızca
+  // service_role) hesaplanıyor.
+  const originIdeaIds = new Set(projects.map((p) => p.origin_idea_id).filter(Boolean));
+  const evaluated = ideaSummaries.filter((idea) => idea.status !== "DRAFT");
+  const converted = evaluated.filter((idea) => originIdeaIds.has(idea.id));
+  const versioned = ideaSummaries.filter((idea) => idea.versionNumber > 1);
+  const canvasFilled = ideaSummaries.reduce((sum, idea) => sum + idea.canvas.filled, 0);
+  const canvasTotal = ideaSummaries.reduce((sum, idea) => sum + idea.canvas.total, 0);
+  const percent = (part: number, whole: number) => (whole === 0 ? "—" : `%${Math.round((part / whole) * 100)}`);
+  const canvasMetrics = [
+    { label: "Fikirden projeye", value: percent(converted.length, evaluated.length), note: `Değerlendirilen ${evaluated.length} fikirden ${converted.length} tanesi projeye dönüştü`, icon: SproutIcon, tone: "text-green-700 bg-green-600/10" },
+    { label: "Versiyonlanan fikir", value: percent(versioned.length, ideaSummaries.length), note: `${ideaSummaries.length} fikirden ${versioned.length} tanesi en az bir kez güncellendi`, icon: GitCompareArrowsIcon, tone: "text-primary bg-primary/10" },
+    { label: "Kanvas doluluğu", value: percent(canvasFilled, canvasTotal), note: "Fikirlerin Lean Canvas bloklarının dolu olanları", icon: LayoutGridIcon, tone: "text-blue-800 bg-blue-700/10" },
+  ];
+
   const metrics = [
-    { label: "Aktif fikir", value: activeIdeas.length, note: "Devam eden toplam çalışma", icon: SparklesIcon, tone: "text-indigo-300 bg-indigo-500/10" },
-    { label: "İncelemede", value: inReview.length, note: "Karar bekleyen fikir", icon: Clock3Icon, tone: "text-amber-300 bg-amber-500/10" },
-    { label: "Atanmamış", value: unassigned.length, note: "Sorumlusu olmayan aktif fikir", icon: UserRoundXIcon, tone: "text-sky-300 bg-sky-500/10" },
-    { label: "Uzun süredir bekleyen", value: stale.length, note: `${STALE_DAYS}+ gündür güncellenmeyen`, icon: CircleAlertIcon, tone: "text-rose-300 bg-rose-500/10" },
+    { label: "Aktif fikir", value: activeIdeas.length, note: "Devam eden toplam çalışma", icon: SparklesIcon, tone: "text-foreground bg-secondary" },
+    { label: "İncelemede", value: inReview.length, note: "Karar bekleyen fikir", icon: Clock3Icon, tone: "text-amber-700 bg-amber-500/12" },
+    { label: "Atanmamış", value: unassigned.length, note: "Sorumlusu olmayan aktif fikir", icon: UserRoundXIcon, tone: "text-blue-800 bg-blue-700/10" },
+    { label: "Uzun süredir bekleyen", value: stale.length, note: `${STALE_DAYS}+ gündür güncellenmeyen`, icon: CircleAlertIcon, tone: "text-rose-700 bg-rose-600/10" },
   ];
 
   return (
-    <div className="min-h-[calc(100dvh-3.5rem)] bg-[radial-gradient(circle_at_top_left,color-mix(in_oklch,var(--primary)_10%,transparent),transparent_32rem)]">
+    <div className="min-h-[calc(100dvh-3.5rem)]">
       <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
         <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 items-start gap-3">
             <Button variant="ghost" size="icon" nativeButton={false} className="mt-0.5" render={<Link href={`/workspace/${workspaceId}`} aria-label="Panoya dön"><ArrowLeftIcon /></Link>} />
             <div className="min-w-0">
-              <div className="mb-1 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-primary uppercase"><ChartNoAxesCombinedIcon className="size-3.5" />Workspace sağlığı</div>
-              <h1 className="truncate text-2xl font-semibold tracking-tight sm:text-3xl">{workspace.title}</h1>
-              <p className="mt-1 max-w-2xl text-sm text-muted-foreground">Fikir akışının güncel durumu ve müdahale gerektiren noktalar.</p>
+              <div className="mb-1 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-primary uppercase"><ChartNoAxesCombinedIcon className="size-3.5" />Ekip göstergeleri</div>
+              <h1 className="truncate font-heading text-3xl font-medium sm:text-4xl">{workspace.title}</h1>
+              <p className="mt-1 max-w-2xl text-sm text-muted-foreground">Kanvasın ne kadar olgunlaştığı, fikirlerin projeye dönüşümü ve müdahale gerektiren noktalar.</p>
             </div>
           </div>
           <Button variant="outline" nativeButton={false} render={<Link href={`/workspace/${workspaceId}`}>Panoya git <ArrowUpRightIcon /></Link>} />
         </header>
 
+        <section aria-label="Kanvas göstergeleri" className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {canvasMetrics.map((metric) => (
+            <Card key={metric.label} className="relative gap-3 overflow-hidden bg-card py-4">
+              <CardHeader className="flex-row items-center justify-between gap-2 px-4">
+                <CardDescription className="text-xs font-medium sm:text-sm">{metric.label}</CardDescription>
+                <span className={cn("flex size-8 items-center justify-center rounded-lg", metric.tone)}><metric.icon className="size-4" /></span>
+              </CardHeader>
+              <CardContent className="px-4">
+                <div className="text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">{metric.value}</div>
+                <p className="mt-1 text-xs text-muted-foreground">{metric.note}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </section>
+
         <section aria-label="Sağlık göstergeleri" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {metrics.map((metric) => (
-            <Card key={metric.label} className="relative gap-3 overflow-hidden border-0 bg-card/80 py-4 backdrop-blur-sm before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-primary/60 before:to-transparent">
+            <Card key={metric.label} className="relative gap-3 overflow-hidden bg-card py-4">
               <CardHeader className="flex-row items-center justify-between gap-2 px-4">
                 <CardDescription className="text-xs font-medium sm:text-sm">{metric.label}</CardDescription>
                 <span className={cn("flex size-8 items-center justify-center rounded-lg", metric.tone)}><metric.icon className="size-4" /></span>
@@ -128,7 +171,7 @@ export default async function WorkspaceOverviewPage({
         </section>
 
         <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(22rem,.95fr)]">
-          <Card className="border-0 bg-card/80 backdrop-blur-sm">
+          <Card className="bg-card">
             <CardHeader>
               <CardTitle>Kolon dağılımı</CardTitle>
               <CardDescription>Fikirlerin süreçte nerede yoğunlaştığını gösterir.</CardDescription>
@@ -144,7 +187,7 @@ export default async function WorkspaceOverviewPage({
             </CardContent>
           </Card>
 
-          <Card className="border-0 bg-card/80 backdrop-blur-sm">
+          <Card className="bg-card">
             <CardHeader>
               <CardTitle>Dikkat gerekiyor</CardTitle>
               <CardDescription>Atanmamış, incelemede veya {STALE_DAYS}+ gündür bekleyen aktif fikirler.</CardDescription>
@@ -152,7 +195,7 @@ export default async function WorkspaceOverviewPage({
             <CardContent className="space-y-2">
               {attention.length === 0 ? <EmptyState text="Akışta şu an belirgin bir tıkanma görünmüyor." /> : attention.map((idea) => (
                 <Link key={idea.id} href={`/workspace/${workspaceId}?idea=${idea.id}`} className="group flex items-center gap-3 rounded-xl border border-border/70 bg-background/40 p-3 transition-colors hover:border-primary/40 hover:bg-primary/5">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-300"><CircleAlertIcon className="size-4" /></span>
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/12 text-amber-700"><CircleAlertIcon className="size-4" /></span>
                   <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{idea.title}</span><span className="mt-1 flex flex-wrap gap-1.5 text-xs text-muted-foreground">{idea.isStale && <span>{relativeDate(idea.updatedAt, requestTimestamp)}</span>}{!idea.assigneeId && <span>Atanmamış</span>}<span>{idea.columnTitle}</span></span></span>
                   <ArrowUpRightIcon className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
                 </Link>
@@ -162,14 +205,14 @@ export default async function WorkspaceOverviewPage({
         </div>
 
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
-          <Card className="border-0 bg-card/80 backdrop-blur-sm">
-            <CardHeader><CardTitle>Öne çıkan fikirler</CardTitle><CardDescription>Workspace içinde en çok destek alan fikirler.</CardDescription></CardHeader>
+          <Card className="bg-card">
+            <CardHeader><CardTitle>Öne çıkan fikirler</CardTitle><CardDescription>Alanda en çok destek alan fikirler.</CardDescription></CardHeader>
             <CardContent className="space-y-2">
               {topVoted.length === 0 ? <EmptyState text="Henüz oy alan bir fikir yok." /> : topVoted.map((idea, index) => <Link key={idea.id} href={`/workspace/${workspaceId}?idea=${idea.id}`} className="flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-muted/60"><span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">{index + 1}</span><span className="min-w-0 flex-1 truncate text-sm font-medium">{idea.title}</span><Badge variant="outline">↑ {idea.voteCount}</Badge></Link>)}
             </CardContent>
           </Card>
-          <Card className="border-0 bg-card/80 backdrop-blur-sm">
-            <CardHeader><CardTitle>Son hareketler</CardTitle><CardDescription>Workspace içindeki en güncel değişiklikler.</CardDescription></CardHeader>
+          <Card className="bg-card">
+            <CardHeader><CardTitle>Son hareketler</CardTitle><CardDescription>Alandaki en güncel değişiklikler.</CardDescription></CardHeader>
             <CardContent className="space-y-1">
               {activity.items.length === 0 ? <EmptyState text="Henüz bir aktivite kaydı yok." /> : activity.items.slice(0, 6).map((item) => <div key={item.id} className="flex gap-3 border-b border-border/60 py-2.5 last:border-0"><span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" /><span className="min-w-0"><span className="line-clamp-2 text-sm">{item.message}</span><span className="mt-1 block text-xs text-muted-foreground">{relativeDate(item.created_at, requestTimestamp)}</span></span></div>)}
             </CardContent>

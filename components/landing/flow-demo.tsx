@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { MessageSquareIcon, ThumbsUpIcon } from "lucide-react";
+import { HistoryIcon, MessageSquareIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useInView, useReducedMotion } from "./use-landing-motion";
 import styles from "./landing.module.css";
@@ -11,28 +11,28 @@ const STEP_MS = 4600;
 const STEPS = [
   {
     title: "Topla",
-    text: "Fikir bir başlıkla panoya düşer. Problem, hedef kitle, etki ve efor sonradan tamamlanır.",
+    text: "Fikir bir başlıkla panoya düşer. Lean Canvas blokları bildikçe doldurulur.",
   },
   {
     title: "Değerlendir",
-    text: "Ekip yorum yapar, oy verir, etiketler. Fikir kolonlar arasında aşama aşama ilerler.",
+    text: "Ekip yorum yapar, @ ile birbirini çağırır. Fikir problem doğrulamadan MVP'ye aşama aşama ilerler.",
   },
   {
-    title: "Projeye dönüştür",
-    text: "Onaylanan fikir projeye dönüşür; sonraki fikirler o projenin özellikleri olarak gelişir.",
+    title: "Karar ver",
+    text: "Doğrulanan fikir MVP'ye geçer; tutmayandan gerekçesiyle vazgeçilir. Her karar fikrin geçmişinde kalır.",
   },
 ];
 
 const COLUMNS = [
-  { name: "Taslak", dot: "bg-slate-400", cards: ["Haftalık özet e-postası", "Yüksek kontrast teması"] },
-  { name: "İncelemede", dot: "bg-amber-400", cards: ["Notları otomatik metne çevirme"] },
-  { name: "Onaylandı", dot: "bg-primary", cards: ["Portal üzerinden destek talebi"] },
+  { name: "Fikir", dot: "bg-slate-400", cards: ["Kampüs ikinci el pazarı", "Kafeler için artık gıda eşleştirme"] },
+  { name: "Problem doğrulama", dot: "bg-amber-400", cards: ["Serbest çalışanlara fatura asistanı"] },
+  { name: "MVP", dot: "bg-primary", cards: ["Kulüp etkinlikleri için bilet"] },
 ];
 
-const TITLE = "Toplantıda sesli not alma";
+const TITLE = "Kulüpler için ortak ekipman kiralama";
 
 /** "Nasıl işliyor": solda üç adım, sağda adımı canlandıran küçük bir pano.
- * Bir fikir kartı yazılır, ekip onu değerlendirir, sonra projeye dönüşür.
+ * Bir fikir kartı yazılır, ekip onu değerlendirir, sonra MVP'ye geçer.
  * Adımın süre çizgisi dolunca sonrakine geçilir; ekrandan çıkınca, fare
  * üzerindeyken ya da "hareketi azalt" açıkken durur. */
 export function FlowDemo() {
@@ -43,7 +43,10 @@ export function FlowDemo() {
   // Kart başa dönerken geri kaymasın: yeni bir kart olarak yeniden yazılsın.
   const [cycle, setCycle] = useState(0);
   const [hovered, setHovered] = useState(false);
-  const playing = inView && !hovered && !reducedMotion;
+  const [focused, setFocused] = useState(false);
+  // Ziyaretçi bir adıma tıkladıysa kendiliğinden ilerlemez.
+  const [stopped, setStopped] = useState(false);
+  const playing = inView && !hovered && !focused && !stopped && !reducedMotion;
 
   function goTo(next: number) {
     if (next === 0) setCycle((c) => c + 1);
@@ -56,6 +59,10 @@ export function FlowDemo() {
       className="grid items-center gap-10 lg:grid-cols-[4fr_7fr] lg:gap-14"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+      }}
     >
       <ol className="space-y-1">
         {STEPS.map((s, i) => {
@@ -64,7 +71,10 @@ export function FlowDemo() {
             <li key={s.title}>
               <button
                 type="button"
-                onClick={() => goTo(i)}
+                onClick={() => {
+                  setStopped(true);
+                  goTo(i);
+                }}
                 aria-current={active ? "step" : undefined}
                 className={cn(
                   "relative w-full rounded-lg px-4 py-3.5 text-left transition-colors",
@@ -119,11 +129,11 @@ export function FlowDemo() {
 }
 
 function Board({ step, cycle }: { step: number; cycle: number }) {
-  // Hareket eden kartın kolonu: 0 Taslak, 1 İncelemede, 2 Onaylandı.
+  // Hareket eden kartın kolonu: 0 Fikir, 1 Problem doğrulama, 2 MVP.
   const col = step;
   return (
     <div
-      className="rounded-xl border bg-card p-3 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_24px_60px_-28px_rgb(0_0_0/0.3)] sm:p-4"
+      className="rounded-xl border bg-background p-3 sm:p-4"
       aria-hidden
     >
       <div className="relative grid grid-cols-3 gap-(--gap) [--gap:0.5rem] [--pad:0.5rem] [--slot:9rem] sm:[--gap:0.75rem] sm:[--pad:0.625rem] sm:[--slot:8.5rem]">
@@ -183,7 +193,7 @@ function Board({ step, cycle }: { step: number; cycle: number }) {
                 style={{ "--d": "500ms" } as React.CSSProperties}
               >
                 <span className="size-1.5 rounded-full bg-emerald-500" />
-                Proje: Sesli Notlar
+                Karar: MVP&apos;ye geçti
               </span>
             )}
             <p className="text-[11px] leading-snug font-semibold sm:text-[13px]">
@@ -196,13 +206,7 @@ function Board({ step, cycle }: { step: number; cycle: number }) {
             {step >= 1 && (
               <div className="mt-1.5 flex flex-wrap gap-1">
                 <Tag className="bg-primary/10 text-primary" delay={250}>
-                  Mobil
-                </Tag>
-                <Tag
-                  className="hidden bg-amber-500/15 text-amber-700 sm:inline-block dark:text-amber-300"
-                  delay={350}
-                >
-                  Etki: Yüksek
+                  Kanvas 6/9
                 </Tag>
               </div>
             )}
@@ -226,7 +230,7 @@ function Board({ step, cycle }: { step: number; cycle: number }) {
                     <MessageSquareIcon className="size-2.5 sm:size-3" />3
                   </span>
                   <span className={cn("flex items-center gap-0.5", styles.pop)} style={{ "--d": "950ms" } as React.CSSProperties}>
-                    <ThumbsUpIcon className="size-2.5 sm:size-3" />5
+                    <HistoryIcon className="size-2.5 sm:size-3" />v2
                   </span>
                 </span>
               )}

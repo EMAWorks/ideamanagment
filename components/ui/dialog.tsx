@@ -7,8 +7,28 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
 
-function Dialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+function Dialog({ onOpenChange, ...props }: DialogPrimitive.Root.Props) {
+  return (
+    <DialogPrimitive.Root
+      data-slot="dialog"
+      onOpenChange={(open, eventDetails) => {
+        // Bildirim (sonner) pencerenin dışında duruyor; ondaki bir eyleme
+        // ("Geçmişe bak", "Geri al") tıklamak açık pencereyi kapatmasın.
+        const target = eventDetails.event?.target
+        if (
+          !open &&
+          eventDetails.reason === "outside-press" &&
+          target instanceof Element &&
+          target.closest("[data-sonner-toaster]")
+        ) {
+          eventDetails.cancel()
+          return
+        }
+        onOpenChange?.(open, eventDetails)
+      }}
+      {...props}
+    />
+  )
 }
 
 function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
@@ -122,7 +142,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        "font-heading text-base leading-none font-medium",
+        "font-heading text-xl leading-tight font-medium",
         className
       )}
       {...props}

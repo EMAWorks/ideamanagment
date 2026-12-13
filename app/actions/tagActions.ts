@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { requireUser, logActivity, getDisplayName, withAuthRetry } from "./_shared";
+import { requireUser, logActivity, getDisplayName, withAuthRetry, assertFeatureEnabled } from "./_shared";
 import { enforceWriteLimit, enforceCreateLimit } from "@/lib/rate-limit";
 
 const workspaceIdSchema = z.string().uuid();
@@ -28,6 +28,7 @@ const createTagSchema = z.object({
 });
 
 export async function createTag(workspaceId: string, name: string, color: string) {
+  assertFeatureEnabled("tags", "Etiket");
   const input = createTagSchema.parse({ workspaceId, name, color });
   const { supabase, user } = await requireUser();
   await enforceWriteLimit(supabase, user.id);
@@ -63,6 +64,7 @@ const updateTagSchema = z.object({
 });
 
 export async function updateTag(tagId: string, name: string, color: string) {
+  assertFeatureEnabled("tags", "Etiket");
   const input = updateTagSchema.parse({ tagId, name, color });
   const { supabase, user } = await requireUser();
   await enforceWriteLimit(supabase, user.id);
@@ -91,6 +93,7 @@ export async function updateTag(tagId: string, name: string, color: string) {
 const tagIdSchema = z.string().uuid();
 
 export async function softDeleteTag(tagId: string) {
+  assertFeatureEnabled("tags", "Etiket");
   const id = tagIdSchema.parse(tagId);
   const { supabase, user } = await requireUser();
   await enforceWriteLimit(supabase, user.id);
@@ -145,6 +148,7 @@ const setIdeaTagsSchema = z.object({
 });
 
 export async function setIdeaTags(ideaId: string, tagIds: string[]) {
+  assertFeatureEnabled("tags", "Etiket");
   const input = setIdeaTagsSchema.parse({ ideaId, tagIds });
   const { supabase, user } = await requireUser();
   await enforceWriteLimit(supabase, user.id);

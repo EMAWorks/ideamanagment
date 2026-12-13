@@ -55,16 +55,12 @@ export function WorkspaceCard({
       onKeyDown={(e) => {
         if (e.key === "Enter") goToWorkspace();
       }}
-      className="group relative isolate cursor-pointer overflow-hidden bg-gradient-to-br from-card via-card to-primary/[0.035] py-0 shadow-[0_1px_0_rgb(255_255_255/0.025)_inset] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/15 hover:ring-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group relative isolate cursor-pointer overflow-hidden bg-card py-0 transition-all duration-200 hover:shadow-sm hover:ring-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent"
-      />
       <div className="flex min-h-40 flex-col gap-3 px-(--card-spacing) py-5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2.5 font-heading text-base font-medium">
-            <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl text-sm font-semibold text-white shadow-sm ring-1 ring-white/10 ${accentClassFor(id)}`}>
+            <span className={`flex size-10 shrink-0 items-center justify-center rounded-lg text-sm font-semibold text-white ${accentClassFor(id)}`}>
               {title.charAt(0).toUpperCase()}
             </span>
             <span className="truncate">{title}</span>
@@ -77,7 +73,7 @@ export function WorkspaceCard({
                     variant="ghost"
                     size="icon-xs"
                     className="shrink-0"
-                    aria-label="Workspace seçenekleri"
+                    aria-label="Alan seçenekleri"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <MoreVerticalIcon />
@@ -86,7 +82,7 @@ export function WorkspaceCard({
               />
               <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
                 <DropdownMenuItem onClick={() => router.push(`/workspace/${id}/settings`)}>
-                  <SettingsIcon /> Workspace Ayarları
+                  <SettingsIcon /> Alan ayarları
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

@@ -2,11 +2,19 @@
 
 import { z } from "zod";
 import { refresh } from "next/cache";
-import { requireUser, resolveAuthorProfiles, logActivity, getDisplayName, withAuthRetry } from "./_shared";
+import {
+  requireUser,
+  resolveAuthorProfiles,
+  logActivity,
+  getDisplayName,
+  withAuthRetry,
+  assertFeatureEnabled,
+} from "./_shared";
 import { enforceWriteLimit, enforceCreateLimit } from "@/lib/rate-limit";
 import { notifyEvent } from "./_notifications";
 import { assignmentEmailHtml, ideaMovedEmailHtml } from "@/lib/email-templates";
 import { normalizeIdeaMarkdown } from "@/lib/markdown";
+import { canvasSchema } from "@/lib/lean-canvas";
 
 const impactEffortSchema = z.enum(["LOW", "MEDIUM", "HIGH"]).optional();
 
@@ -17,9 +25,10 @@ const versionDataSchema = z.object({
   targetAudience: z.string().trim().optional().nullable(),
   impactScore: impactEffortSchema,
   effortScore: impactEffortSchema,
+  canvas: canvasSchema,
 });
 
-export type IdeaVersionData = z.infer<typeof versionDataSchema>;
+export type IdeaVersionData = z.input<typeof versionDataSchema>;
 
 const createIdeaSchema = z.object({
   workspaceId: z.string().uuid(),
@@ -47,6 +56,7 @@ export async function createIdea(
     _target_audience: input.versionData.targetAudience ?? undefined,
     _impact_score: input.versionData.impactScore ?? "MEDIUM",
     _effort_score: input.versionData.effortScore ?? "MEDIUM",
+    _canvas: input.versionData.canvas,
   });
 
   if (error) throw error;
@@ -64,13 +74,23 @@ export async function createIdea(
   return data;
 }
 
+const changeSchema = z.object({
+  /** "Neden değiştirdik?" Versiyon geçmişinde karar notu olarak görünür. */
+  note: z.string().trim().max(1000).optional(),
+  /** Bu versiyon bir pivot mu (problem, segment ya da çözümde yön değişikliği)? */
+  isPivot: z.boolean().default(false),
+});
+
+export type IdeaChange = z.input<typeof changeSchema>;
+
 const updateIdeaSchema = z.object({
   ideaId: z.string().uuid(),
   versionData: versionDataSchema,
+  change: changeSchema.default({ isPivot: false }),
 });
 
-export async function updateIdea(ideaId: string, versionData: IdeaVersionData) {
-  const input = updateIdeaSchema.parse({ ideaId, versionData });
+export async function updateIdea(ideaId: string, versionData: IdeaVersionData, change?: IdeaChange) {
+  const input = updateIdeaSchema.parse({ ideaId, versionData, change });
   const normalizedContent = normalizeIdeaMarkdown(input.versionData.content);
   const { supabase, user } = await requireUser();
   await enforceWriteLimit(supabase, user.id);
@@ -83,11 +103,14 @@ export async function updateIdea(ideaId: string, versionData: IdeaVersionData) {
     _target_audience: input.versionData.targetAudience ?? undefined,
     _impact_score: input.versionData.impactScore ?? "MEDIUM",
     _effort_score: input.versionData.effortScore ?? "MEDIUM",
+    _canvas: input.versionData.canvas,
+    _change_note: input.change.note || undefined,
+    _is_pivot: input.change.isPivot,
   });
 
   if (error) {
     if (error.message.includes("permission_denied")) {
-      throw new Error("Yalnızca fikri oluşturan kişi veya workspace yöneticisi düzenleyebilir.");
+      throw new Error("Yalnızca fikri oluşturan kişi veya alan yöneticisi düzenleyebilir.");
     }
     throw error;
   }
@@ -97,7 +120,10 @@ export async function updateIdea(ideaId: string, versionData: IdeaVersionData) {
     actorId: user.id,
     ideaId: data.id,
     type: "idea_updated",
-    message: `${getDisplayName(user)}, '${input.versionData.title}' fikrini güncelledi.`,
+    message: input.change.isPivot
+      ? `${getDisplayName(user)}, '${input.versionData.title}' fikrinde pivot yaptı${input.change.note ? `: ${input.change.note}` : "."}`
+      : `${getDisplayName(user)}, '${input.versionData.title}' fikrini güncelledi${input.change.note ? `: ${input.change.note}` : "."}`,
+    meta: { version: data.current_version, is_pivot: input.change.isPivot },
   });
 
   refresh();
@@ -134,7 +160,7 @@ export async function moveIdea(
 
   const { data: idea, error: ideaError } = await supabase
     .from("ideas")
-    .select("id, workspace_id, created_by, currentVersion:idea_versions!ideas_current_version_id_fkey(title)")
+    .select("id, workspace_id, created_by, column:kanban_columns(status_type), currentVersion:idea_versions!ideas_current_version_id_fkey(title)")
     .eq("id", input.ideaId)
     .single();
 
@@ -184,7 +210,17 @@ export async function moveIdea(
     actorId: user.id,
     ideaId: input.ideaId,
     type: "idea_moved",
-    message: `${getDisplayName(user)}, '${ideaTitle}' kartını '${targetColumn.title}' durumuna taşıdı.`,
+    // Vazgeçme gerekçesi akışta da kalıcı: ideas.cancellation_reason
+    // yalnızca son gerekçeyi tutar, geçmişin tamamı buradadır.
+    message:
+      targetColumn.status_type === "CANCELLED" && input.cancellationReason
+        ? `${getDisplayName(user)}, '${ideaTitle}' fikrinden vazgeçti: ${input.cancellationReason}`
+        : `${getDisplayName(user)}, '${ideaTitle}' kartını '${targetColumn.title}' durumuna taşıdı.`,
+    meta: {
+      from_status: idea.column?.status_type ?? null,
+      to_status: targetColumn.status_type,
+      ...(targetColumn.status_type === "CANCELLED" ? { cancellation_reason: input.cancellationReason } : {}),
+    },
   });
 
   return updatedIdea;
@@ -212,6 +248,33 @@ export async function getIdeaVersionHistory(ideaId: string) {
     ...v,
     authorEmail: profileById.get(v.created_by)?.email ?? null,
     authorFullName: profileById.get(v.created_by)?.fullName ?? null,
+  }));
+}
+
+/** Fikrin aşama geçmişi (sütun geçişleri ve vazgeçme gerekçeleri), eskiden
+ * yeniye. Versiyonlar yalnızca içeriği tuttuğu için zaman çizelgesinde
+ * versiyonların arasına yerleştirilir. */
+export async function getIdeaStageEvents(ideaId: string) {
+  const id = ideaIdSchema.parse(ideaId);
+  const { supabase } = await requireUser();
+
+  const data = await withAuthRetry(async () => {
+    const { data, error } = await supabase
+      .from("idea_stage_events")
+      .select("id, from_column_title, from_status, to_column_title, to_status, reason, actor_id, created_at")
+      .eq("idea_id", id)
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    return data;
+  });
+
+  const profileById = await resolveAuthorProfiles(
+    data.flatMap((e) => (e.actor_id ? [e.actor_id] : []))
+  );
+
+  return data.map((e) => ({
+    ...e,
+    actorFullName: e.actor_id ? (profileById.get(e.actor_id)?.fullName ?? null) : null,
   }));
 }
 
@@ -250,6 +313,7 @@ export async function undoDeleteIdea(ideaId: string) {
 }
 
 export async function archiveIdea(ideaId: string) {
+  assertFeatureEnabled("archive", "Arşiv");
   const id = ideaIdSchema.parse(ideaId);
   const { supabase, user } = await requireUser();
   await enforceWriteLimit(supabase, user.id);
@@ -297,6 +361,7 @@ const assignIdeaSchema = z.object({
 });
 
 export async function assignIdea(ideaId: string, assigneeUserId: string | null) {
+  assertFeatureEnabled("assignment", "Atama");
   const input = assignIdeaSchema.parse({ ideaId, assigneeUserId });
   const { supabase, user } = await requireUser();
   await enforceWriteLimit(supabase, user.id);
@@ -380,6 +445,7 @@ export async function getIdeasForWorkspace(workspaceId: string) {
 }
 
 export async function toggleIdeaVote(ideaId: string) {
+  assertFeatureEnabled("votes", "Oy verme");
   const id = ideaIdSchema.parse(ideaId);
   const { supabase, user } = await requireUser();
   await enforceWriteLimit(supabase, user.id);

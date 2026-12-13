@@ -36,10 +36,9 @@ describe("withAuthRetry", () => {
     const fn = vi
       .fn()
       .mockRejectedValueOnce(gecici("PGRST303"))
-      .mockRejectedValueOnce(gecici("PGRST303"))
       .mockResolvedValue("tamam");
     await expect(calistir(fn)).resolves.toBe("tamam");
-    expect(fn).toHaveBeenCalledTimes(3);
+    expect(fn).toHaveBeenCalledTimes(2);
   });
 
   it('"JWT issued at future" mesajini da gecici sayar', async () => {
@@ -54,8 +53,9 @@ describe("withAuthRetry", () => {
   it("surekli gecici hata verirse sonsuz donmez, sonunda firlatir", async () => {
     const fn = vi.fn().mockRejectedValue(gecici("PGRST303"));
     await expect(calistir(fn)).rejects.toThrow("gecici");
-    // 1 ilk deneme + 3 yeniden deneme
-    expect(fn).toHaveBeenCalledTimes(4);
+    // 1 ilk deneme + 1 yeniden deneme: asil bekleme fetch katmaninda
+    // (iat-retry-fetch); burada da uzun beklenirse ikisi carpisiyordu.
+    expect(fn).toHaveBeenCalledTimes(2);
   });
 
   it("GERCEK yetki hatasini yutmaz, hic beklemeden firlatir", async () => {

@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { notifyByEmailIfOffline } from "./_email";
 import { NOTIFICATION_EVENTS, type NotificationEventType } from "@/lib/notification-registry";
+import { FEATURES } from "@/lib/features";
 
 /** Bir kullanıcının belirli bir olay tipi için e-posta tercihi — satır
  * yoksa registry'deki varsayılana düşer. Admin client kullanılıyor çünkü
@@ -37,6 +38,14 @@ export async function notifyEvent(params: {
   message: string;
   email?: { subject: string; html: string };
 }) {
+  // Atama kapalıyken ne uygulama içi bildirim ne e-posta gider (assignIdea
+  // zaten reddediyor; bu ikinci kapı başka bir çağıranı da kapsar).
+  if (params.type === "idea_assigned" && !FEATURES.assignment) return;
+
+  // Pasif türler (lib/notification-registry.ts › active) geçici olarak ne
+  // uygulama içi bildirim ne e-posta üretir.
+  if (!NOTIFICATION_EVENTS[params.type].active) return;
+
   const recipients = [...new Set(params.recipientUserIds)].filter((id) => id !== params.actorId);
   if (recipients.length === 0) return;
 

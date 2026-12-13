@@ -2,15 +2,16 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Image from "next/image";
-import { CheckIcon, ClipboardIcon, DownloadIcon, ImageIcon, LoaderCircleIcon } from "lucide-react";
+import { CheckIcon, ClipboardIcon, DownloadIcon, LoaderCircleIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Database } from "@/lib/types/database.types";
 import { projectColorHex } from "@/lib/project-colors";
+import { FEATURES } from "@/lib/features";
 
 type Column = Database["public"]["Tables"]["kanban_columns"]["Row"];
 type IdeaVersion = Database["public"]["Tables"]["idea_versions"]["Row"];
@@ -45,16 +46,25 @@ type Options = {
 const DEFAULT_OPTIONS: Options = {
   output: "kanban",
   mode: "share",
-  theme: "dark",
+  theme: "light",
   useCurrentFilters: true,
   showDescriptions: true,
-  showTags: true,
-  showProjects: true,
-  showScores: true,
+  // Kapalı özelliklerin seçenekleri gizli ve varsayılan olarak kapalı.
+  showTags: FEATURES.tags,
+  showProjects: FEATURES.projects,
+  showScores: FEATURES.impactEffort,
 };
 
-export function WorkspaceExportDialog({ data }: { data: WorkspaceExportData }) {
-  const [open, setOpen] = useState(false);
+/** Kontrollü diyalog: pano başlığındaki "⋯" menüsünden açılıyor. */
+export function WorkspaceExportDialog({
+  data,
+  open,
+  onOpenChange,
+}: {
+  data: WorkspaceExportData;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const [options, setOptions] = useState<Options>(DEFAULT_OPTIONS);
   const [selectedColumnIds, setSelectedColumnIds] = useState(() => data.columns.map((column) => column.id));
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -121,17 +131,11 @@ export function WorkspaceExportDialog({ data }: { data: WorkspaceExportData }) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={<Button id="workspace-export-trigger" data-tour="board-export" variant="outline" size="sm" className="hidden sm:inline-flex" />}
-        nativeButton
-      >
-        <ImageIcon /> Dışarı Aktar
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100dvh-1rem)] overflow-x-hidden overflow-y-auto sm:max-w-5xl">
         <DialogHeader>
-          <DialogTitle>Workspace&apos;i dışarı aktar</DialogTitle>
-          <DialogDescription>{options.output === "report" ? "Workspace verilerinden iki sayfalık, paylaşılabilir bir PDF özeti hazırlayın." : "Kanban'ın paylaşılabilir, arayüz kontrollerinden arındırılmış PNG görüntüsünü hazırlayın."}</DialogDescription>
+          <DialogTitle>Panoyu dışa aktar</DialogTitle>
+          <DialogDescription>{options.output === "report" ? "Alan verilerinden paylaşılabilir bir PDF özeti hazırlayın." : "Kanban'ın paylaşılabilir, arayüz kontrollerinden arındırılmış PNG görüntüsünü hazırlayın."}</DialogDescription>
         </DialogHeader>
         <div className="grid min-w-0 gap-5 lg:grid-cols-[19rem_minmax(0,1fr)]">
           <div className="space-y-5">
@@ -151,7 +155,7 @@ export function WorkspaceExportDialog({ data }: { data: WorkspaceExportData }) {
             </Field>
             </>}
             <Field label="Tema">
-              <Select value={options.theme} onValueChange={(value) => setOptions((current) => ({ ...current, theme: (value ?? "dark") as ExportTheme }))}>
+              <Select value={options.theme} onValueChange={(value) => setOptions((current) => ({ ...current, theme: (value ?? "light") as ExportTheme }))}>
                 <SelectTrigger><SelectValue>{options.theme === "dark" ? "Koyu" : "Açık"}</SelectValue></SelectTrigger>
                 <SelectContent><SelectItem value="dark">Koyu</SelectItem><SelectItem value="light">Açık</SelectItem></SelectContent>
               </Select>
@@ -165,9 +169,9 @@ export function WorkspaceExportDialog({ data }: { data: WorkspaceExportData }) {
               <div className="space-y-1">
                 <OptionRow checked={options.useCurrentFilters} onChange={() => setOptions((c) => ({ ...c, useCurrentFilters: !c.useCurrentFilters }))} label="Mevcut filtreleri kullan" />
                 {options.output === "kanban" && <OptionRow checked={options.showDescriptions} onChange={() => setOptions((c) => ({ ...c, showDescriptions: !c.showDescriptions }))} label="Açıklamaları göster" />}
-                {options.output === "kanban" && <OptionRow checked={options.showProjects} onChange={() => setOptions((c) => ({ ...c, showProjects: !c.showProjects }))} label="Projeleri göster" />}
-                {options.output === "kanban" && <OptionRow checked={options.showTags} onChange={() => setOptions((c) => ({ ...c, showTags: !c.showTags }))} label="Etiketleri göster" />}
-                {options.output === "kanban" && <OptionRow checked={options.showScores} onChange={() => setOptions((c) => ({ ...c, showScores: !c.showScores }))} label="Etki ve eforu göster" />}
+                {options.output === "kanban" && FEATURES.projects && <OptionRow checked={options.showProjects} onChange={() => setOptions((c) => ({ ...c, showProjects: !c.showProjects }))} label="Projeleri göster" />}
+                {options.output === "kanban" && FEATURES.tags && <OptionRow checked={options.showTags} onChange={() => setOptions((c) => ({ ...c, showTags: !c.showTags }))} label="Etiketleri göster" />}
+                {options.output === "kanban" && FEATURES.impactEffort && <OptionRow checked={options.showScores} onChange={() => setOptions((c) => ({ ...c, showScores: !c.showScores }))} label="Etki ve eforu göster" />}
               </div>
             </Field>
           </div>
@@ -209,7 +213,7 @@ function renderWorkspaceExport({ data, options, selectedColumnIds }: { data: Wor
   const canvas = document.createElement("canvas");
   canvas.width = width * scale; canvas.height = height * scale;
   const ctx = canvas.getContext("2d")!; ctx.scale(scale, scale);
-  const palette = options.theme === "dark" ? { bg: "#090d16", panel: "#111827", card: "#171d29", text: "#f4f7fb", muted: "#9aa5b5", border: "#2a3444", accent: "#7c83ff" } : { bg: "#f5f7fb", panel: "#e9edf5", card: "#ffffff", text: "#172033", muted: "#687386", border: "#d9dfeb", accent: "#555ce7" };
+  const palette = options.theme === "dark" ? { bg: "#161412", panel: "#1e1b18", card: "#27231f", text: "#f2eee6", muted: "#a8a29e", border: "#34302b", accent: "#fb923c" } : { bg: "#f7f4ec", panel: "#efeae0", card: "#fffdf8", text: "#1c1917", muted: "#57534e", border: "#e2dccf", accent: "#c2410c" };
   ctx.fillStyle = palette.bg; ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = palette.accent; ctx.fillRect(0, 0, 7, height);
   ctx.fillStyle = palette.text; ctx.font = "700 24px Arial"; drawEllipsis(ctx, data.workspaceTitle, padding, 38, width - padding * 2 - 150);
@@ -223,7 +227,7 @@ function renderWorkspaceExport({ data, options, selectedColumnIds }: { data: Wor
     for (const idea of shown) { const h = measureCardHeight(idea, options, data); drawIdeaCard(ctx, idea, x + 10, y, columnWidth - 20, h, options, data, palette); y += h + 12; }
     if (all.length > shown.length) { ctx.fillStyle = palette.muted; ctx.font = "600 12px Arial"; ctx.textAlign = "center"; ctx.fillText(`+${all.length - shown.length} fikir daha`, x + columnWidth / 2, y + 17); ctx.textAlign = "left"; }
   });
-  ctx.fillStyle = palette.muted; ctx.font = "11px Arial"; ctx.fillText("Idea Management · Paylaşım görünümü", padding, height - 16);
+  ctx.fillStyle = palette.muted; ctx.font = "11px Arial"; ctx.fillText("Pivotiz · Paylaşım görünümü", padding, height - 16);
   return canvas;
 }
 
@@ -241,24 +245,39 @@ function renderSummaryReport({ data, options, selectedColumnIds }: { data: Works
   const quickWins = ideas.filter(({ idea }) => idea.impact_score === "HIGH" && idea.effort_score === "LOW");
   const topVoted = [...ideas].sort((a, b) => (data.voteCountByIdea[b.idea.idea_id] ?? 0) - (data.voteCountByIdea[a.idea.idea_id] ?? 0)).slice(0, 7);
   const palette = options.theme === "dark"
-    ? { bg: "#090d16", panel: "#121927", card: "#171f2e", text: "#f4f7fb", muted: "#98a5b8", border: "#2a3548", accent: "#7c83ff", success: "#36c98f" }
-    : { bg: "#f5f7fb", panel: "#e9edf5", card: "#ffffff", text: "#172033", muted: "#687386", border: "#d8dfeb", accent: "#555ce7", success: "#15966a" };
-  const pages = [createReportCanvas(palette), createReportCanvas(palette)];
+    ? { bg: "#161412", panel: "#1e1b18", card: "#27231f", text: "#f2eee6", muted: "#a8a29e", border: "#34302b", accent: "#fb923c", success: "#4ade80" }
+    : { bg: "#f7f4ec", panel: "#efeae0", card: "#fffdf8", text: "#1c1917", muted: "#57534e", border: "#e2dccf", accent: "#c2410c", success: "#15803d" };
+  // Kapalı özelliklere dayanan metrik ve bölümler (proje, etki/efor, oy)
+  // rapora girmiyor; ikinci sayfa ancak anlatacak bir bölüm varsa çiziliyor.
+  const hasDetailPage = FEATURES.votes || FEATURES.impactEffort;
+  const pages = hasDetailPage ? [createReportCanvas(palette), createReportCanvas(palette)] : [createReportCanvas(palette)];
   const [cover, detail] = pages.map((canvas) => canvas.getContext("2d")!);
   drawReportHeader(cover, data.workspaceTitle, "Yönetici Özeti", palette, 1);
-  drawMetric(cover, 34, 122, 168, "Toplam fikir", String(ideas.length), palette.accent, palette);
-  drawMetric(cover, 218, 122, 168, "Aktif proje", String(projectCounts.size), "#3b9cff", palette);
-  drawMetric(cover, 402, 122, 168, "Yüksek etki", String(highImpact), "#f59e42", palette);
-  drawMetric(cover, 34, 225, 260, "Hızlı kazanım", String(quickWins.length), palette.success, palette, "Yüksek etki · düşük efor");
-  drawMetric(cover, 310, 225, 260, "Kapsanan kolon", String(columns.length), "#b06cff", palette, options.useCurrentFilters ? "Mevcut filtreler uygulandı" : "Tüm fikirler dahil edildi");
-  drawBarSection(cover, "Kolon dağılımı", columns.map((column) => ({ label: column.title, value: versions[column.id]?.length ?? 0, color: palette.accent })), 34, 352, 536, palette);
-  drawBarSection(cover, "Proje dağılımı", [...projectCounts.entries()].map(([id, value]) => ({ label: projectMap.get(id)?.name ?? "Bilinmeyen proje", value, color: projectColorHex(projectMap.get(id)?.color) })).sort((a, b) => b.value - a.value).slice(0, 6), 34, 590, 536, palette);
-  drawReportFooter(cover, palette, 1, 2);
+  const metrics: { label: string; value: string; color: string; note?: string }[] = [
+    { label: "Toplam fikir", value: String(ideas.length), color: palette.accent },
+    ...(FEATURES.projects ? [{ label: "Aktif proje", value: String(projectCounts.size), color: "#1e40af" }] : []),
+    ...(FEATURES.impactEffort ? [{ label: "Yüksek etki", value: String(highImpact), color: "#c2410c" }] : []),
+    ...(FEATURES.impactEffort ? [{ label: "Hızlı kazanım", value: String(quickWins.length), color: palette.success, note: "Yüksek etki · düşük efor" }] : []),
+    { label: "Kapsanan kolon", value: String(columns.length), color: "#15803d", note: options.useCurrentFilters ? "Mevcut filtreler uygulandı" : "Tüm fikirler dahil edildi" },
+  ];
+  const metricRows = metrics.length > 3 ? [metrics.slice(0, 3), metrics.slice(3)] : [metrics];
+  metricRows.forEach((row, rowIndex) => {
+    const gap = 16;
+    const width = (536 - gap * (row.length - 1)) / row.length;
+    row.forEach((metric, index) => drawMetric(cover, 34 + index * (width + gap), 122 + rowIndex * 103, width, metric.label, metric.value, metric.color, palette, metric.note));
+  });
+  const barsY = 122 + metricRows.length * 103 + 24;
+  drawBarSection(cover, "Kolon dağılımı", columns.map((column) => ({ label: column.title, value: versions[column.id]?.length ?? 0, color: palette.accent })), 34, barsY, 536, palette);
+  if (FEATURES.projects) drawBarSection(cover, "Proje dağılımı", [...projectCounts.entries()].map(([id, value]) => ({ label: projectMap.get(id)?.name ?? "Bilinmeyen proje", value, color: projectColorHex(projectMap.get(id)?.color) })).sort((a, b) => b.value - a.value).slice(0, 6), 34, barsY + 238, 536, palette);
+  drawReportFooter(cover, palette, 1, pages.length);
 
-  drawReportHeader(detail, data.workspaceTitle, "Öne Çıkan Fikirler", palette, 2);
-  drawIdeaList(detail, "En çok oy alan fikirler", topVoted, 34, 122, 536, palette, data, true);
-  drawIdeaList(detail, "Hızlı kazanımlar", quickWins.slice(0, 6), 34, 485, 536, palette, data, false);
-  drawReportFooter(detail, palette, 2, 2);
+  if (detail) {
+    drawReportHeader(detail, data.workspaceTitle, "Öne Çıkan Fikirler", palette, 2);
+    let listY = 122;
+    if (FEATURES.votes) { drawIdeaList(detail, "En çok oy alan fikirler", topVoted, 34, listY, 536, palette, data, true); listY = 485; }
+    if (FEATURES.impactEffort) drawIdeaList(detail, "Hızlı kazanımlar", quickWins.slice(0, 6), 34, listY, 536, palette, data, false);
+    drawReportFooter(detail, palette, 2, pages.length);
+  }
   return pages;
 }
 
@@ -319,7 +338,7 @@ function drawIdeaList(ctx: CanvasRenderingContext2D, title: string, rows: Report
 
 function drawReportFooter(ctx: CanvasRenderingContext2D, palette: ReportPalette, current: number, total: number) {
   ctx.strokeStyle = palette.border; ctx.beginPath(); ctx.moveTo(34, 840); ctx.lineTo(586, 840); ctx.stroke();
-  ctx.fillStyle = palette.muted; ctx.font = "10px Arial"; ctx.fillText("Idea Management · Özet raporu", 34, 859);
+  ctx.fillStyle = palette.muted; ctx.font = "10px Arial"; ctx.fillText("Pivotiz · Özet raporu", 34, 859);
   ctx.textAlign = "right"; ctx.fillText(`${current} / ${total}`, 586, 859); ctx.textAlign = "left";
 }
 
@@ -333,12 +352,12 @@ function measureCardHeight(idea: IdeaVersion, options: Options, data: WorkspaceE
 
 function drawIdeaCard(ctx: CanvasRenderingContext2D, idea: IdeaVersion, x: number, y: number, width: number, height: number, options: Options, data: WorkspaceExportData, palette: Record<string, string>) {
   const project = data.projects.find((item) => item.id === data.projectByIdea[idea.idea_id]); const color = projectColorHex(project?.color);
-  roundRect(ctx, x, y, width, height, 11, palette.card); if (project) { ctx.fillStyle = color; ctx.fillRect(x, y + 9, 4, height - 18); }
+  roundRect(ctx, x, y, width, height, 11, palette.card); if (options.showProjects && project) { ctx.fillStyle = color; ctx.fillRect(x, y + 9, 4, height - 18); }
   ctx.fillStyle = palette.text; ctx.font = "700 13px Arial"; drawWrappedText(ctx, idea.title, x + 14, y + 23, width - 28, 17, 2);
   let cursor = y + 55;
   if (options.showDescriptions && idea.content) { ctx.fillStyle = palette.muted; ctx.font = "11px Arial"; drawWrappedText(ctx, plainText(idea.content), x + 14, cursor, width - 28, 15, 2); cursor += 46; }
   if (options.showProjects && project) { drawPill(ctx, project.name, x + 14, cursor - 3, color, palette.card); cursor += 24; }
-  if (options.showTags) { let tx = project && options.showProjects ? x + 120 : x + 14; for (const tag of (data.tagsByIdea[idea.idea_id] ?? []).slice(0, 2)) { tx += drawPill(ctx, tag.name, tx, cursor - 27, "#8792a6", palette.card) + 5; } }
+  if (options.showTags) { let tx = project && options.showProjects ? x + 120 : x + 14; for (const tag of (data.tagsByIdea[idea.idea_id] ?? []).slice(0, 2)) { tx += drawPill(ctx, tag.name, tx, cursor - 27, "#78716c", palette.card) + 5; } }
   if (options.showScores) { ctx.strokeStyle = palette.border; ctx.beginPath(); ctx.moveTo(x + 14, height + y - 30); ctx.lineTo(x + width - 14, height + y - 30); ctx.stroke(); ctx.fillStyle = palette.muted; ctx.font = "10px Arial"; ctx.fillText(`ETKİ  ${scoreLabel(idea.impact_score)}`, x + 14, y + height - 11); ctx.fillText(`EFOR  ${scoreLabel(idea.effort_score)}`, x + 102, y + height - 11); }
 }
 

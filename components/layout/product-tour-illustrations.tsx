@@ -1,10 +1,8 @@
 import {
-  ActivityIcon,
   ArchiveIcon,
   ArrowRightIcon,
   AtSignIcon,
   BellIcon,
-  ChartNoAxesCombinedIcon,
   CheckIcon,
   EyeIcon,
   FileTextIcon,
@@ -21,10 +19,10 @@ import {
   ShieldCheckIcon,
   SparklesIcon,
   SproutIcon,
-  TagIcon,
-  ThumbsUpIcon,
   UsersIcon,
 } from "lucide-react";
+import { PivotizMark } from "@/components/brand/pivotiz-mark";
+import { FEATURES } from "@/lib/features";
 import { cn } from "@/lib/utils";
 import type { TourIllustration } from "@/lib/tour-steps";
 
@@ -37,7 +35,7 @@ export function TourIllustrationScene({ name }: { name: TourIllustration }) {
   return (
     <div
       aria-hidden
-      className="relative flex h-44 items-center justify-center overflow-hidden border-b bg-[radial-gradient(circle_at_30%_20%,color-mix(in_oklch,var(--primary)_22%,transparent),transparent_60%),radial-gradient(circle_at_80%_90%,color-mix(in_oklch,var(--primary)_12%,transparent),transparent_55%)] sm:h-48"
+      className="relative flex h-44 items-center justify-center overflow-hidden border-b bg-muted/60 sm:h-48"
     >
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,color-mix(in_oklch,var(--foreground)_5%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklch,var(--foreground)_5%,transparent)_1px,transparent_1px)] bg-[size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_75%)]" />
       <div className="relative sm:scale-[1.15]">
@@ -98,12 +96,7 @@ function IconTile({ icon: Icon, className }: { icon: React.ElementType; classNam
 function WelcomeScene() {
   return (
     <div className="relative flex items-center justify-center">
-      <span className="absolute size-28 rounded-full bg-primary/15 blur-2xl" />
-      <span className="relative flex size-20 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/30">
-        <LightbulbIcon className="size-9" />
-      </span>
-      <SparklesIcon className="absolute -top-3 -right-6 size-5 text-primary" />
-      <SparklesIcon className="absolute -bottom-2 -left-7 size-4 text-primary/60" />
+      <PivotizMark className="size-20 rounded-xl" />
     </div>
   );
 }
@@ -179,21 +172,15 @@ function BoardScene() {
 function NewIdeaScene() {
   return (
     <MiniCard className="w-56 space-y-2 p-3">
-      <div className="flex items-center justify-between">
-        <p className="text-[0.65rem] font-semibold">Yeni Fikir</p>
-        <Chip className="bg-muted text-muted-foreground">
-          <FileTextIcon className="size-2.5" /> MD İçe Aktar
-        </Chip>
-      </div>
-      <div className="rounded-md bg-muted/60 px-2 py-1.5 text-[0.6rem] font-medium">Mobil uygulamada sesli not</div>
-      <div className="space-y-1 rounded-md bg-muted/40 p-2">
-        <Line className="w-full" />
-        <Line className="w-4/5" />
-        <Line className="w-2/3" />
-      </div>
-      <div className="flex gap-1">
-        <Chip className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Etki: Yüksek</Chip>
-        <Chip className="bg-sky-500/15 text-sky-600 dark:text-sky-400">Efor: Düşük</Chip>
+      <p className="text-[0.65rem] font-semibold">Yeni fikir</p>
+      <div className="rounded-md bg-muted/60 px-2 py-1.5 text-[0.6rem] font-medium">Kulüpler için ortak ekipman</div>
+      <div className="grid grid-cols-2 gap-1">
+        {["Problem", "Müşteri", "Değer önerisi", "Çözüm"].map((blok, i) => (
+          <div key={blok} className="space-y-1 rounded-md border bg-card p-1.5">
+            <p className="text-[0.5rem] font-semibold text-muted-foreground">{blok}</p>
+            <Line className={i === 3 ? "w-1/3 bg-muted-foreground/15" : "w-4/5"} />
+          </div>
+        ))}
       </div>
     </MiniCard>
   );
@@ -204,16 +191,10 @@ function CollaborateScene() {
     <div className="flex items-start gap-2">
       <MiniCard className="w-32 space-y-2">
         <p className="text-[0.6rem] font-semibold">Sesli not özelliği</p>
-        <div className="flex flex-wrap gap-1">
-          <Chip className="bg-violet-500/15 text-violet-600 dark:text-violet-400">
-            <TagIcon className="size-2.5" /> mobil
-          </Chip>
-        </div>
-        <div className="flex items-center justify-between">
+        <Line className="w-4/5 bg-muted-foreground/15" />
+        <div className="flex items-center gap-1">
           <Avatar letter="A" />
-          <Chip className="bg-primary/10 text-primary">
-            <ThumbsUpIcon className="size-2.5" /> 4
-          </Chip>
+          <Avatar letter="B" className="-ml-2" />
         </div>
       </MiniCard>
       <div className="w-32 space-y-1.5">
@@ -233,6 +214,37 @@ function CollaborateScene() {
           <HistoryIcon className="size-2.5" /> 3 versiyon
         </Chip>
       </div>
+    </div>
+  );
+}
+
+/** İki versiyonun blok blok karşılaştırması: eski metin üstü çizili,
+ * yeni metin vurgulu; pivot rozeti ve gerekçe notu. */
+function CompareScene() {
+  return (
+    <div className="flex items-center gap-2">
+      <MiniCard className="w-24 space-y-1.5 p-2">
+        <Chip className="bg-muted text-muted-foreground">v1</Chip>
+        <p className="text-[0.5rem] font-semibold text-muted-foreground">Müşteri segmentleri</p>
+        <p className="text-[0.55rem] leading-snug">Bireysel öğrenciler</p>
+      </MiniCard>
+      <ArrowRightIcon className="size-3.5 shrink-0 text-muted-foreground" />
+      <MiniCard className="w-36 space-y-1.5 p-2">
+        <div className="flex items-center gap-1">
+          <Chip className="bg-primary text-primary-foreground">v2</Chip>
+          <Chip className="bg-primary/10 text-primary">
+            <RotateCcwIcon className="size-2.5" /> Pivot
+          </Chip>
+        </div>
+        <p className="text-[0.5rem] font-semibold text-muted-foreground">Müşteri segmentleri</p>
+        <p className="text-[0.55rem] leading-snug">
+          <span className="text-muted-foreground line-through decoration-primary/70">Bireysel öğrenciler</span>{" "}
+          <span className="rounded-sm bg-emerald-500/15 px-0.5 text-emerald-800">Üniversite kulüpleri</span>
+        </p>
+        <p className="border-l-2 border-primary/40 pl-1.5 text-[0.5rem] leading-snug text-muted-foreground">
+          12 görüşmenin 9&apos;unda asıl sorun kulüplerdi.
+        </p>
+      </MiniCard>
     </div>
   );
 }
@@ -286,9 +298,6 @@ function LiveScene() {
             2
           </span>
         </span>
-        <span className="flex size-8 items-center justify-center rounded-full bg-card text-primary ring-1 ring-border">
-          <ActivityIcon className="size-3.5" />
-        </span>
       </div>
     </div>
   );
@@ -301,23 +310,26 @@ function FindShareScene() {
         <div className="flex flex-1 items-center gap-1 rounded-md bg-card px-2 py-1.5 text-[0.6rem] text-muted-foreground ring-1 ring-border">
           <SearchIcon className="size-3" /> Fikir ara…
         </div>
-        <Chip className="bg-primary/10 py-1 text-primary">#mobil</Chip>
       </div>
       <div className="flex gap-2">
         <MiniCard className="flex-1 space-y-1.5">
-          <p className="flex items-center gap-1 text-[0.55rem] font-semibold">
-            <ChartNoAxesCombinedIcon className="size-2.5 text-primary" /> Genel Bakış
-          </p>
-          <div className="flex h-9 items-end gap-1">
-            {[45, 80, 30, 60].map((h, i) => (
-              <span key={i} className="flex-1 rounded-sm bg-primary/70" style={{ height: `${h}%` }} />
+          <p className="text-[0.55rem] font-semibold">Pano görünümü</p>
+          <div className="flex h-9 gap-1">
+            {[3, 2, 1].map((n, i) => (
+              <span key={i} className="flex flex-1 flex-col gap-0.5 rounded-sm bg-muted/60 p-0.5">
+                {Array.from({ length: n }).map((_, j) => (
+                  <span key={j} className="h-1.5 rounded-[2px] bg-card ring-1 ring-border" />
+                ))}
+              </span>
             ))}
           </div>
         </MiniCard>
-        <div className="flex flex-col gap-1.5">
-          <IconTile icon={ImageIcon} />
-          <IconTile icon={FileTextIcon} />
-        </div>
+        {FEATURES.export && (
+          <div className="flex flex-col gap-1.5">
+            <IconTile icon={ImageIcon} />
+            <IconTile icon={FileTextIcon} />
+          </div>
+        )}
       </div>
     </div>
   );
@@ -347,8 +359,7 @@ function ArchiveScene() {
 function DoneScene() {
   return (
     <div className="relative flex items-center justify-center">
-      <span className="absolute size-28 rounded-full bg-emerald-500/15 blur-2xl" />
-      <span className="relative flex size-16 items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-500/30">
+      <span className="relative flex size-16 items-center justify-center rounded-full bg-green-700 text-white">
         <CheckIcon className="size-8" strokeWidth={3} />
       </span>
       <span className="absolute -top-3 -right-10 flex size-7 items-center justify-center rounded-full bg-card text-xs font-bold text-primary ring-1 ring-border">
@@ -366,6 +377,7 @@ const SCENES: Record<TourIllustration, () => React.JSX.Element> = {
   board: BoardScene,
   "new-idea": NewIdeaScene,
   collaborate: CollaborateScene,
+  compare: CompareScene,
   projects: ProjectsScene,
   live: LiveScene,
   "find-share": FindShareScene,

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   ArrowLeftIcon,
   ArrowUpRightIcon,
@@ -18,6 +18,7 @@ import { ProjectEditButton } from "../../_components/project-edit-button";
 import { getWorkspaceForUser } from "@/app/actions/workspaceActions";
 import { ProjectArchiveButton } from "../../_components/project-archive-button";
 import { projectColorHex } from "@/lib/project-colors";
+import { FEATURES } from "@/lib/features";
 
 export default async function ProjectDetailPage({
   params,
@@ -25,6 +26,8 @@ export default async function ProjectDetailPage({
   params: Promise<{ workspaceId: string; projectId: string }>;
 }) {
   const { workspaceId, projectId } = await params;
+  // Sade ilk deneyim: özellik kapalıyken sayfa panoya döner (veri silinmez).
+  if (!FEATURES.projects) redirect(`/workspace/${workspaceId}`);
   const [{ project, ideas }, workspace] = await Promise.all([
     getProjectContext(projectId),
     getWorkspaceForUser(workspaceId),
@@ -50,7 +53,7 @@ export default async function ProjectDetailPage({
     .sort((a, b) => Number(b.isOrigin) - Number(a.isOrigin));
 
   return (
-    <div className="min-h-[calc(100dvh-3.5rem)] bg-[radial-gradient(circle_at_top_left,color-mix(in_oklch,var(--primary)_10%,transparent),transparent_32rem)]">
+    <div className="min-h-[calc(100dvh-3.5rem)]">
       <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
         <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 items-start gap-3">
@@ -73,7 +76,7 @@ export default async function ProjectDetailPage({
                 <FolderKanbanIcon className="size-3.5" />
                 Projeler
               </Link>
-              <h1 className="truncate text-2xl font-semibold tracking-tight sm:text-3xl">
+              <h1 className="truncate font-heading text-3xl font-medium sm:text-4xl">
                 <span className="mr-2 inline-block size-3 rounded-full align-middle" style={{ backgroundColor: projectColorHex(project.color) }} />
                 {project.name}
               </h1>
@@ -100,7 +103,7 @@ export default async function ProjectDetailPage({
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(22rem,.95fr)]">
           <div className="flex flex-col gap-4">
-            <Card className="border-0 bg-card/80 backdrop-blur-sm">
+            <Card className="bg-card">
               <CardHeader>
                 <CardTitle>Açıklama</CardTitle>
                 <CardDescription>Projenin vizyonu ve kapsamı.</CardDescription>
@@ -115,7 +118,7 @@ export default async function ProjectDetailPage({
             </Card>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Card className="border-0 bg-card/80 backdrop-blur-sm">
+              <Card className="bg-card">
                 <CardHeader>
                   <CardTitle className="text-base">Ana Problem Tanımı</CardTitle>
                 </CardHeader>
@@ -129,7 +132,7 @@ export default async function ProjectDetailPage({
                   )}
                 </CardContent>
               </Card>
-              <Card className="border-0 bg-card/80 backdrop-blur-sm">
+              <Card className="bg-card">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-1.5 text-base">
                     <TargetIcon className="size-4" /> Ana Hedef Kitle
@@ -148,7 +151,7 @@ export default async function ProjectDetailPage({
             </div>
           </div>
 
-          <Card className="border-0 bg-card/80 backdrop-blur-sm">
+          <Card className="bg-card">
             <CardHeader className="flex-row items-start justify-between gap-3">
               <div>
                 <CardTitle>Bağlı fikirler</CardTitle>

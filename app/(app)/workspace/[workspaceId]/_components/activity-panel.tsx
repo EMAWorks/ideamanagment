@@ -40,7 +40,7 @@ const ACTION_GROUPS: { value: ActivityActionGroup; label: string; types: string[
   { value: "comments", label: "Yorumlar", types: ["comment_added"] },
   { value: "tags", label: "Etiket işlemleri", types: ["tag_created", "tag_deleted", "idea_tags_updated"] },
   { value: "columns", label: "Kolon işlemleri", types: ["column_created", "column_deleted"] },
-  { value: "members", label: "Üye işlemleri", types: ["member_joined"] },
+  { value: "members", label: "Üye işlemleri", types: ["member_joined", "invite_sent", "workspace_created"] },
   { value: "archives", label: "Arşiv işlemleri", types: ["idea_archived", "project_archived"] },
 ];
 
@@ -57,6 +57,8 @@ const ACTIVITY_ICONS = {
   tag_deleted: Trash2Icon,
   idea_tags_updated: TagsIcon,
   member_joined: UsersIcon,
+  invite_sent: UsersIcon,
+  workspace_created: LayoutGridIcon,
   project_created: FolderKanbanIcon,
   project_deleted: Trash2Icon,
   idea_project_updated: FolderKanbanIcon,
@@ -214,19 +216,15 @@ export function ActivityPanel({ workspaceId, members }: { workspaceId: string; m
           </Button>
         }
       />
-      <SheetContent className="gap-0 overflow-hidden bg-gradient-to-br from-popover via-popover to-primary/[0.025] p-0">
+      <SheetContent className="gap-0 overflow-hidden bg-popover p-0">
         <div className="relative flex items-center gap-2.5 border-b px-4 py-3.5">
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent"
-          />
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <ActivityIcon className="size-3.5" />
           </span>
           <div className="flex min-w-0 flex-col">
             <SheetTitle className="p-0 text-sm font-semibold">Aktivite Akışı</SheetTitle>
             <span className="text-[0.68rem] text-muted-foreground">
-              Workspace&apos;teki son hareketler
+              Alandaki son hareketler
             </span>
           </div>
         </div>
@@ -260,7 +258,7 @@ export function ActivityPanel({ workspaceId, members }: { workspaceId: string; m
               </span>
               <p className="text-sm font-medium">{hasFilters ? "Eşleşen aktivite yok" : "Henüz aktivite yok"}</p>
               <p className="max-w-52 text-xs leading-relaxed text-muted-foreground">
-                {hasFilters ? "Filtreleri değiştirerek diğer hareketleri görüntüleyebilirsiniz." : "Workspace'teki hareketler burada görünecek."}
+                {hasFilters ? "Filtreleri değiştirerek diğer hareketleri görüntüleyebilirsiniz." : "Alandaki hareketler burada görünecek."}
               </p>
             </div>
           )}

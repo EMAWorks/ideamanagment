@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { LightbulbIcon } from "lucide-react";
+import { PivotizMark } from "@/components/brand/pivotiz-mark";
+import { SITE_NAME } from "@/lib/site";
 import { UserMenu } from "@/components/layout/user-menu";
 import type { NotificationEventType } from "@/lib/notification-registry";
 
@@ -7,26 +8,30 @@ export function Header({
   displayName,
   email,
   initialNotificationPreferences,
+  nav,
   children,
 }: {
   displayName: string;
   email: string;
   initialNotificationPreferences: Record<NotificationEventType, boolean>;
+  /** Logonun yanındaki bağlam (çalışma alanı değiştirici ve sekmeler). */
+  nav?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b bg-background/90 px-3 backdrop-blur-md sm:px-4">
-      <Link
-        href="/workspaces"
-        aria-label="Fikir Kuluçkası ana sayfa"
-        className="flex min-w-0 items-center gap-2 text-sm font-semibold"
-      >
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-          <LightbulbIcon className="size-4" />
-        </span>
-        <span className="truncate">Fikir Kuluçkası</span>
-      </Link>
-      <div className="flex items-center gap-2">
+    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b bg-background px-3 sm:px-4">
+      <div className="flex min-w-0 items-center gap-1 sm:gap-3">
+        <Link
+          href="/workspaces"
+          aria-label={`${SITE_NAME} ana sayfa`}
+          className="flex shrink-0 items-center gap-2.5"
+        >
+          <PivotizMark className="rounded-md" />
+          <span className="hidden font-heading text-lg font-medium sm:inline">{SITE_NAME}</span>
+        </Link>
+        {nav}
+      </div>
+      <div className="flex shrink-0 items-center gap-2">
         {children}
         <UserMenu
           displayName={displayName}

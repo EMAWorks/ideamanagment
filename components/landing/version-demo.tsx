@@ -5,13 +5,13 @@ import { cn } from "@/lib/utils";
 import { useInView, useReducedMotion } from "./use-landing-motion";
 import styles from "./landing.module.css";
 
-type Field = "title" | "problem" | "audience" | "impact";
+type Field = "title" | "problem" | "segment" | "value";
 
 const FIELD_LABELS: Record<Field, string> = {
   title: "Başlık",
   problem: "Problem",
-  audience: "Hedef kitle",
-  impact: "Etki",
+  segment: "Müşteri segmenti",
+  value: "Değer önerisi",
 };
 
 const VERSIONS: {
@@ -20,6 +20,9 @@ const VERSIONS: {
   color: string;
   date: string;
   changed: Field[];
+  /** "Neden değiştirdik?" notu. */
+  note?: string;
+  pivot?: boolean;
   values: Record<Field, string>;
 }[] = [
   {
@@ -29,41 +32,44 @@ const VERSIONS: {
     date: "12 Eki",
     changed: [],
     values: {
-      title: "Sesli not",
-      problem: "Toplantıda not almak zor.",
-      audience: "—",
-      impact: "Orta",
+      title: "Öğrenciler arası ekipman kiralama",
+      problem: "Öğrenciler kamp ve kamera ekipmanını birkaç kez kullanmak için satın alıyor.",
+      segment: "Bireysel üniversite öğrencileri",
+      value: "Komşundan kirala, ucuza kullan.",
     },
   },
   {
     author: "Burak Demir",
     initials: "BD",
     color: "bg-amber-500",
-    date: "17 Eki",
-    changed: ["title", "problem", "audience"],
+    date: "26 Eki",
+    changed: ["title", "segment", "problem"],
+    note: "12 görüşmenin 9'unda öğrenciler ödeme niyeti göstermedi; kulüpler ise ekipmanı zaten ortak alıyor.",
+    pivot: true,
     values: {
-      title: "Toplantıda sesli not alma",
-      problem: "Not tutan kişi tartışmaya katılamıyor.",
-      audience: "Saha ve satış ekipleri",
-      impact: "Orta",
+      title: "Kulüpler için ortak ekipman kiralama",
+      problem: "Kulüplerin ekipmanı dönem boyunca depoda bekliyor, takibi defterle yapılıyor.",
+      segment: "Üniversite kulüpleri",
+      value: "Komşundan kirala, ucuza kullan.",
     },
   },
   {
     author: "Elif Kaya",
     initials: "EK",
     color: "bg-emerald-500",
-    date: "24 Eki",
-    changed: ["problem", "impact"],
+    date: "4 Kas",
+    changed: ["value"],
+    note: "Pilot kulüpler kirayı değil, takibi önemsedi.",
     values: {
-      title: "Toplantıda sesli not alma",
-      problem: "Not tutan kişi tartışmaya katılamıyor; kararlar kayda geçmiyor.",
-      audience: "Saha ve satış ekipleri",
-      impact: "Yüksek",
+      title: "Kulüpler için ortak ekipman kiralama",
+      problem: "Kulüplerin ekipmanı dönem boyunca depoda bekliyor, takibi defterle yapılıyor.",
+      segment: "Üniversite kulüpleri",
+      value: "Ekipmanınız kimde, ne zaman dönecek: tek ekranda.",
     },
   },
 ];
 
-const FIELDS: Field[] = ["title", "problem", "audience", "impact"];
+const FIELDS: Field[] = ["title", "problem", "segment", "value"];
 
 /** Aynı fikrin üç versiyonu arasında gezinen kart. Her versiyonda değişen
  * alanlar işaretlenir; böylece "kim neyi değiştirdi" tek bakışta görünür. */
@@ -73,7 +79,10 @@ export function VersionDemo() {
   const reducedMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [hovered, setHovered] = useState(false);
-  const playing = inView && !hovered && !reducedMotion;
+  const [focused, setFocused] = useState(false);
+  // Ziyaretçi bir versiyona tıkladıysa kendiliğinden ilerlemez.
+  const [stopped, setStopped] = useState(false);
+  const playing = inView && !hovered && !focused && !stopped && !reducedMotion;
 
   useEffect(() => {
     if (!playing) return;
@@ -91,10 +100,14 @@ export function VersionDemo() {
       ref={ref}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="rounded-xl border bg-card shadow-[0_1px_2px_rgb(0_0_0/0.05),0_24px_60px_-28px_rgb(0_0_0/0.3)]"
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+      }}
+      className="rounded-lg border bg-card shadow-(--soft-shadow)"
     >
       <div className="border-b px-4 pt-4 pb-5 sm:px-6">
-        <p className="text-xs font-medium text-muted-foreground">Versiyon geçmişi</p>
+        <p className="text-xs font-medium text-muted-foreground">Lean Canvas · versiyon geçmişi</p>
         {/* Zaman çizelgesi: dolan çizgi seçili versiyona kadar uzanır. */}
         <div className="relative mt-4">
           <div className="absolute inset-x-[16.66%] top-4 h-px bg-border">
@@ -108,11 +121,14 @@ export function VersionDemo() {
               <li key={i} className="flex flex-col items-center text-center">
                 <button
                   type="button"
-                  onClick={() => setIndex(i)}
+                  onClick={() => {
+                    setStopped(true);
+                    setIndex(i);
+                  }}
                   aria-label={`v${i + 1}: ${v.author}, ${v.date}`}
                   aria-current={i === index ? "true" : undefined}
                   className={cn(
-                    "flex size-8 items-center justify-center rounded-full border bg-card font-mono text-xs font-medium transition-all duration-500",
+                    "flex size-8 cursor-pointer items-center justify-center rounded-full border bg-card font-mono text-xs font-medium transition-all duration-500",
                     i === index
                       ? "scale-110 border-primary bg-primary text-primary-foreground"
                       : i < index
@@ -150,16 +166,42 @@ export function VersionDemo() {
               <span className="text-muted-foreground">
                 {version.changed.length === 0
                   ? "fikri oluşturdu"
-                  : `${version.changed.map((f) => FIELD_LABELS[f]).join(", ")} ${version.changed.length > 1 ? "alanlarını" : "alanını"} güncelledi`}
+                  : `${version.changed.map((f) => FIELD_LABELS[f]).join(", ")} ${version.changed.length > 1 ? "bloklarını" : "bloğunu"} güncelledi`}
               </span>
             </span>
           </span>
-          {latest && (
-            <span className={cn("ml-auto rounded-full border px-2 py-0.5 text-[11px]", styles.fadeIn)}>
-              Güncel
-            </span>
-          )}
+          <span className="ml-auto flex items-center gap-1.5">
+            {version.pivot && (
+              <span
+                key={`pivot-${index}`}
+                className={cn(
+                  "rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300",
+                  styles.pop
+                )}
+              >
+                Pivot
+              </span>
+            )}
+            {latest && (
+              <span className={cn("rounded-full border px-2 py-0.5 text-[11px]", styles.fadeIn)}>
+                Güncel
+              </span>
+            )}
+          </span>
         </div>
+
+        {version.note && (
+          <p
+            key={`note-${index}`}
+            className={cn(
+              "mt-3 border-l-2 border-primary/50 pl-3 text-xs leading-relaxed text-foreground/80 sm:text-[13px]",
+              styles.fadeIn
+            )}
+          >
+            <span className="font-medium text-foreground">Neden: </span>
+            {version.note}
+          </p>
+        )}
 
         <dl className="mt-4 grid gap-2.5 sm:grid-cols-2">
           {FIELDS.map((field) => {

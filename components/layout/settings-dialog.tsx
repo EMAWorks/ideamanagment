@@ -1,12 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useTheme } from "next-themes";
 import { toast } from "sonner";
-import { SunIcon, MoonIcon } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -15,7 +12,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { setNotificationPreference } from "@/app/actions/userSettingsActions";
-import { NOTIFICATION_EVENTS, EMAIL_ELIGIBLE_EVENT_TYPES, type NotificationEventType } from "@/lib/notification-registry";
+import {
+  NOTIFICATION_EVENTS,
+  ACTIVE_EMAIL_PREFERENCE_TYPES,
+  type NotificationEventType,
+} from "@/lib/notification-registry";
 
 export function SettingsDialog({
   open,
@@ -28,7 +29,6 @@ export function SettingsDialog({
 }) {
   const [preferences, setPreferences] = useState(initialNotificationPreferences);
   const [, startTransition] = useTransition();
-  const { theme, setTheme } = useTheme();
 
   function onPreferenceChange(eventType: NotificationEventType, checked: boolean) {
     setPreferences((prev) => ({ ...prev, [eventType]: checked }));
@@ -52,36 +52,14 @@ export function SettingsDialog({
             yönetebilirsiniz.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex items-center justify-between gap-2.5 rounded-lg border p-3">
-          <div className="flex flex-col gap-0.5">
-            <Label className="text-sm">Görünüm</Label>
-            <span className="text-xs text-muted-foreground">Açık veya koyu tema seçin.</span>
-          </div>
-          <div className="flex items-center gap-1 rounded-lg border p-0.5">
-            <Button
-              type="button"
-              size="icon-sm"
-              variant={theme === "light" ? "default" : "ghost"}
-              aria-label="Açık tema"
-              onClick={() => setTheme("light")}
-            >
-              <SunIcon />
-            </Button>
-            <Button
-              type="button"
-              size="icon-sm"
-              variant={theme === "dark" ? "default" : "ghost"}
-              aria-label="Koyu tema"
-              onClick={() => setTheme("dark")}
-            >
-              <MoonIcon />
-            </Button>
-          </div>
-        </div>
+        {/* Tema seçimi koyu tema yeniden açılana kadar kaldırıldı
+            (bkz. components/theme-provider.tsx). */}
         <div className="flex flex-col gap-2">
           <Label className="text-sm">E-posta Bildirimleri</Label>
           <div className="flex flex-col gap-2">
-            {EMAIL_ELIGIBLE_EVENT_TYPES.map((eventType) => {
+            {/* Yalnız aktif türler; pasif türlerin kayıtlı tercihi korunuyor
+                (lib/notification-registry.ts › active). */}
+            {ACTIVE_EMAIL_PREFERENCE_TYPES.map((eventType) => {
               const config = NOTIFICATION_EVENTS[eventType];
               return (
                 <label key={eventType} className="flex items-center gap-2.5 rounded-lg border p-3">

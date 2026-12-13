@@ -37,11 +37,11 @@ export function GeneralSettingsSection({
     startTransition(async () => {
       try {
         await updateWorkspaceTitle(workspaceId, trimmed);
-        toast.success("Workspace adı güncellendi");
+        toast.success("Alan adı güncellendi");
         router.refresh();
       } catch (err) {
         setValue(title);
-        toast.error(err instanceof Error ? err.message : "Workspace adı güncellenemedi");
+        toast.error(err instanceof Error ? err.message : "Alan adı güncellenemedi");
       }
     });
   }
@@ -66,14 +66,14 @@ export function GeneralSettingsSection({
       <div className="border-b px-5 py-4 sm:px-6">
         <h2 className="text-base font-semibold">Genel</h2>
         <p className="mt-0.5 text-sm text-muted-foreground">
-          Workspace&apos;in ekip tarafından görünen temel bilgilerini yönetin.
+          Alanın ekip tarafından görünen temel bilgilerini yönetin.
         </p>
       </div>
 
       <div className="divide-y">
         <section className="grid gap-3 px-5 py-5 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:gap-6 sm:px-6">
           <div>
-            <Label htmlFor="workspace-name">Workspace Adı</Label>
+            <Label htmlFor="workspace-name">Alan adı</Label>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               Pano başlığında ve workspace listesinde görünür.
             </p>
@@ -115,7 +115,7 @@ export function GeneralSettingsSection({
                 id="workspace-description"
                 value={descriptionValue}
                 onChange={(e) => setDescriptionValue(e.target.value.slice(0, DESCRIPTION_MAX_LENGTH))}
-                placeholder="Bu workspace ne için kullanılıyor?"
+                placeholder="Bu alan ne için kullanılıyor?"
                 maxLength={DESCRIPTION_MAX_LENGTH}
                 className="min-h-24 resize-none"
               />

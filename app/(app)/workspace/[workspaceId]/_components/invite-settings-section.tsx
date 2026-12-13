@@ -91,7 +91,7 @@ export function InviteSettingsSection({
       <div className="border-b px-5 py-4 sm:px-6">
         <h2 className="text-base font-semibold">Davet</h2>
         <p className="mt-0.5 text-sm text-muted-foreground">
-          Yeni üyelerin bu workspace&apos;e nasıl katılacağını yönetin.
+          Yeni üyelerin bu alana nasıl katılacağını yönetin.
         </p>
       </div>
 
