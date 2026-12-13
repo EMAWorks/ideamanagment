@@ -537,7 +537,7 @@ export function IdeaDetailDialog({
                       <SproutIcon /> Projeye dönüştür
                     </DropdownMenuItem>
                   )}
-                  {canEditIdea && (
+                  {FEATURES.archive && canEditIdea && (
                     <DropdownMenuItem onClick={() => setArchiveOpen(true)}>
                       <ArchiveIcon /> Arşivle
                     </DropdownMenuItem>

@@ -34,7 +34,7 @@ function sectionsFor(workspace: HeaderWorkspace): Section[] {
   const sections: Section[] = [{ href: base, label: "Pano", exact: true }];
   if (FEATURES.overview) sections.push({ href: `${base}/overview`, label: "Genel Bakış" });
   if (FEATURES.projects) sections.push({ href: `${base}/projects`, label: "Projeler" });
-  sections.push({ href: `${base}/archive`, label: "Arşiv" });
+  if (FEATURES.archive) sections.push({ href: `${base}/archive`, label: "Arşiv" });
   if (workspace.canManage) sections.push({ href: `${base}/settings`, label: "Ayarlar" });
   return sections;
 }

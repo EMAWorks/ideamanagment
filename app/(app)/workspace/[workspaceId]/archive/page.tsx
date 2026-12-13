@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getWorkspaceForUser, getWorkspaceMembers } from "@/app/actions/workspaceActions";
 import { getWorkspaceArchive } from "@/app/actions/archiveActions";
 import { FEATURES } from "@/lib/features";
@@ -7,6 +8,7 @@ export default async function WorkspaceArchivePage({ params }: {
   params: Promise<{ workspaceId: string }>;
 }) {
   const { workspaceId } = await params;
+  if (!FEATURES.archive) redirect(`/workspace/${workspaceId}`);
   // getWorkspaceForUser üyelik kontrolü için (üye değilse yönlendirir).
   const [, archive, members] = await Promise.all([
     getWorkspaceForUser(workspaceId),

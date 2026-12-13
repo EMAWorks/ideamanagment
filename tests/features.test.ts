@@ -24,6 +24,7 @@ function functionBody(source: string, name: string): string {
 describe("kapalı özelliğin sayfası panoya yönlendirir", () => {
   const pages: [string, FeatureKey][] = [
     ["app/(app)/workspace/[workspaceId]/overview/page.tsx", "overview"],
+    ["app/(app)/workspace/[workspaceId]/archive/page.tsx", "archive"],
     ["app/(app)/workspace/[workspaceId]/projects/page.tsx", "projects"],
     ["app/(app)/workspace/[workspaceId]/project/[projectId]/page.tsx", "projects"],
   ];
@@ -36,6 +37,7 @@ describe("yazma action'ları bayrakla korunur", () => {
   const guarded: [string, string, FeatureKey][] = [
     ["app/actions/ideaActions.ts", "assignIdea", "assignment"],
     ["app/actions/ideaActions.ts", "toggleIdeaVote", "votes"],
+    ["app/actions/ideaActions.ts", "archiveIdea", "archive"],
     ["app/actions/projectActions.ts", "createProject", "projects"],
     ["app/actions/projectActions.ts", "updateProject", "projects"],
     ["app/actions/projectActions.ts", "softDeleteProject", "projects"],
@@ -60,6 +62,7 @@ describe("yazma action'ları bayrakla korunur", () => {
   // Arşivden ve silmeden geri dönüş yolları her zaman açık kalmalı:
   // kapalı bir özelliğin verisi geri getirilemez hale gelmesin.
   it.each([
+    ["app/actions/ideaActions.ts", "restoreArchivedIdea"],
     ["app/actions/projectActions.ts", "undoDeleteProject"],
     ["app/actions/projectActions.ts", "restoreArchivedProject"],
     ["app/actions/tagActions.ts", "undoDeleteTag"],

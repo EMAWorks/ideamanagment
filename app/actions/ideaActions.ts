@@ -313,6 +313,7 @@ export async function undoDeleteIdea(ideaId: string) {
 }
 
 export async function archiveIdea(ideaId: string) {
+  assertFeatureEnabled("archive", "Arşiv");
   const id = ideaIdSchema.parse(ideaId);
   const { supabase, user } = await requireUser();
   await enforceWriteLimit(supabase, user.id);

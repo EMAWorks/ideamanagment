@@ -118,6 +118,7 @@ export const ALL_TOUR_STEPS: TourStep[] = [
     title: "Arşiv ve geri alma",
     body: "Sildikten hemen sonra çıkan “Geri Al” ile işlemi geri çevirebilirsin. Biten işleri silmek yerine arşivle; Arşiv'den istediğin zaman geri getir.",
     illustration: "archive",
+    feature: "archive",
   },
   {
     id: "done",

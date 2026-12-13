@@ -9,6 +9,10 @@
  * yaşasın diye bu akışa ait olmayan özellikler geçici olarak kapalı.
  */
 export const FEATURES = {
+  /** Fikir arşivleme ve Arşiv sekmesi. Canlıda arşivde neredeyse kayıt yok;
+   * fikirden vazgeçmek "Vazgeçildi" aşamasıyla, gerekçesiyle yapılıyor.
+   * Arşivdeki mevcut kayıtlar silinmez; geri yükleme action'ı açık kalır. */
+  archive: false,
   /** Fikirlere dosya/ek yükleme. */
   attachments: false,
   /** Projeler: sayfalar, "Projeye dönüştür", kart çipi/şeridi, filtre, ayar sekmesi.

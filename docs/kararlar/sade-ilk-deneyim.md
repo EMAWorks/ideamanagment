@@ -21,6 +21,7 @@ yerde gerekçe yazılı.
 | Genel Bakış | Metriklerinin çoğu kapanan özelliklere dayanıyor; boş alanda %0 kartları. |
 | Kolon şablonları | Varsayılan "Boş board" kolonsuz pano açıyordu. Yeni alan artık doğrudan Girişim Doğrulama aşamalarıyla açılır. |
 | Ekler | Zaten kapalıydı. |
+| Arşiv | Canlıda neredeyse kayıt yok; fikirden vazgeçmek "Vazgeçildi" aşamasıyla, gerekçesiyle yapılıyor. Üçüncü bir "kaldırma" yolu kafa karıştırıyordu. Arşivdeki kayıtlar silinmedi, geri yükleme açık. Pano kalabalıklaşırsa önce Vazgeçildi kolonunda eski kartları katlamak düşünülecek. |
 | MD içe aktarma | Vaatte yok, dolu notun üstüne uyarısız yazıyordu. Dördüncü turda kapatıldı (`markdownImport`); açılırsa onay sorar. |
 | Dışa aktarma | İlk gün kimse sunum hazırlamıyor. İkinci turda kapatıldı; tanıtım sayfasındaki maddesi de kaldırıldı. |
 
