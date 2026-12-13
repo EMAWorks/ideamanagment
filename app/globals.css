@@ -137,7 +137,7 @@
 
 @layer utilities {
   .scrollbar-subtle {
-    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 28%, transparent) transparent;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent) transparent;
     scrollbar-width: thin;
   }
 }

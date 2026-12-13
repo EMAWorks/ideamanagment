@@ -222,7 +222,7 @@ export function Column({
         )}
       </Droppable>
       {!isViewer && (
-        <div className="shrink-0">
+        <div className="sticky bottom-0 z-10 shrink-0 bg-background">
           <div className="px-3 pt-1 pb-2">
             <IdeaDialog
               mode="create"
