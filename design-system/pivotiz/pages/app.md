@@ -4,10 +4,12 @@
 aynı kâğıt-mürekkep sistemi uygulamanın tamamında geçerli (`pages/landing.md`).
 
 ## Tema
-- Yalnızca açık tema. Koyu tema geçici olarak kapalı:
-  `components/theme-provider.tsx` → `forcedTheme="light"`; ayarlardaki
-  "Görünüm" seçimi kaldırıldı. `.dark` değişkenleri `app/globals.css`'te
-  hazır (sıcak koyu, birincil `#FB923C`); açarken ikisini geri alın.
+- Açık (varsayılan) ve koyu tema. Seçim Ayarlar › Görünüm'de, `pivotiz-theme`
+  çerezinde tutuluyor; kök layout çerezi okuyup `<html>`'e `dark` sınıfını
+  basıyor (`lib/theme.ts`). Satır içi script yok, sistem tercihine bakılmıyor.
+- `.dark` değişkenleri `app/globals.css`'te (sıcak koyu, birincil `#FB923C`).
+  Ham Tailwind rengi kullanan yerde `dark:` karşılığı da yazılır.
+- Tanıtım sayfası `.light` kapsamında: koyu temada da krem kalır.
 - Tokenlar `app/globals.css` `:root` içinde. Bileşenlerde ham hex yok;
   istisnalar: kullanıcı verisi renkleri (etiket, proje), e-posta HTML'i ve
   dışa aktarma kanvası (aynı paletin hex karşılıkları).

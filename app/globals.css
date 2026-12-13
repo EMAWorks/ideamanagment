@@ -2,7 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* .light içindeki öğeler (tanıtım sayfası) koyu temada da açık kalır. */
+@custom-variant dark (&:where(.dark *):not(:where(.light, .light *)));
 
 @theme inline {
   --color-background: var(--background);
@@ -52,8 +53,11 @@
  * turuncu. Kaynak: design-system/pivotiz/pages/landing.md (ui-ux-pro-max,
  * "warm ink + accent on cream"). Bileşenlerde ham renk yerine bu
  * değişkenler kullanılır. Kontrast: birincil üzerinde beyaz 5.2:1,
- * ikincil metin zeminde 7:1. */
-:root {
+ * ikincil metin zeminde 7:1. .light: koyu temada bile açık kalan alanlar
+ * (tanıtım sayfasının krem zemini). */
+:root,
+.light {
+  color-scheme: light;
   --background: #f7f4ec;
   --foreground: #1c1917;
   --card: #fffdf8;
@@ -88,8 +92,10 @@
   --sidebar-ring: #c2410c;
 }
 
-/* Koyu şema hazır ama şimdilik kapalı (components/theme-provider.tsx). */
+/* Koyu tema: Ayarlar › Görünüm'den seçiliyor, çerezde tutuluyor
+ * (lib/theme.ts). Varsayılan açık. */
 .dark {
+  color-scheme: dark;
   --background: #161412;
   --foreground: #f2eee6;
   --card: #1e1b18;

@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
+import { cookies } from "next/headers";
 import { Libre_Bodoni, Public_Sans, Geist_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
+import { parseTheme, THEME_BACKGROUND, THEME_COOKIE } from "@/lib/theme";
 import { COMPANY_NAME, SITE_DESCRIPTION, SITE_NAME, getSiteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -41,28 +42,30 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false, email: false, address: false },
 };
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f4ec" },
-    { media: "(prefers-color-scheme: dark)", color: "#f7f4ec" },
-  ],
-};
+async function currentTheme() {
+  return parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+}
+
+export async function generateViewport(): Promise<Viewport> {
+  const theme = await currentTheme();
+  return { themeColor: THEME_BACKGROUND[theme], colorScheme: theme };
+}
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  // CSP nonce'ı proxy.ts'te üretilip istek başlığına yazılıyor; satır içi
-  // script basan tek bileşenimiz (next-themes) buna ihtiyaç duyuyor.
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  // Tema çerezden okunup sınıf olarak basılıyor (bkz. lib/theme.ts).
+  const theme = await currentTheme();
 
   return (
     <html
       lang="tr"
       // globals.css'teki scroll-behavior: smooth sayfa geçişlerinde kapansın.
       data-scroll-behavior="smooth"
+      className={`${libreBodoni.variable} ${publicSans.variable} ${geistMono.variable} h-full antialiased${theme === "dark" ? " dark" : ""}`}
+      // Tema değişince sınıf istemcide güncelleniyor (theme-provider.tsx).
       suppressHydrationWarning
-      className={`${libreBodoni.variable} ${publicSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <ThemeProvider nonce={nonce}>
+        <ThemeProvider initialTheme={theme}>
           {children}
           <Toaster />
         </ThemeProvider>

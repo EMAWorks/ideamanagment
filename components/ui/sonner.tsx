@@ -1,13 +1,14 @@
 "use client"
 
 import { Toaster as Sonner, type ToasterProps } from "sonner"
+import { useTheme } from "@/components/theme-provider"
 import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
 
 const Toaster = ({ ...props }: ToasterProps) => {
+  const { theme } = useTheme()
   return (
     <Sonner
-      // Koyu tema geçici olarak kapalı (components/theme-provider.tsx).
-      theme="light"
+      theme={theme}
       className="toaster group"
       icons={{
         success: (

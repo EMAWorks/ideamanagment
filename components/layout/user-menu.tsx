@@ -72,7 +72,7 @@ export function UserMenu({
           <DropdownMenuSeparator />
           <DropdownMenuItem className="gap-2.5 px-2.5 py-2" onClick={() => setSettingsOpen(true)}>
             <span className="flex size-7 items-center justify-center rounded-md bg-muted"><SettingsIcon /></span>
-            <span className="flex flex-col"><span>Ayarlar</span><span className="text-[0.7rem] text-muted-foreground">Bildirim tercihlerini yönetin</span></span>
+            <span className="flex flex-col"><span>Ayarlar</span><span className="text-[0.7rem] text-muted-foreground">Görünüm ve bildirimler</span></span>
           </DropdownMenuItem>
           <DropdownMenuItem variant="destructive" className="gap-2.5 px-2.5 py-2" disabled={isPending} onClick={onSignOut}>
             <span className="flex size-7 items-center justify-center rounded-md bg-destructive/10">{isPending ? <LoaderCircleIcon className="animate-spin" /> : <LogOutIcon />}</span>

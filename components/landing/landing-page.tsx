@@ -36,7 +36,7 @@ function SignInNote() {
 
 export function LandingPage() {
   return (
-    <div className={cn("min-h-dvh bg-background text-foreground", styles.page)}>
+    <div className={cn("light min-h-dvh bg-background text-foreground", styles.page)}>
       <SiteHeader />
 
       <main>

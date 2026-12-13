@@ -34,10 +34,11 @@ Pivotiz her fikri bir Lean Canvas olarak tutar, her kaydı yeni bir versiyon yap
 - **Geri alma:** Silinen öğe hemen geri alınabilir.
 - **Bildirimler:** Uygulama içi bildirimler (bahsedilme, yorum, alana katılım) ve tercihe bağlı e-posta.
 - **Tanıtım turları:** Üç adımlık ürün turu ve sayfa bazında kısa turlar.
+- **Koyu tema:** Ayarlar › Görünüm'den seçilir; varsayılan açık. Tanıtım sayfası her zaman açık.
 
 **Geçici olarak kapalı özellikler.** İlk deneyimi sade tutmak için projeler, etiketler,
 etki/efor, oylama, atama, aktivite paneli, Genel Bakış, kolon şablonları, dışa aktarma,
-ekler, arşiv ve Markdown içe aktarma şimdilik kapalı; koyu tema da şimdilik yok. Kod ve veri yerinde duruyor; [`lib/features.ts`](lib/features.ts)
+ekler, arşiv ve Markdown içe aktarma şimdilik kapalı. Kod ve veri yerinde duruyor; [`lib/features.ts`](lib/features.ts)
 içinde ilgili bayrağı `true` yapmak yeterli. Gerekçeler:
 [`docs/kararlar/sade-ilk-deneyim.md`](docs/kararlar/sade-ilk-deneyim.md); hangi özelliğin
 hangi koşulda açılacağı da orada.

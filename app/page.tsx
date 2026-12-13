@@ -1,11 +1,15 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { LandingPage } from "@/components/landing/landing-page";
+import { THEME_BACKGROUND } from "@/lib/theme";
 import { COMPANY_NAME, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, getSiteUrl } from "@/lib/site";
 
 const TITLE = `${SITE_NAME} — ${SITE_TAGLINE} | ${COMPANY_NAME}`;
+
+// Tanıtım sayfası koyu temada da açık (bkz. landing-page.tsx, .light).
+export const viewport: Viewport = { themeColor: THEME_BACKGROUND.light, colorScheme: "light" };
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },

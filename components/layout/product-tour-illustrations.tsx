@@ -239,7 +239,7 @@ function CompareScene() {
         <p className="text-[0.5rem] font-semibold text-muted-foreground">Müşteri segmentleri</p>
         <p className="text-[0.55rem] leading-snug">
           <span className="text-muted-foreground line-through decoration-primary/70">Bireysel öğrenciler</span>{" "}
-          <span className="rounded-sm bg-emerald-500/15 px-0.5 text-emerald-800">Üniversite kulüpleri</span>
+          <span className="rounded-sm bg-emerald-500/15 px-0.5 text-emerald-800 dark:text-emerald-300">Üniversite kulüpleri</span>
         </p>
         <p className="border-l-2 border-primary/40 pl-1.5 text-[0.5rem] leading-snug text-muted-foreground">
           12 görüşmenin 9&apos;unda asıl sorun kulüplerdi.
