@@ -91,9 +91,9 @@ export function Column({
       id={`board-column-${column.id}`}
       data-tour="board-column"
       aria-label={`${column.title} kolonu, ${ideaCount} fikir`}
-      className="group/column flex h-full w-[min(20rem,calc(100vw-1.5rem))] shrink-0 flex-col border-r last:border-r-0 sm:w-72"
+      className="group/column flex w-[min(20rem,calc(100vw-1.5rem))] shrink-0 flex-col border-r last:border-r-0 sm:w-72"
     >
-      <div className="flex shrink-0 items-center justify-between px-3 pt-3 pb-2">
+      <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between bg-background px-3 pt-3 pb-2">
         <div className="flex min-w-0 items-center gap-2">
           <span
             role="img"
@@ -110,7 +110,7 @@ export function Column({
             ref={provided.innerRef}
             {...provided.droppableProps}
             className={
-              "min-h-8 flex-1 overflow-y-auto transition-colors" +
+              "min-h-8 flex-1 transition-colors" +
               (snapshot.isDraggingOver ? " bg-accent/50" : "")
             }
           >

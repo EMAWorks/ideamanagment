@@ -270,7 +270,11 @@ export function IdeaDialog(props: IdeaDialogProps) {
         <form
           onSubmit={onSubmit}
           onPointerDown={(event) => event.stopPropagation()}
-          onKeyDown={(event) => event.stopPropagation()}
+          // Tuşlar arkadaki sürüklenebilir karta (portal üzerinden) ulaşmasın;
+          // Escape hariç, yoksa pencere Escape ile kapanmıyor.
+          onKeyDown={(event) => {
+            if (event.key !== "Escape") event.stopPropagation();
+          }}
           className="min-w-0 max-w-full overflow-hidden"
         >
           <DialogHeader className="pr-10">

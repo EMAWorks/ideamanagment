@@ -543,7 +543,9 @@ function BoardInner({
       )}
       {notice}
       <DragDropContext onDragStart={onDragStart} onDragEnd={onDragEnd}>
-        <div className="scrollbar-subtle flex flex-1 items-stretch overflow-x-auto overflow-y-hidden overscroll-x-contain px-3 sm:px-4">
+        {/* Tek kaydırma alanı: sürükle-bırak (hello-pangea/dnd) iç içe kaydırmayı
+            desteklemiyor; kolonlar kendi içinde kaydırmaz, pano iki yönde kaydırır. */}
+        <div className="scrollbar-subtle flex min-h-0 flex-1 items-stretch overflow-auto overscroll-contain px-3 sm:px-4">
           {initialColumns.length === 0 && (
             <div className="m-auto flex max-w-sm flex-col items-center gap-3 px-4 py-10 text-center">
               <h2 className="font-heading text-xl font-medium">Önce bir aşama ekle</h2>

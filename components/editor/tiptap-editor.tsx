@@ -3,14 +3,15 @@
 import { useEffect, useRef } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import Link from "@tiptap/extension-link";
 import { Markdown } from "@tiptap/markdown";
 import { Bold, Italic, List, ListOrdered, Heading2, UploadIcon } from "lucide-react";
 import { Toggle } from "@/components/ui/toggle";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const EXTENSIONS = [StarterKit, Link.configure({ openOnClick: false }), Markdown];
+// StarterKit 3 bağlantı eklentisini kendisi içeriyor; ayrıca eklemek
+// "Duplicate extension names: link" uyarısı veriyordu.
+const EXTENSIONS = [StarterKit.configure({ link: { openOnClick: false } }), Markdown];
 
 export function TiptapEditor({
   content,

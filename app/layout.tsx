@@ -56,6 +56,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
+      // globals.css'teki scroll-behavior: smooth sayfa geçişlerinde kapansın.
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${libreBodoni.variable} ${publicSans.variable} ${geistMono.variable} h-full antialiased`}
     >
