@@ -98,7 +98,9 @@ const ALL_TOUR_STEPS: TourStep[] = [
   {
     id: "find-share",
     title: "Bul ve paylaş",
-    body: "Aramayla panoyu daralt; panoyu PNG ya da PDF olarak dışa aktar.",
+    body: FEATURES.export
+      ? "Aramayla panoyu daralt; panoyu PNG ya da PDF olarak dışa aktar."
+      : "Aramayla panoyu daralt: başlıkta ya da içerikte geçen her kelime bulunur.",
     illustration: "find-share",
   },
   {

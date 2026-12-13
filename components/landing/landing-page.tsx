@@ -4,7 +4,6 @@ import {
   BellIcon,
   BookXIcon,
   CheckIcon,
-  FileDownIcon,
   GitCompareArrowsIcon,
   GraduationCapIcon,
   HistoryIcon,
@@ -84,7 +83,6 @@ const TEMPLATE_STAGES = ["Fikir", "Problem doğrulama", "Çözüm doğrulama", "
 const EXTRAS = [
   { icon: Link2Icon, title: "Davet linki", text: "Ekip arkadaşlarınız tek bir linkle çalışma alanına katılır." },
   { icon: UsersIcon, title: "Roller", text: "Sahip, yönetici, üye ve izleyici; herkes yetkisi kadarını görür." },
-  { icon: FileDownIcon, title: "Dışarı aktarma", text: "Panoyu PNG ya da PDF olarak sunumunuza ekleyin." },
   { icon: BellIcon, title: "Bildirimler", text: "Yorumlar ve @ çağrıları uygulamada; isterseniz e-postayla da." },
 ];
 
@@ -351,7 +349,7 @@ export function LandingPage() {
           {/* Ayrıca */}
           <section className="border-t py-16 sm:py-20">
             <h2 className="sr-only">Diğer özellikler</h2>
-            <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-3">
               {EXTRAS.map((item, i) => (
                 <li key={item.title}>
                   <Reveal delay={i * 60}>

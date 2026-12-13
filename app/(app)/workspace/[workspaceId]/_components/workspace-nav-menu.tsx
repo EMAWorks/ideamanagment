@@ -69,9 +69,11 @@ export function WorkspaceNavMenu({
             <ArchiveIcon /> Arşiv
           </DropdownMenuItem>
         </DropdownMenuGroup>
+        {FEATURES.export && (
         <DropdownMenuItem data-tour="board-export" onClick={onExport}>
           <ImageIcon /> Dışa aktar
         </DropdownMenuItem>
+        )}
         {canManageContent && (
           <>
             <DropdownMenuSeparator />

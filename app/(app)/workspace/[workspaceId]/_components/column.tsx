@@ -1,12 +1,16 @@
 "use client";
 
-import { PlusIcon, InboxIcon } from "lucide-react";
+import { useTransition } from "react";
+import { toast } from "sonner";
+import { PlusIcon, InboxIcon, LoaderCircleIcon, SparklesIcon } from "lucide-react";
 import { Droppable, Draggable } from "@hello-pangea/dnd";
 import { Button } from "@/components/ui/button";
 import { STATUS_LABELS, STATUS_DOT_CLASS } from "@/lib/status";
 import { cn } from "@/lib/utils";
 import { IdeaCard } from "./idea-card";
 import { IdeaDialog } from "./idea-dialog";
+import { createIdea, updateIdea } from "@/app/actions/ideaActions";
+import { EXAMPLE_IDEA_V1, EXAMPLE_IDEA_V2, EXAMPLE_PIVOT_NOTE } from "@/lib/example-idea";
 import { useIdeaPresenceMap } from "@/lib/hooks/use-idea-presence";
 import type { getWorkspaceMembers } from "@/app/actions/workspaceActions";
 import type { Database } from "@/lib/types/database.types";
@@ -29,6 +33,7 @@ export function Column({
   versions,
   emptyMessage,
   emptyVariant = "message",
+  isFirst = false,
   assigneeByIdea,
   tagsByIdea,
   projectByIdea,
@@ -55,6 +60,8 @@ export function Column({
   versions: IdeaVersion[];
   emptyMessage: string;
   emptyVariant?: ColumnEmptyVariant;
+  /** Fikirlerin başladığı ilk aşama: "Fikir ekle" orada hep görünür. */
+  isFirst?: boolean;
   assigneeByIdea: Record<string, string | null>;
   tagsByIdea: Record<string, Tag[]>;
   projectByIdea: Record<string, string | null>;
@@ -84,7 +91,7 @@ export function Column({
       id={`board-column-${column.id}`}
       data-tour="board-column"
       aria-label={`${column.title} kolonu, ${ideaCount} fikir`}
-      className="flex h-full w-[min(20rem,calc(100vw-1.5rem))] shrink-0 flex-col border-r last:border-r-0 sm:w-72"
+      className="group/column flex h-full w-[min(20rem,calc(100vw-1.5rem))] shrink-0 flex-col border-r last:border-r-0 sm:w-72"
     >
       <div className="flex shrink-0 items-center justify-between px-3 pt-3 pb-2">
         <div className="flex min-w-0 items-center gap-2">
@@ -180,17 +187,20 @@ export function Column({
                         : "Lean Canvas'ın bildiğin kadarını doldur; her kayıt bir versiyon olur."}
                     </p>
                     {!isViewer && (
-                      <IdeaDialog
-                        mode="create"
-                        workspaceId={workspaceId}
-                        columnId={column.id}
-                        projects={projects}
-                        trigger={
-                          <Button size="sm">
-                            <PlusIcon /> Fikir ekle
-                          </Button>
-                        }
-                      />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <IdeaDialog
+                          mode="create"
+                          workspaceId={workspaceId}
+                          columnId={column.id}
+                          projects={projects}
+                          trigger={
+                            <Button size="sm">
+                              <PlusIcon /> Fikir ekle
+                            </Button>
+                          }
+                        />
+                        <ExampleIdeaButton workspaceId={workspaceId} columnId={column.id} />
+                      </div>
                     )}
                   </div>
                 ) : emptyVariant === "quiet" ? (
@@ -223,7 +233,12 @@ export function Column({
                   variant="ghost"
                   size="sm"
                   data-tour="board-add-idea"
-                  className="w-full justify-start text-muted-foreground hover:text-foreground"
+                  // İlk kolonda hep görünür; diğerlerinde masaüstünde yalnız
+                  // üzerine gelince ya da klavyeyle odaklanınca (dokunmatikte hep).
+                  className={cn(
+                    "w-full justify-start text-muted-foreground transition-opacity hover:text-foreground",
+                    !isFirst && "focus-visible:opacity-100 sm:opacity-0 sm:group-hover/column:opacity-100"
+                  )}
                 >
                   <PlusIcon /> Fikir ekle
                 </Button>
@@ -233,5 +248,33 @@ export function Column({
         </div>
       )}
     </section>
+  );
+}
+
+/** Boş panoda ikincil yol: kanvası boş sayfadan doldurmak zor geliyorsa
+ * hazır, iki versiyonlu bir örnekle başla (lib/example-idea.ts). */
+function ExampleIdeaButton({ workspaceId, columnId }: { workspaceId: string; columnId: string }) {
+  const [pending, startTransition] = useTransition();
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      disabled={pending}
+      onClick={() =>
+        startTransition(async () => {
+          try {
+            const created = await createIdea(workspaceId, columnId, EXAMPLE_IDEA_V1);
+            await updateIdea(created.id, EXAMPLE_IDEA_V2, { note: EXAMPLE_PIVOT_NOTE, isPivot: true });
+            toast.success("Örnek fikir eklendi", {
+              description: "Aç ve Geçmiş'e bak: v1 ile v2 arasındaki pivotu blok blok görürsün.",
+            });
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Örnek fikir eklenemedi");
+          }
+        })
+      }
+    >
+      {pending ? <LoaderCircleIcon className="animate-spin" /> : <SparklesIcon />} Örnekle başla
+    </Button>
   );
 }

@@ -76,6 +76,8 @@ type IdeaDialogProps =
       trigger?: ReactElement;
       open?: boolean;
       onOpenChange?: (open: boolean) => void;
+      /** Kayıttan sonraki bildirimde "Geçmişe bak" eylemi. */
+      onShowHistory?: () => void;
     };
 
 export function IdeaDialog(props: IdeaDialogProps) {
@@ -175,7 +177,9 @@ export function IdeaDialog(props: IdeaDialogProps) {
     return hasText(initialCanvas[key as CanvasJsonKey]);
   }
   const visibleBlocks = CANVAS_BLOCKS.filter((block) => isBlockVisible(block.key));
-  const hiddenBlockCount = CANVAS_BLOCKS.length - visibleBlocks.length;
+  // Lean Canvas 9 bloktur; "Mevcut alternatifler" ve "Erken benimseyenler"
+  // alt alandır, sayıma girmez (kart ve tanıtım sayfası da 9 der).
+  const hiddenBlockCount = CANVAS_BLOCKS.filter((block) => !block.sub && !isBlockVisible(block.key)).length;
 
   function setCanvasFieldValue(key: CanvasBlockKey, value: string) {
     if (key === "problem") setProblemStatement(value);
@@ -240,7 +244,12 @@ export function IdeaDialog(props: IdeaDialogProps) {
               toast.error(err instanceof Error ? err.message : "Proje güncellenemedi");
             }
           }
-          toast.success(isPivot ? "Pivot kaydedildi (yeni versiyon)" : "Fikir güncellendi (yeni versiyon oluşturuldu)");
+          // Ürünün asıl değeri versiyon karşılaştırması: kullanıcıyı oraya çağır.
+          const showHistory = props.onShowHistory;
+          toast.success(isPivot ? "Pivot kaydedildi, yeni versiyon oluştu" : "Yeni versiyon oluştu", {
+            description: "Eski hal saklandı; neyin değiştiğini blok blok görebilirsin.",
+            ...(showHistory ? { action: { label: "Geçmişe bak", onClick: showHistory }, duration: 8000 } : {}),
+          });
         }
         onOpenChange(false);
       } catch (err) {

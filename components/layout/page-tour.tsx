@@ -25,7 +25,9 @@ function isVisible(el: HTMLElement) {
   if (el.getClientRects().length === 0) return false;
   const rect = el.getBoundingClientRect();
   if (rect.width === 0 || rect.height === 0) return false;
-  return getComputedStyle(el).visibility !== "hidden";
+  const style = getComputedStyle(el);
+  // Üzerine gelince beliren düğmeler (opacity-0) turda boşluğu aydınlatmasın.
+  return style.visibility !== "hidden" && style.opacity !== "0";
 }
 
 /** Her adım için ekranda GÖRÜNEN ilk hedefi bulur; hiçbiri yoksa adımı

@@ -21,16 +21,17 @@ yerde gerekçe yazılı.
 | Genel Bakış | Metriklerinin çoğu kapanan özelliklere dayanıyor; boş alanda %0 kartları. |
 | Kolon şablonları | Varsayılan "Boş board" kolonsuz pano açıyordu. Yeni alan artık doğrudan Girişim Doğrulama aşamalarıyla açılır. |
 | Ekler | Zaten kapalıydı. |
+| Dışa aktarma | İlk gün kimse sunum hazırlamıyor. İkinci turda kapatıldı; tanıtım sayfasındaki maddesi de kaldırıldı. |
 
 ## Açık kalanlar
 Lean Canvas, versiyon geçmişi ve kelime farkı, vazgeçme gerekçesi ve aşama
 olayları, pano ve sürükle-bırak, yorumlar ve @, bildirim zili, davet ve üyeler,
-kolon ayarları, **arşiv** ve **dışa aktarma**.
+kolon ayarları ve **arşiv**.
 
 - *Arşiv:* mühendislik "arşiv kapanırsa arşivlenen fikre dönüş yolu kalmaz"
   dedi → açık, ama ikincil menüde.
-- *Dışa aktarma:* tanıtım sayfası vaat ediyor → açık, ikincil menüde; oy, etiket
-  ve proje seçenekleri bayraklara bağlı.
+- *Dışa aktarma:* ilk turda tanıtım sayfası vaat ettiği için açık bırakıldı;
+  ikinci turda kapatıldı ve vaat sayfadan çıkarıldı.
 
 ## Yerleşim
 - **Sol bar kaldırıldı.** İçindeki iki ikonun biri her zaman devre dışıydı, logo
@@ -55,3 +56,25 @@ kolon ayarları, **arşiv** ve **dışa aktarma**.
 ## Geri açma
 `lib/features.ts` içinde ilgili satırı `true` yapmak yeterli. Veri, tablo ve
 migration'lara dokunulmadı.
+
+## İkinci tur (konseyin kalan önerileri)
+- **Değeri keşfettirmek:** kayıttan sonra "Yeni versiyon oluştu" bildirimi ve
+  "Geçmişe bak" eylemi; aşama değişince "Detayı aç". Bildirim eylemine
+  tıklamak açık pencereyi kapatmaz (components/ui/dialog.tsx).
+- **Örnekle başla:** boş panoda ikincil yol. Tanıtım sayfasındaki ekipman
+  hikâyesi v1 olarak oluşturulur, gerekçeli bir pivotla v2'ye taşınır
+  (lib/example-idea.ts); kullanıcı karşılaştırmayı ilk dakikada görür.
+- **Yorumlar** fikir detayında sağda; yorum yoksa kapalı gelir, kanvas tam
+  genişlikte açılır. Aç/kapa başlıktaki "Yorumlar" düğmesinde.
+- **Kolon altındaki "Fikir ekle"** ilk kolonda hep, diğerlerinde üzerine
+  gelince görünür.
+- **Tutarlılık:** formdaki "N blok daha" sayımı alt alanları saymıyor (kanvas 9
+  blok); üst başlıktaki bulanıklık kaldırıldı.
+- **Koruma testi:** tests/features.test.ts — kapalı sayfalar yönlendiriyor,
+  yazma action'ları korunuyor, fikir kaydetme ve geri alma yolları hiçbir
+  bayrağa takılmıyor, turlar kapalı özelliği anlatmıyor.
+
+**Bilerek yapılmayanlar:** başlıkta sekmeli gezinme ve "+ Yeni fikir" düğmesi
+(kapalı özellikler açılınca yeniden ele alınacak); fikir detayında ayrı bilgi
+sütunu (gösterecek alanların çoğu kapalı); ilk fikirden sonra "Ekibini davet
+et" önerisi (sıradaki iş).

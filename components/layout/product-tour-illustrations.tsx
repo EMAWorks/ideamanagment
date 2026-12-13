@@ -22,6 +22,7 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { PivotizMark } from "@/components/brand/pivotiz-mark";
+import { FEATURES } from "@/lib/features";
 import { cn } from "@/lib/utils";
 import type { TourIllustration } from "@/lib/tour-steps";
 
@@ -292,10 +293,12 @@ function FindShareScene() {
             ))}
           </div>
         </MiniCard>
-        <div className="flex flex-col gap-1.5">
-          <IconTile icon={ImageIcon} />
-          <IconTile icon={FileTextIcon} />
-        </div>
+        {FEATURES.export && (
+          <div className="flex flex-col gap-1.5">
+            <IconTile icon={ImageIcon} />
+            <IconTile icon={FileTextIcon} />
+          </div>
+        )}
       </div>
     </div>
   );

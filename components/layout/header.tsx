@@ -16,7 +16,7 @@ export function Header({
   children?: React.ReactNode;
 }) {
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b bg-background/90 px-3 backdrop-blur-md sm:px-4">
+    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b bg-background px-3 sm:px-4">
       <Link
         href="/workspaces"
         aria-label={`${SITE_NAME} ana sayfa`}

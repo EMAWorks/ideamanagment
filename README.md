@@ -28,16 +28,20 @@ Pivotiz fikri, etrafındaki tartışmayı ve geçirdiği her değişikliği ayn�
 
 ## Özellikler
 
-- **Kanban panosu:** Fikirler sürükle-bırak ile kolonlar arasında ilerler. Panolar hazır şablonlardan kurulur, kolonlar özelleştirilebilir.
-- **Versiyon geçmişi:** Her düzenleme yeni bir versiyon olarak saklanır, eskisinin üzerine yazılmaz. Kimin neyi ne zaman değiştirdiği ve hangi alanın (başlık, problem, hedef kitle, etki…) güncellendiği her versiyonda görünür.
-- **Projeler:** Olgunlaşan fikir tek adımda projeye dönüşür; problem tanımı ve hedef kitle projeye taşınır, sonraki fikirler o projenin özellikleri olarak gelişir.
-- **Ekip çalışması:** Yorumlar, @etiketleme, oylama, sorumlu atama ve etiketler. Kartlar, yorumlar ve bildirimler herkese gerçek zamanlı yansır; biri bir kartı düzenlerken adı kartın üzerinde görünür.
-- **Genel bakış:** İncelemede bekleyen, sorumlusu olmayan ve uzun süredir dokunulmamış fikirler ayrı bir listede toplanır.
+- **Lean Canvas:** Her fikir 9 bloklu bir kanvasla yazılır; bildiğin kadarını doldurursun, gerisi sonra gelir.
+- **Kanban panosu:** Fikirler sürükle-bırak ile doğrulama aşamaları arasında ilerler. Yeni alan "Girişim Doğrulama" aşamalarıyla açılır, kolonlar özelleştirilebilir.
+- **Versiyon geçmişi:** Her kayıt yeni bir versiyondur, eskisinin üzerine yazılmaz. İki versiyon blok blok, kelime düzeyinde karşılaştırılır; değişikliğin nedeni ve pivot işareti versiyonla birlikte saklanır.
+- **Karar izi:** Vazgeçerken gerekçe zorunludur; aşama geçişleri, vazgeçme ve yeniden ele alma kayıtları değiştirilemez.
+- **Ekip çalışması:** Yorumlar ve @etiketleme; biri bir kartı düzenlerken adı kartın üzerinde görünür.
 - **Roller:** Sahip, yönetici, üye ve izleyici. Ekip arkadaşları davet linkiyle katılır.
-- **İçe/dışa aktarma:** Markdown dosyasından fikir içe aktarma; panoyu PNG ya da PDF olarak dışa aktarma.
 - **Geri alma ve arşiv:** Silinen öğe hemen geri alınabilir; biten fikirler silinmek yerine arşivlenir.
 - **Bildirimler:** Uygulama içi bildirimler ve tercihe bağlı e-posta.
-- **Rehberli tur:** İlk girişte ürün turu; sayfa bazında ipucu kartları.
+
+**Geçici olarak kapalı özellikler.** İlk deneyimi sade tutmak için projeler, etiketler,
+etki/efor, oylama, atama, aktivite paneli, Genel Bakış, kolon şablonları, dışa aktarma
+ve ekler şimdilik kapalı. Kod ve veri yerinde duruyor; [`lib/features.ts`](lib/features.ts)
+içinde ilgili bayrağı `true` yapmak yeterli. Gerekçeler:
+[`docs/kararlar/sade-ilk-deneyim.md`](docs/kararlar/sade-ilk-deneyim.md).
 
 <table>
   <tr>

@@ -129,7 +129,9 @@ export const PAGE_TOURS: Record<PageTourId, { label: string; steps: PageTourStep
       {
         targets: [{ id: "board-nav-menu" }],
         title: "Menü",
-        body: "Arşiv, dışa aktarma ve alan ayarları bu menüde.",
+        body: FEATURES.export
+          ? "Arşiv, dışa aktarma ve alan ayarları bu menüde."
+          : "Arşiv ve alan ayarları bu menüde.",
       },
       {
         targets: [{ id: "board-activity" }],

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactElement } from "react";
+import { useEffect, useState, type ReactElement } from "react";
 import { toast } from "sonner";
 import { ArrowRightIcon, BanIcon, GitBranchIcon, MoveRightIcon, QuoteIcon, RotateCcwIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -181,9 +181,14 @@ function PivotBadge() {
 export function VersionHistoryDialog({
   ideaId,
   trigger,
+  open: controlledOpen,
+  onOpenChange: onControlledOpenChange,
 }: {
   ideaId: string;
   trigger: ReactElement;
+  /** Dışarıdan açmak için (ör. kayıttan sonra "Geçmişe bak"). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const [versions, setVersions] = useState<VersionWithAuthor[] | null>(null);
   const [stageEvents, setStageEvents] = useState<StageEvent[]>([]);
@@ -193,8 +198,13 @@ export function VersionHistoryDialog({
   const [fromIndex, setFromIndex] = useState(1);
   const [onlyChanges, setOnlyChanges] = useState(false);
 
-  async function onOpenChange(open: boolean) {
-    if (!open) return;
+  function onOpenChange(open: boolean) {
+    onControlledOpenChange?.(open);
+    // Kontrollü kullanımda yükleme yukarıdaki effect'te.
+    if (open && controlledOpen === undefined) void loadHistory();
+  }
+
+  async function loadHistory() {
     setLoading(true);
     try {
       // Her açılışta tazele: başka biri arada yeni versiyon kaydetmiş olabilir.
@@ -209,6 +219,12 @@ export function VersionHistoryDialog({
       setLoading(false);
     }
   }
+
+  // Dışarıdan açıldığında da veri yüklensin.
+  useEffect(() => {
+    if (controlledOpen) void loadHistory();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [controlledOpen]);
 
   function selectVersion(index: number) {
     if (!versions) return;
@@ -259,7 +275,7 @@ export function VersionHistoryDialog({
       : [];
 
   return (
-    <Dialog onOpenChange={onOpenChange}>
+    <Dialog onOpenChange={onOpenChange} {...(controlledOpen !== undefined ? { open: controlledOpen } : {})}>
       <DialogTrigger render={trigger} />
       <DialogContent className="flex h-[88dvh] max-h-[88dvh] w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-6xl">
         <DialogHeader className="gap-1.5 border-b px-5 py-4 pr-12">

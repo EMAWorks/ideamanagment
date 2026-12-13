@@ -15,7 +15,7 @@ import {
   FolderKanbanIcon,
   SproutIcon,
   LinkIcon,
-  ChevronDownIcon,
+  XIcon,
   ArchiveIcon,
   MoreHorizontalIcon,
 } from "lucide-react";
@@ -171,8 +171,11 @@ export function IdeaDetailDialog({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [convertOpen, setConvertOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  // Yorum yoksa panel kapalı gelir: kanvas tam genişlikte okunsun. Yorumu
+  // olan fikirde geniş ekranda açık başlar.
   const [commentsOpen, setCommentsOpen] = useState(() =>
-    typeof window === "undefined" ? true : window.innerWidth >= 640
+    initialCommentCount > 0 && (typeof window === "undefined" || window.innerWidth >= 640)
   );
   const [commentCount, setCommentCount] = useState(initialCommentCount);
   const [isAssignPending, startAssignTransition] = useTransition();
@@ -413,8 +416,22 @@ export function IdeaDetailDialog({
                   <PencilIcon /> Düzenle
                 </Button>
               )}
+              <Button
+                type="button"
+                variant={commentsOpen ? "secondary" : "outline"}
+                size="sm"
+                aria-pressed={commentsOpen}
+                aria-label={commentsOpen ? "Yorumları gizle" : "Yorumları göster"}
+                onClick={() => setCommentsOpen((v) => !v)}
+              >
+                <MessageSquareIcon />
+                <span className="hidden sm:inline">Yorumlar</span>
+                {commentCount > 0 && <span className="text-muted-foreground tabular-nums">{commentCount}</span>}
+              </Button>
               <VersionHistoryDialog
                 ideaId={ideaId}
+                open={historyOpen}
+                onOpenChange={setHistoryOpen}
                 trigger={
                   <Button type="button" variant="outline" size="sm">
                     <HistoryIcon /> Geçmiş
@@ -466,47 +483,9 @@ export function IdeaDetailDialog({
           <div
             className={cn(
               "grid min-h-0 min-w-0 grid-cols-1 overflow-hidden sm:grid-rows-1",
-              commentsOpen
-                ? "grid-rows-[40vh_1fr] sm:grid-cols-[280px_1fr]"
-                : "grid-rows-[auto_1fr] sm:grid-cols-[auto_1fr]"
+              commentsOpen ? "grid-rows-[1fr_40vh] sm:grid-cols-[1fr_300px]" : "grid-rows-1"
             )}
           >
-            <div className="flex min-h-0 min-w-0 flex-col border-b bg-muted/20 sm:border-r sm:border-b-0">
-              <button
-                type="button"
-                onClick={() => setCommentsOpen((v) => !v)}
-                className="flex items-center gap-1.5 border-b px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide hover:text-foreground"
-              >
-                <MessageSquareIcon className="size-3.5" /> Yorumlar
-                {commentCount > 0 && (
-                  <Badge variant="secondary" className="h-4.5 min-w-4.5 justify-center px-1 text-[0.65rem] tabular-nums">
-                    {commentCount}
-                  </Badge>
-                )}
-                <ChevronDownIcon
-                  className={cn(
-                    "ml-auto size-3.5 shrink-0 transition-transform",
-                    !commentsOpen && "-rotate-90"
-                  )}
-                />
-              </button>
-              {commentsOpen && (
-                <ScrollArea className="min-h-0 flex-1">
-                  <div className="p-4">
-                    <CommentsPanel
-                      ideaId={ideaId}
-                      members={members}
-                      currentUserId={currentUserId}
-                      canManageContent={canManageContent}
-                      canContribute={canContribute}
-                      showHeading={false}
-                      onCommentCountChange={(delta) => setCommentCount((c) => Math.max(0, c + delta))}
-                    />
-                  </div>
-                </ScrollArea>
-              )}
-            </div>
-
             <ScrollArea className="min-h-0 min-w-0">
               <div className="flex min-w-0 flex-col gap-6 p-4 sm:p-6">
                 {cancellationReason && (
@@ -570,6 +549,39 @@ export function IdeaDetailDialog({
                 )}
               </div>
             </ScrollArea>
+            {commentsOpen && (
+              <div className="flex min-h-0 min-w-0 flex-col border-t bg-muted/20 sm:border-t-0 sm:border-l">
+                <div className="flex items-center gap-1.5 border-b px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  <MessageSquareIcon className="size-3.5" /> Yorumlar
+                  {commentCount > 0 && (
+                    <Badge variant="secondary" className="h-4.5 min-w-4.5 justify-center px-1 text-[0.65rem] tabular-nums">
+                      {commentCount}
+                    </Badge>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setCommentsOpen(false)}
+                    aria-label="Yorumları gizle"
+                    className="ml-auto rounded p-0.5 hover:bg-muted hover:text-foreground"
+                  >
+                    <XIcon className="size-3.5" />
+                  </button>
+                </div>
+                <ScrollArea className="min-h-0 flex-1">
+                  <div className="p-4">
+                    <CommentsPanel
+                      ideaId={ideaId}
+                      members={members}
+                      currentUserId={currentUserId}
+                      canManageContent={canManageContent}
+                      canContribute={canContribute}
+                      showHeading={false}
+                      onCommentCountChange={(delta) => setCommentCount((c) => Math.max(0, c + delta))}
+                    />
+                  </div>
+                </ScrollArea>
+              </div>
+            )}
           </div>
         </DialogContent>
       </Dialog>
@@ -582,6 +594,7 @@ export function IdeaDetailDialog({
         onOpenChange={setEditOpen}
         projects={projects}
         initialProjectId={projectId}
+        onShowHistory={() => setHistoryOpen(true)}
       />
 
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>

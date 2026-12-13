@@ -26,6 +26,9 @@ export const FEATURES = {
   activityPanel: false,
   /** Genel Bakış metrik sayfası. */
   overview: false,
+  /** Panoyu PNG / PDF olarak dışa aktarma. İlk gün kimse sunum
+   * hazırlamıyor; tanıtım sayfasındaki maddesi de kaldırıldı. */
+  export: false,
   /** Kolon şablonu kaydetme ve çalışma alanı açarken şablon seçimi.
    * Kapalıyken yeni alanlar "Girişim Doğrulama" aşamalarıyla açılır. */
   columnTemplates: false,

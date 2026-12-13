@@ -275,7 +275,16 @@ function BoardInner({
     startMoveTransition(async () => {
       try {
         await moveIdea(ideaId, targetColumnId, cancellationReason);
-        toast.success("Fikir taşındı");
+        const target = initialColumns.find((col) => col.id === targetColumnId);
+        // Aşama geçişi karar izine yazıldı; kullanıcı fikre dönüp notunu
+        // ya da geçmişini görebilsin.
+        toast.success(target ? `“${target.title}” aşamasına taşındı` : "Fikir taşındı", {
+          action: {
+            label: "Detayı aç",
+            onClick: () => router.replace(`/workspace/${workspaceId}?idea=${ideaId}`, { scroll: false }),
+          },
+          duration: 8000,
+        });
         router.refresh();
       } catch (err) {
         setColumnOverrides((prev) => {
@@ -336,6 +345,7 @@ function BoardInner({
           />
         </div>
       </div>
+      {FEATURES.export && (
       <WorkspaceExportDialog
         open={exportOpen}
         onOpenChange={setExportOpen}
@@ -350,6 +360,7 @@ function BoardInner({
           voteCountByIdea,
         }}
       />
+      )}
       {!HAS_EXTRA_FILTERS ? (
         <div className="flex items-center gap-2 border-b px-3 py-2 sm:px-4 sm:py-2.5" data-tour="board-filters">
           <div className="relative w-full sm:w-64">
@@ -516,6 +527,7 @@ function BoardInner({
               versions={filteredVersionsByColumn[col.id] ?? []}
               emptyMessage={hasActiveFilters ? "Bu filtrelerle eşleşen fikir yok" : "Bu kolonda fikir yok"}
               emptyVariant={isBoardEmpty ? (index === 0 ? "first-step" : "quiet") : hasActiveFilters ? "message" : "quiet"}
+              isFirst={index === 0}
               assigneeByIdea={assigneeByIdea}
               tagsByIdea={tagsByIdea}
               projectByIdea={projectByIdea}
