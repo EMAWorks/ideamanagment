@@ -8,10 +8,10 @@ import { PivotizMark } from "@/components/brand/pivotiz-mark";
 import styles from "./landing.module.css";
 
 const NAV = [
-  { href: "#problem", label: "Problem" },
-  { href: "#nasil-calisir", label: "Nasıl çalışır" },
-  { href: "#karar-izi", label: "Karar izi" },
-  { href: "#kimler-icin", label: "Kimler için" },
+  { href: "#karsilastirma", label: "Karşılaştırma" },
+  { href: "#karar-gecmisi", label: "Karar geçmişi" },
+  { href: "#ekip", label: "Ekiple" },
+  { href: "#mentorluk", label: "Mentorluk" },
 ];
 
 /** Sayfanın üstüne yapışan başlık; sayfa kaydırılınca zemin ve çizgi alır. */

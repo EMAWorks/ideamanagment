@@ -1,5 +1,30 @@
-import { BanIcon, GitBranchIcon, LightbulbIcon, MoveRightIcon, RotateCcwIcon } from "lucide-react";
+import { BanIcon, ChevronDownIcon, GitBranchIcon, LightbulbIcon, MessageSquareQuoteIcon, MoveRightIcon, RotateCcwIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+/** Karar geçmişinin özeti: aynı ekipman örneğinin üç anı. */
+const SUMMARY = [
+  {
+    icon: LightbulbIcon,
+    tone: "text-muted-foreground",
+    label: "İlk fikir",
+    meta: "v1 · Elif Kaya · 12 Eki",
+    text: "Öğrenciler arası ekipman kiralama. Müşteri: bireysel öğrenciler.",
+  },
+  {
+    icon: MessageSquareQuoteIcon,
+    tone: "border-rose-500/50 bg-rose-500/10 text-rose-600",
+    label: "Görüşme bulgusu",
+    meta: "Vazgeçme gerekçesi · Burak Demir · 24 Eki",
+    text: "12 görüşmenin 9'unda öğrenciler ödeme niyeti göstermedi. Kulüpler ekipmanı zaten ortak alıyor.",
+  },
+  {
+    icon: GitBranchIcon,
+    tone: "border-amber-500/50 bg-amber-500/15 text-amber-700",
+    label: "Pivot",
+    meta: "v2 · Burak Demir · 26 Eki",
+    text: "Müşteri: üniversite kulüpleri. Çözüm: kulüpler için envanter ve rezervasyon.",
+  },
+];
 
 type Event = {
   date: string;
@@ -10,6 +35,7 @@ type Event = {
   quote?: string;
 };
 
+/** Üründeki versiyon geçmişi zaman çizelgesinin aynısı. */
 const EVENTS: Event[] = [
   { date: "12 Eki", who: "Elif Kaya", kind: "created", title: "Fikir oluşturuldu", detail: "Fikir aşamasında · v1" },
   { date: "18 Eki", who: "Burak Demir", kind: "move", title: "Aşama değişti", detail: "Fikir → Problem doğrulama" },
@@ -19,22 +45,16 @@ const EVENTS: Event[] = [
     kind: "cancel",
     title: "Vazgeçildi",
     detail: "Problem doğrulama → Vazgeçildi",
-    quote: "Bireysel öğrenciler ekipmana para ödemek istemiyor.",
+    quote: "12 görüşmenin 9'unda öğrenciler ödeme niyeti göstermedi.",
   },
-  {
-    date: "26 Eki",
-    who: "Elif Kaya",
-    kind: "revive",
-    title: "Yeniden ele alındı",
-    detail: "Vazgeçildi → Problem doğrulama",
-  },
+  { date: "26 Eki", who: "Elif Kaya", kind: "revive", title: "Yeniden ele alındı", detail: "Vazgeçildi → Problem doğrulama" },
   {
     date: "26 Eki",
     who: "Burak Demir",
     kind: "pivot",
     title: "v2 · Pivot",
-    detail: "Müşteri segmenti, Problem, Başlık",
-    quote: "12 görüşmenin 9'unda öğrenciler ödeme niyeti göstermedi; kulüpler ise ekipmanı zaten ortak alıyor.",
+    detail: "Müşteri segmentleri, Çözüm, Problem",
+    quote: "Kulüpler ekipmanı zaten ortak alıyor; takibi defterle yapıyorlar.",
   },
   { date: "4 Kas", who: "Elif Kaya", kind: "move", title: "Aşama değişti", detail: "Problem doğrulama → Çözüm doğrulama" },
 ];
@@ -47,11 +67,9 @@ const ICON = {
   pivot: GitBranchIcon,
 };
 
-/** Bir fikrin karar izi: aşama geçişleri, vazgeçme gerekçesi, yeniden ele
- * alma ve pivot, üründeki versiyon geçmişi zaman çizelgesindeki gibi. */
-export function DecisionTrail() {
+function FullTrail() {
   return (
-    <ol className="rounded-lg border bg-card p-4 shadow-(--soft-shadow) sm:p-6">
+    <ol className="pt-2">
       {EVENTS.map((e, i) => {
         const Icon = ICON[e.kind];
         const last = i === EVENTS.length - 1;
@@ -61,13 +79,13 @@ export function DecisionTrail() {
             <span
               className={cn(
                 "relative flex size-8 shrink-0 items-center justify-center rounded-full border bg-background",
-                e.kind === "cancel" && "border-rose-500/50 bg-rose-500/10 text-rose-600 dark:text-rose-400",
-                e.kind === "pivot" && "border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300",
+                e.kind === "cancel" && "border-rose-500/50 bg-rose-500/10 text-rose-600",
+                e.kind === "pivot" && "border-amber-500/50 bg-amber-500/15 text-amber-700",
                 e.kind === "revive" && "border-primary/50 bg-primary/10 text-primary",
                 (e.kind === "move" || e.kind === "created") && "text-muted-foreground"
               )}
             >
-              <Icon className="size-3.5" />
+              <Icon className="size-3.5" aria-hidden />
             </span>
             <div className="min-w-0 flex-1 pt-1">
               <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
@@ -92,5 +110,41 @@ export function DecisionTrail() {
         );
       })}
     </ol>
+  );
+}
+
+/** Bir fikrin karar geçmişi: önce üç olaylık özet, istenirse üründeki gibi
+ * ayrıntılı çizelge. `<details>` olduğu için JS olmadan da açılır. */
+export function DecisionTrail() {
+  return (
+    <div className="rounded-lg border bg-card p-4 shadow-(--soft-shadow) sm:p-6">
+      <ol className="grid gap-4 md:grid-cols-3 md:gap-5">
+        {SUMMARY.map((item) => (
+          <li key={item.label} className="flex gap-3 md:flex-col md:gap-3">
+            <span
+              className={cn(
+                "flex size-8 shrink-0 items-center justify-center rounded-full border bg-background",
+                item.tone
+              )}
+            >
+              <item.icon className="size-3.5" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold">{item.label}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{item.meta}</p>
+              <p className="mt-2 text-sm leading-relaxed text-pretty text-foreground/85">{item.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <details className="group mt-5 border-t pt-4">
+        <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-primary hover:underline [&::-webkit-details-marker]:hidden">
+          <span className="group-open:hidden">Tüm geçmişi gör</span>
+          <span className="hidden group-open:inline">Geçmişi gizle</span>
+          <ChevronDownIcon className="size-4 transition-transform group-open:rotate-180" aria-hidden />
+        </summary>
+        <FullTrail />
+      </details>
+    </div>
   );
 }
