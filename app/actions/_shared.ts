@@ -38,17 +38,15 @@ function isTransientAuthError(err: unknown): boolean {
   return code === "PGRST303" || message.includes("JWT issued at future");
 }
 
-/** Google OAuth'tan hemen sonra mint edilen JWT'nin "iat" (issued-at)
- * değeri, PostgREST'in sunucu saatine göre "gelecekte" kalabiliyor — bu da
- * girişten hemen sonraki ilk sorguda "JWT issued at future" (PGRST303)
- * hatasına yol açıyor. Üretimde bu birkaç milisaniyelik ağ/saat toleransı
- * meselesi, ama yerel geliştirmede Docker Desktop'ın VM saati (özellikle
- * uyku/yeniden başlatma sonrası) saniyeler mertebesinde kayabiliyor — tek
- * seferlik sabit bir bekleme bunu kapatamayabiliyor ve kullanıcı elle
- * yenilemek zorunda kalıyordu. Bu yüzden artan gecikmeyle birkaç kez
- * deneniyor; gerçek yetki hataları (giriş yapılmamış vb.) olduğu gibi
- * fırlatılmaya devam ediyor. */
-const RETRY_DELAYS_MS = [400, 1000, 2000];
+/** "JWT issued at future" (PGRST303) hatasına karşı son bir deneme.
+ *
+ * Asıl koruma artık iki katmanda: lib/supabase/iat-retry-fetch.ts her
+ * PostgREST isteğini (okuma, yazma, tarayıcı) kendi içinde tekrarlıyor;
+ * lib/dev/clock-guard.ts de yerel Docker saatinin kaymasını düzeltiyor.
+ * Eskiden burada üç kat bekleme vardı; fetch katmanıyla iç içe geçince bir
+ * sayfa 40+ sn bekleyebiliyordu. Bu yüzden yalnız tek, kısa bir deneme
+ * kaldı. Gerçek yetki hataları olduğu gibi fırlatılır. */
+const RETRY_DELAYS_MS = [1000];
 
 export async function withAuthRetry<T>(fn: () => Promise<T>): Promise<T> {
   for (let attempt = 0; ; attempt++) {
