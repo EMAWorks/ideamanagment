@@ -138,7 +138,7 @@ export function CanvasDemo() {
         <div
           role="group"
           aria-label="Kanvas sürümü"
-          className="flex w-full rounded-lg border bg-muted/40 p-0.5 text-xs sm:ml-auto sm:w-auto"
+          className="flex w-full gap-0.5 rounded-lg border bg-background p-0.5 text-xs sm:ml-auto sm:w-auto"
         >
           {MODES.map((m) => (
             <button
@@ -148,7 +148,9 @@ export function CanvasDemo() {
               onClick={() => setMode(m.id)}
               className={cn(
                 "min-h-9 flex-1 cursor-pointer rounded-md px-2.5 font-medium transition-colors duration-200 sm:min-h-7 sm:flex-none",
-                mode === m.id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                mode === m.id
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-foreground/75 hover:bg-accent hover:text-accent-foreground"
               )}
             >
               {m.label}
