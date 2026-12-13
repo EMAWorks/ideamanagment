@@ -129,20 +129,14 @@ export function LandingPage() {
             </Reveal>
           </section>
 
-          {/* Hedef kitle: kuluçka ve hızlandırma programları */}
-          <section id="mentorluk" className="scroll-mt-20 pt-20 sm:pt-24">
+          {/* Hedef kitle */}
+          <section id="kimler-icin" className="scroll-mt-20 pt-20 sm:pt-24">
             <div className="border-t pt-10 sm:pt-12">
               <SectionHeading
-                label="Kuluçka ve hızlandırma programları"
-                title="Mentorluk görüşmesine kaldığınız yerden başlayın."
-                text="Ekibin son kanvas değişikliğini ve kararın gerekçesini görüşmeden önce görün."
+                label="Kimler için"
+                title="Fikrini birlikte geliştiren ekipler için"
+                text="Kanvasınızı güncelleyin, önceki sürümlerle karşılaştırın ve yön değiştirdiğinizde kararın gerekçesini kaydedin."
               />
-              <Reveal delay={60}>
-                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                  Mentoru çalışma alanına izleyici olarak davet edin; kanvası ve geçmişi görür, değiştiremez.
-                  Girişim ekipleri ve girişimcilik kulüpleri de aynı şekilde kullanır.
-                </p>
-              </Reveal>
             </div>
           </section>
 

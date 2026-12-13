@@ -11,7 +11,7 @@ const NAV = [
   { href: "#karsilastirma", label: "Karşılaştırma" },
   { href: "#karar-gecmisi", label: "Karar geçmişi" },
   { href: "#ekip", label: "Ekiple" },
-  { href: "#mentorluk", label: "Mentorluk" },
+  { href: "#kimler-icin", label: "Kimler için" },
 ];
 
 /** Sayfanın üstüne yapışan başlık; sayfa kaydırılınca zemin ve çizgi alır. */

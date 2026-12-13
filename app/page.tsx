@@ -20,7 +20,6 @@ export const metadata: Metadata = {
     "girişim fikri yönetimi",
     "pivot takibi",
     "kanvas versiyonlama",
-    "kuluçka programı",
     "fikir panosu",
     COMPANY_NAME,
   ],
