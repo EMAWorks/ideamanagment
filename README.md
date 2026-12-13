@@ -4,7 +4,7 @@
 
 # Pivotiz
 
-**Ekiplerin fikirlerini tek panoda topladığı, birlikte değerlendirdiği ve olgunlaşanları projeye dönüştürdüğü çalışma alanı.**
+**Girişim ekipleri için Lean Canvas ve pivot takibi. Her pivotun bir nedeni var; Pivotiz onu kaybetmez.**
 
 [![CI](https://github.com/EmaHOLDING/ideamanagment/actions/workflows/ci.yml/badge.svg)](https://github.com/EmaHOLDING/ideamanagment/actions/workflows/ci.yml)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs)
@@ -15,60 +15,41 @@
 
 </div>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="public/landing/pano-dark.webp" />
-  <img src="public/landing/pano-light.webp" alt="Fikir panosu: Taslak, İncelemede, Onaylandı ve Tamamlandı kolonlarında etiketli, oylanmış fikir kartları" />
-</picture>
+<img src="app/opengraph-image.png" alt="Pivotiz: bir fikrin v1 ve v2 kanvası yan yana; müşteri segmenti 'Bireysel öğrenciler'den 'Üniversite kulüpleri'ne değişmiş, pivot gerekçesi notta" />
 
 ## Neden?
 
-Ekiplerde fikirler kaybolmaz, dağılır: biri toplantıda söyler, biri mesajlaşma uygulamasına yazar, biri not defterine alır. Birkaç hafta sonra "bunu kim önermişti, neden vazgeçmiştik?" sorusunun cevabı kimsede olmaz.
+Girişim ekipleri fikirlerini sık değiştirir; değiştirmeleri de gerekir. Sorun, değişikliğin nedeninin kaybolması: üç ay sonra "müşteri segmentini neden değiştirmiştik, bu fikirden neden vazgeçmiştik?" sorusunun cevabı kimsede olmaz.
 
-Pivotiz fikri, etrafındaki tartışmayı ve geçirdiği her değişikliği aynı yerde tutar.
+Pivotiz her fikri bir Lean Canvas olarak tutar, her kaydı yeni bir versiyon yapar ve pivotları, vazgeçmeleri gerekçeleriyle saklar.
 
 ## Özellikler
 
 - **Lean Canvas:** Her fikir 9 bloklu bir kanvasla yazılır; bildiğin kadarını doldurursun, gerisi sonra gelir.
-- **Kanban panosu:** Fikirler sürükle-bırak ile doğrulama aşamaları arasında ilerler. Yeni alan "Girişim Doğrulama" aşamalarıyla açılır, kolonlar özelleştirilebilir.
+- **Aşama panosu:** Fikirler sürükle-bırak veya klavyeyle doğrulama aşamaları arasında ilerler. Yeni alan "Girişim Doğrulama" aşamalarıyla açılır; kolonlar alan ayarlarından düzenlenir.
 - **Versiyon geçmişi:** Her kayıt yeni bir versiyondur, eskisinin üzerine yazılmaz. İki versiyon blok blok, kelime düzeyinde karşılaştırılır; değişikliğin nedeni ve pivot işareti versiyonla birlikte saklanır.
 - **Karar izi:** Vazgeçerken gerekçe zorunludur; aşama geçişleri, vazgeçme ve yeniden ele alma kayıtları değiştirilemez.
 - **Ekip çalışması:** Yorumlar ve @etiketleme; biri bir kartı düzenlerken adı kartın üzerinde görünür.
 - **Roller:** Sahip, yönetici, üye ve izleyici. Ekip arkadaşları davet linkiyle katılır.
-- **Geri alma ve arşiv:** Silinen öğe hemen geri alınabilir; biten fikirler silinmek yerine arşivlenir.
-- **Bildirimler:** Uygulama içi bildirimler ve tercihe bağlı e-posta.
+- **Geri alma:** Silinen öğe hemen geri alınabilir.
+- **Bildirimler:** Uygulama içi bildirimler (bahsedilme, yorum, alana katılım) ve tercihe bağlı e-posta.
+- **Tanıtım turları:** Üç adımlık ürün turu ve sayfa bazında kısa turlar.
 
 **Geçici olarak kapalı özellikler.** İlk deneyimi sade tutmak için projeler, etiketler,
-etki/efor, oylama, atama, aktivite paneli, Genel Bakış, kolon şablonları, dışa aktarma
-ve ekler şimdilik kapalı. Kod ve veri yerinde duruyor; [`lib/features.ts`](lib/features.ts)
+etki/efor, oylama, atama, aktivite paneli, Genel Bakış, kolon şablonları, dışa aktarma,
+ekler, arşiv ve Markdown içe aktarma şimdilik kapalı; koyu tema da şimdilik yok. Kod ve veri yerinde duruyor; [`lib/features.ts`](lib/features.ts)
 içinde ilgili bayrağı `true` yapmak yeterli. Gerekçeler:
-[`docs/kararlar/sade-ilk-deneyim.md`](docs/kararlar/sade-ilk-deneyim.md).
+[`docs/kararlar/sade-ilk-deneyim.md`](docs/kararlar/sade-ilk-deneyim.md); hangi özelliğin
+hangi koşulda açılacağı da orada.
 
-<table>
-  <tr>
-    <td width="50%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="public/landing/birlikte-dark.webp" />
-        <img src="public/landing/birlikte-light.webp" alt="Fikir detayı: @etiketli yorumlar, problem tanımı ve içerik" />
-      </picture>
-      <p align="center"><sub>Fikir detayı, yorumlar ve @etiketleme</sub></p>
-    </td>
-    <td width="50%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="public/landing/genel-bakis-dark.webp" />
-        <img src="public/landing/genel-bakis-light.webp" alt="Genel bakış: fikir sayıları, kolon dağılımı ve dikkat gerektiren fikirler" />
-      </picture>
-      <p align="center"><sub>Genel bakış</sub></p>
-    </td>
-  </tr>
-</table>
 
 ## Teknoloji
 
 | Alan | Kullanılan |
 |---|---|
 | Uygulama | Next.js 16 (App Router, Server Components, Server Actions), React 19, TypeScript |
-| Veri ve kimlik | Supabase: PostgreSQL, Auth (Google OAuth), Realtime, Storage |
-| Arayüz | Tailwind CSS 4, shadcn/ui (Base UI), lucide-react, next-themes |
+| Veri ve kimlik | Supabase: PostgreSQL, Auth (Google OAuth), Realtime |
+| Arayüz | Tailwind CSS 4, shadcn/ui (Base UI), lucide-react, sonner |
 | Editör | Tiptap 3; içerik Markdown olarak saklanır |
 | Sürükle-bırak | @hello-pangea/dnd |
 | Doğrulama | Zod |
@@ -96,27 +77,30 @@ flowchart LR
 - **Gerçek zamanlı ortak çalışma.** Supabase Realtime ile pano değişiklikleri ve bildirimler anında yansıyor; presence ile kimin hangi kartla çalıştığı görünüyor ve aynı kartı iki kişi aynı anda taşıyamıyor.
 - **Güvenlik başlıkları.** İstek başına nonce'lu Content Security Policy, HSTS, `X-Frame-Options`, `nosniff`, Referrer ve Permissions Policy.
 - **Gözlemlenebilirlik.** Sunucu ve tarayıcı hataları `instrumentation` kancalarıyla tek bir raporlayıcıda toplanıp e-posta veya webhook ile bildiriliyor.
+- **Yerel saat kayması.** Windows'ta Docker'daki Supabase'in saati ara sıra geri sıçrıyor ve yeni oturum token'ları "gelecekte verilmiş" sayılıyor (PGRST303). `next dev` açıkken bir bekçi bunu birkaç saniyede düzeltiyor ([`lib/dev/clock-guard.ts`](lib/dev/clock-guard.ts)); arada kalan istekleri Supabase istemcisi yeniden deniyor ([`lib/supabase/iat-retry-fetch.ts`](lib/supabase/iat-retry-fetch.ts)). Canlıda ikisi de devreye girmez.
 
 ## Proje yapısı
 
 ```
 app/
-  (app)/           Giriş gerektiren sayfalar: çalışma alanları, pano, projeler, arşiv, ayarlar
+  (app)/           Giriş gerektiren sayfalar: çalışma alanları, pano, ayarlar (ve bayrakla kapalı sayfalar)
   (auth)/          Giriş sayfası
-  actions/         Server Action'lar (fikir, yorum, proje, etiket, bildirim…)
+  actions/         Server Action'lar (fikir, yorum, alan, bildirim…)
   join/            Davet linkiyle katılım
   page.tsx         Tanıtım sayfası
 components/
   landing/         Tanıtım sayfası ve animasyonlu demolar
-  layout/          Başlık, menüler, bildirimler, ürün turu
+  layout/          Başlık, menüler, bildirimler, ürün ve sayfa turları
   editor/          Tiptap editörü
   ui/              shadcn/ui bileşenleri
 lib/
+  features.ts      Özellik bayrakları
   supabase/        Tarayıcı, sunucu ve yönetici istemcileri; oturum yenileme
   hooks/           Realtime abonelikleri ve presence
 supabase/
   migrations/      Şema, RLS politikaları ve fonksiyonlar
   tests/           pgTAP testleri
+docs/kararlar/     Ürün kararları ve gerekçeleri
 tests/             Vitest birim testleri
 proxy.ts           Oturum kontrolü ve CSP
 ```
