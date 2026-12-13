@@ -370,6 +370,40 @@ export async function regenerateInviteCode(workspaceId: string) {
   return data;
 }
 
+/** Panodaki "Ekibini davet et" önerisi için davet linkinin yolu
+ * (`/join/<kod>`). Davet bağlantısını ayarlarda yalnız sahip ve yöneticiler
+ * görüyor; aynı kural burada da geçerli. Origin istemcide eklenir. */
+export async function getWorkspaceInvitePath(workspaceId: string) {
+  const id = workspaceIdSchema.parse(workspaceId);
+  const { supabase, user } = await requireUser();
+
+  const { data: membership } = await supabase
+    .from("workspace_members")
+    .select("role")
+    .eq("workspace_id", id)
+    .eq("user_id", user.id)
+    .eq("status", "ACTIVE")
+    .maybeSingle();
+
+  if (!membership || (membership.role !== "OWNER" && membership.role !== "ADMIN")) {
+    throw new Error("Davet linkini yalnızca alan sahibi ve yöneticiler paylaşabilir.");
+  }
+
+  const { data: workspace, error } = await supabase
+    .from("workspaces")
+    .select("invite_code")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) throw error;
+  const code = workspace?.invite_code?.trim();
+  if (!code) {
+    throw new Error("Bu alanın davet linki şu an kapalı. Ayarlar › Davet bölümünden yeni bir kod oluşturabilirsin.");
+  }
+
+  return { path: `/join/${encodeURIComponent(code)}` };
+}
+
 const updateWorkspaceTitleSchema = z.object({
   workspaceId: z.string().uuid(),
   title: z.string().trim().min(1).max(255),

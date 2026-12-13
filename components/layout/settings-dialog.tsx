@@ -12,7 +12,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { setNotificationPreference } from "@/app/actions/userSettingsActions";
-import { NOTIFICATION_EVENTS, EMAIL_ELIGIBLE_EVENT_TYPES, type NotificationEventType } from "@/lib/notification-registry";
+import {
+  NOTIFICATION_EVENTS,
+  ACTIVE_EMAIL_PREFERENCE_TYPES,
+  type NotificationEventType,
+} from "@/lib/notification-registry";
 
 export function SettingsDialog({
   open,
@@ -53,7 +57,9 @@ export function SettingsDialog({
         <div className="flex flex-col gap-2">
           <Label className="text-sm">E-posta Bildirimleri</Label>
           <div className="flex flex-col gap-2">
-            {EMAIL_ELIGIBLE_EVENT_TYPES.map((eventType) => {
+            {/* Yalnız aktif türler; pasif türlerin kayıtlı tercihi korunuyor
+                (lib/notification-registry.ts › active). */}
+            {ACTIVE_EMAIL_PREFERENCE_TYPES.map((eventType) => {
               const config = NOTIFICATION_EVENTS[eventType];
               return (
                 <label key={eventType} className="flex items-center gap-2.5 rounded-lg border p-3">

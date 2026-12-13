@@ -74,7 +74,23 @@ migration'lara dokunulmadı.
   yazma action'ları korunuyor, fikir kaydetme ve geri alma yolları hiçbir
   bayrağa takılmıyor, turlar kapalı özelliği anlatmıyor.
 
-**Bilerek yapılmayanlar:** başlıkta sekmeli gezinme ve "+ Yeni fikir" düğmesi
-(kapalı özellikler açılınca yeniden ele alınacak); fikir detayında ayrı bilgi
-sütunu (gösterecek alanların çoğu kapalı); ilk fikirden sonra "Ekibini davet
-et" önerisi (sıradaki iş).
+## Üçüncü tur (ertelenen yedi karar)
+1. **Tek başlık:** pano başlığı uygulama başlığıyla birleşti. Logonun yanında
+   alan değiştirici (diğer alanlar, "Tüm çalışma alanları"), yanında sekmeler:
+   Pano, Arşiv, yetkiye göre Ayarlar; bayrak açılınca Genel Bakış ve Projeler
+   kendiliğinden eklenir. Mobilde sekmeler değiştiricinin içinde. Eski "⋯"
+   pano menüsü kaldırıldı (components/layout/workspace-header-nav.tsx).
+2. **"+ Yeni fikir"** başlıkta, yalnız panoda ve yazma yetkisi olana; fikri
+   ilk aşamaya ekler.
+3. **Bilgiler listesi:** fikir detayında aşama, versiyon, oluşturan, son
+   düzenleme ve bayrak açıkken atanan/proje/etiket/etki-efor tek listede;
+   geniş ekranda solda sütun, dar ekranda kanvasın üstünde.
+4. **"Fikrini ekibinle tartış":** tek üyeli alanda ilk fikirden sonra panoda
+   davet linkini kopyalatan öneri; "Sonra" ile kapanır (tarayıcıda hatırlanır).
+5. **Ürün turu 3 adım:** kanvasla yaz, her kayıt bir versiyon, geçmişte
+   karşılaştır. Diğer adımlar silinmedi, `core` işaretiyle dışarıda.
+6. **"Davet linkim var":** çalışma alanları sayfasında; link ya da kod
+   yapıştırılır (lib/invite-code.ts).
+7. **Bildirimler yalnız yorum ve @:** atama, aşama değişikliği ve "alana
+   katıldı" bildirimleri geçici olarak üretilmiyor; kayıt defterinde `active`
+   alanıyla tek yerden açılır. Kayıtlı tercihler silinmedi.

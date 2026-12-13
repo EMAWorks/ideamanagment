@@ -4,6 +4,7 @@ import { getTemplates } from "@/app/actions/templateActions";
 import { CreateWorkspaceDialog } from "./_components/create-workspace-dialog";
 import { WorkspaceCard } from "./_components/workspace-card";
 import { PendingWorkspaceCard } from "./_components/pending-workspace-card";
+import { JoinByInviteDialog } from "./_components/join-by-invite-dialog";
 
 /** Boş durumda kullanıcıya gösterilen ilk üç adım. */
 const EMPTY_STEPS = ["Alan aç", "İlk fikrini yaz", "Kanvası doldur"];
@@ -30,7 +31,12 @@ export default async function WorkspacesPage() {
           )}
         </div>
         {/* Boş durumda birincil eylem kartın içinde; başlıkta ikinci bir buton olmasın. */}
-        {!isEmpty && <CreateWorkspaceDialog templates={templates} />}
+        {!isEmpty && (
+          <div className="flex items-center gap-2">
+            <JoinByInviteDialog variant="ghost" size="sm" />
+            <CreateWorkspaceDialog templates={templates} />
+          </div>
+        )}
       </div>
 
       {pendingWithCounts.length > 0 && (
@@ -57,10 +63,13 @@ export default async function WorkspacesPage() {
           <div className="space-y-2">
             <h2 className="font-heading text-xl font-medium">İlk girişim fikrinle başla</h2>
             <p className="mx-auto max-w-sm text-sm text-muted-foreground">
-              Bir alan aç, fikrini yaz, kanvasını doldur. Davet linkin varsa ona tıklaman yeterli.
+              Bir alan aç, fikrini yaz, kanvasını doldur. Ekibin seni davet ettiyse linkinle katıl.
             </p>
           </div>
-          <CreateWorkspaceDialog templates={templates} triggerLabel="İlk çalışma alanını aç" />
+          <div className="flex flex-col items-center gap-2 sm:flex-row">
+            <CreateWorkspaceDialog templates={templates} triggerLabel="İlk çalışma alanını aç" />
+            <JoinByInviteDialog />
+          </div>
           <ol className="grid w-full max-w-xl grid-cols-1 gap-3 border-t pt-6 text-left sm:grid-cols-3">
             {EMPTY_STEPS.map((step, i) => (
               <li key={step} className="flex items-center gap-2.5 text-sm">

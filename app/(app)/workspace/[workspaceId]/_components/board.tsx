@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ChevronDownIcon, SearchIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
+import { ChevronDownIcon, ImageIcon, SearchIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
 import { DragDropContext, type DragStart, type DropResult } from "@hello-pangea/dnd";
 import { moveIdea } from "@/app/actions/ideaActions";
 import { useRealtimeSubscription } from "@/lib/hooks/use-realtime-subscription";
@@ -24,7 +24,8 @@ import { Column } from "./column";
 import { CreateColumnDialog } from "./create-column-dialog";
 import { CancellationReasonDialog } from "./cancellation-reason-dialog";
 import { WorkspaceExportDialog } from "./workspace-export-dialog";
-import { WorkspaceNavMenu } from "./workspace-nav-menu";
+import { IdeaDialog } from "./idea-dialog";
+import { NEW_IDEA_EVENT } from "@/lib/new-idea-event";
 import type { getWorkspaceMembers } from "@/app/actions/workspaceActions";
 import type { Database } from "@/lib/types/database.types";
 
@@ -45,10 +46,11 @@ const INDEPENDENT = "independent";
 const HAS_EXTRA_FILTERS = FEATURES.tags || FEATURES.assignment || FEATURES.projects;
 
 export function Board(props: {
-  /** Başlığın sol tarafı (geri ok + alan adı); sunucu bileşeninden gelir. */
-  header: ReactNode;
-  /** "⋯" menüsünün soluna eklenecek başlık eylemleri (ör. aktivite paneli). */
+  /** Arama satırının sağındaki eylemler (ör. aktivite paneli). Alan adı,
+   * sekmeler ve "Yeni fikir" üst başlıkta (components/layout/workspace-header-nav). */
   headerActions?: ReactNode;
+  /** Arama satırının altında, kolonların üstünde gösterilecek tek satırlık öneri. */
+  notice?: ReactNode;
   workspaceId: string;
   workspaceTitle: string;
   initialColumns: ColumnRow[];
@@ -86,8 +88,8 @@ export function Board(props: {
 }
 
 function BoardInner({
-  header,
   headerActions,
+  notice,
   workspaceId,
   workspaceTitle,
   initialColumns,
@@ -110,8 +112,8 @@ function BoardInner({
   canContribute,
   autoOpenIdeaId,
 }: {
-  header: ReactNode;
   headerActions?: ReactNode;
+  notice?: ReactNode;
   workspaceId: string;
   workspaceTitle: string;
   initialColumns: ColumnRow[];
@@ -148,6 +150,21 @@ function BoardInner({
   const [projectFilter, setProjectFilter] = useState(ALL_PROJECTS);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [newIdeaOpen, setNewIdeaOpen] = useState(false);
+  const firstColumnId = initialColumns[0]?.id ?? null;
+
+  // Üst başlıktaki "Yeni fikir" düğmesi (layout'ta) bu olayı yayınlar.
+  useEffect(() => {
+    function onNewIdea() {
+      if (!firstColumnId) {
+        toast.info("Önce bir aşama ekle; fikirler aşamalarda ilerler.");
+        return;
+      }
+      setNewIdeaOpen(true);
+    }
+    window.addEventListener(NEW_IDEA_EVENT, onNewIdea);
+    return () => window.removeEventListener(NEW_IDEA_EVENT, onNewIdea);
+  }, [firstColumnId]);
   const [hiddenIdeaIds, setHiddenIdeaIds] = useState<Set<string>>(new Set());
   const [columnOverrides, setColumnOverrides] = useState<Record<string, string>>({});
   const [pendingMoveIdeaId, setPendingMoveIdeaId] = useState<string | null>(null);
@@ -334,17 +351,17 @@ function BoardInner({
 
   return (
     <>
-      <div className="flex min-h-14 items-center justify-between gap-2 border-b px-3 py-2.5 sm:px-4 sm:py-3">
-        <div className="flex min-w-0 items-center gap-2">{header}</div>
-        <div className="flex shrink-0 items-center gap-2">
-          {headerActions}
-          <WorkspaceNavMenu
-            workspaceId={workspaceId}
-            canManageContent={canManageContent}
-            onExport={() => setExportOpen(true)}
-          />
-        </div>
-      </div>
+      <h1 className="sr-only">{workspaceTitle}</h1>
+      {canContribute && firstColumnId && (
+        <IdeaDialog
+          mode="create"
+          workspaceId={workspaceId}
+          columnId={firstColumnId}
+          projects={projects}
+          open={newIdeaOpen}
+          onOpenChange={setNewIdeaOpen}
+        />
+      )}
       {FEATURES.export && (
       <WorkspaceExportDialog
         open={exportOpen}
@@ -377,6 +394,16 @@ function BoardInner({
             <Button type="button" variant="ghost" size="sm" onClick={() => setSearchQuery("")}>
               <XIcon /> Temizle
             </Button>
+          )}
+          {(headerActions || FEATURES.export) && (
+            <div className="ml-auto flex shrink-0 items-center gap-2">
+              {headerActions}
+              {FEATURES.export && (
+                <Button type="button" variant="ghost" size="sm" data-tour="board-export" onClick={() => setExportOpen(true)}>
+                  <ImageIcon /> Dışa aktar
+                </Button>
+              )}
+            </div>
           )}
         </div>
       ) : (
@@ -501,9 +528,20 @@ function BoardInner({
                 <XIcon /> Temizle
               </Button>
             )}
+            {(headerActions || FEATURES.export) && (
+              <div className="ml-auto flex shrink-0 items-center gap-2">
+                {headerActions}
+                {FEATURES.export && (
+                  <Button type="button" variant="ghost" size="sm" data-tour="board-export" onClick={() => setExportOpen(true)}>
+                    <ImageIcon /> Dışa aktar
+                  </Button>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}
+      {notice}
       <DragDropContext onDragStart={onDragStart} onDragEnd={onDragEnd}>
         <div className="scrollbar-subtle flex flex-1 items-stretch overflow-x-auto overflow-y-hidden overscroll-x-contain px-3 sm:px-4">
           {initialColumns.length === 0 && (

@@ -42,6 +42,10 @@ export async function notifyEvent(params: {
   // zaten reddediyor; bu ikinci kapı başka bir çağıranı da kapsar).
   if (params.type === "idea_assigned" && !FEATURES.assignment) return;
 
+  // Pasif türler (lib/notification-registry.ts › active) geçici olarak ne
+  // uygulama içi bildirim ne e-posta üretir.
+  if (!NOTIFICATION_EVENTS[params.type].active) return;
+
   const recipients = [...new Set(params.recipientUserIds)].filter((id) => id !== params.actorId);
   if (recipients.length === 0) return;
 

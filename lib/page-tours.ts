@@ -127,11 +127,14 @@ export const PAGE_TOURS: Record<PageTourId, { label: string; steps: PageTourStep
         body: "Akışına yeni bir aşama ekler. Kolonları Ayarlar'dan yeniden sıralayabilirsin.",
       },
       {
-        targets: [{ id: "board-nav-menu" }],
-        title: "Menü",
-        body: FEATURES.export
-          ? "Arşiv, dışa aktarma ve alan ayarları bu menüde."
-          : "Arşiv ve alan ayarları bu menüde.",
+        targets: [{ id: "board-new-idea" }],
+        title: "Yeni fikir",
+        body: "Fikir her zaman ilk aşamaya eklenir. Başlık yeterli; kanvası bildikçe doldurursun.",
+      },
+      {
+        targets: [{ id: "board-tabs" }, { id: "board-switcher", body: "Alan adına tıklayınca diğer alanlara ve bu alanın arşivine, ayarlarına geçersin." }],
+        title: "Bölümler",
+        body: "Pano, arşiv ve alan ayarları arasında buradan geçersin. Alan adına tıklayınca diğer çalışma alanların listelenir.",
       },
       {
         targets: [{ id: "board-activity" }],

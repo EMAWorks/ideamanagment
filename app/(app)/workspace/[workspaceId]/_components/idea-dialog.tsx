@@ -64,7 +64,10 @@ type IdeaDialogProps =
       workspaceId: string;
       columnId: string;
       projects: Project[];
-      trigger: ReactElement;
+      /** Tetikleyici ya da open/onOpenChange ile dışarıdan sürülür. */
+      trigger?: ReactElement;
+      open?: boolean;
+      onOpenChange?: (open: boolean) => void;
     }
   | {
       mode: "edit";
@@ -83,7 +86,7 @@ type IdeaDialogProps =
 export function IdeaDialog(props: IdeaDialogProps) {
   const fieldId = useId();
   const [internalOpen, setInternalOpen] = useState(false);
-  const controlledOpen = props.mode === "edit" ? props.open : undefined;
+  const controlledOpen = props.open;
   const isControlled = controlledOpen !== undefined;
   const open = isControlled ? controlledOpen! : internalOpen;
 
@@ -155,9 +158,7 @@ export function IdeaDialog(props: IdeaDialogProps) {
 
   function onOpenChange(next: boolean) {
     if (next && !open) resetForm();
-    if (props.mode === "edit") {
-      props.onOpenChange?.(next);
-    }
+    props.onOpenChange?.(next);
     if (!isControlled) {
       setInternalOpen(next);
     }

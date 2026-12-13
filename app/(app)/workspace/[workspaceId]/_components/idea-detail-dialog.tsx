@@ -65,7 +65,7 @@ import {
 } from "@/app/actions/ideaActions";
 import { setIdeaTags } from "@/app/actions/tagActions";
 import { convertIdeaToProject } from "@/app/actions/projectActions";
-import { IMPACT_EFFORT_LABELS } from "@/lib/status";
+import { IMPACT_EFFORT_LABELS, STATUS_DOT_CLASS, type StatusType } from "@/lib/status";
 import { getInitials } from "@/lib/user-display";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { FEATURES } from "@/lib/features";
@@ -74,6 +74,7 @@ import { IdeaDialog } from "./idea-dialog";
 import { VersionHistoryDialog } from "./version-history-dialog";
 import { CommentsPanel } from "./comments-panel";
 import { TagPicker } from "./tag-picker";
+import { IdeaMetaList, type IdeaMetaRow } from "./idea-meta-list";
 import { IdeaAttachmentsSection } from "./idea-attachments-section";
 import { LeanCanvasGrid, CanvasText } from "./lean-canvas-grid";
 import { canvasCompleteness, canvasValues } from "@/lib/lean-canvas";
@@ -108,6 +109,7 @@ export function IdeaDetailDialog({
   hideIdea,
   showIdea,
   cancellationReason,
+  stage,
 }: {
   workspaceId: string;
   ideaId: string;
@@ -133,6 +135,8 @@ export function IdeaDetailDialog({
   showIdea: (ideaId: string) => void;
   /** Yalnızca fikir şu an iptal (vazgeçildi) durumundaysa verilir. */
   cancellationReason?: string | null;
+  /** Fikrin bulunduğu aşama (kolon). */
+  stage?: { title: string; statusType: StatusType };
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -284,13 +288,171 @@ export function IdeaDetailDialog({
     }
   }
 
+  const versionNumber = lastEdit?.versionNumber ?? 1;
+  const assignee = members.find((m) => m.user_id === assigneeId);
+  const metaRows: IdeaMetaRow[] = [
+    ...(stage
+      ? [
+          {
+            key: "stage",
+            label: "Aşama",
+            value: (
+              <span className="inline-flex items-center gap-1.5">
+                <span aria-hidden className={`size-2 shrink-0 rounded-full ${STATUS_DOT_CLASS[stage.statusType]}`} />
+                {stage.title}
+              </span>
+            ),
+          },
+        ]
+      : []),
+    {
+      key: "version",
+      label: "Versiyon",
+      value: (
+        <button
+          type="button"
+          onClick={() => setHistoryOpen(true)}
+          title="Versiyon geçmişini aç"
+          className="inline-flex items-center gap-1 rounded tabular-nums underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          v{versionNumber}
+          {versionNumber > 1 && <span className="text-xs text-muted-foreground">· Geçmiş</span>}
+        </button>
+      ),
+    },
+    {
+      key: "created",
+      label: "Oluşturan",
+      value: (
+        <span className="flex min-w-0 items-center gap-1.5">
+          <Avatar size="sm" className="size-5 shrink-0 ring-1 ring-border">
+            <AvatarFallback className="text-[0.55rem]">{getInitials(creatorName)}</AvatarFallback>
+          </Avatar>
+          <span className="min-w-0">
+            <span className="block truncate">{creatorName}</span>
+            {createdAt && (
+              <span className="block text-xs text-muted-foreground">{formatDay(createdAt)}</span>
+            )}
+          </span>
+        </span>
+      ),
+    },
+  ];
+  if (showLastEdit) {
+    metaRows.push({
+      key: "last-edit",
+      label: "Son düzenleme",
+      value: (
+        <span
+          className="block min-w-0"
+          title={new Date(lastEdit.at).toLocaleString("tr-TR")}
+        >
+          <span className="block truncate">{memberName(lastEdit.by)}</span>
+          <span className="block text-xs text-muted-foreground">{formatDay(lastEdit.at)}</span>
+        </span>
+      ),
+    });
+  }
+  if (FEATURES.assignment) {
+    metaRows.push({
+      key: "assignee",
+      label: "Atanan",
+      value: (
+        <Select
+          value={assigneeId ?? UNASSIGNED}
+          onValueChange={onAssigneeChange}
+          disabled={isAssignPending || !canContribute}
+        >
+          <SelectTrigger size="sm" className="h-6 w-auto max-w-full gap-1 text-xs">
+            <UserIcon className="size-3" />
+            <SelectValue>{() => assignee?.fullName ?? "Atanmadı"}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={UNASSIGNED}>Atanmadı</SelectItem>
+            {members.map((m) => (
+              <SelectItem key={m.user_id} value={m.user_id}>
+                {m.fullName}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ),
+    });
+  }
+  if (FEATURES.projects) {
+    metaRows.push({
+      key: "project",
+      label: "Proje",
+      value: project ? (
+        <Link
+          href={`/workspace/${workspaceId}/project/${project.id}`}
+          title={
+            isOriginIdea
+              ? `Bu fikirden doğan proje: ${project.name}`
+              : `Bağlı olduğu proje: ${project.name}`
+          }
+        >
+          <Badge
+            variant="outline"
+            className="max-w-full gap-1 border-primary/30 bg-primary/10 text-primary transition-colors hover:bg-primary/20"
+          >
+            {isOriginIdea ? (
+              <SproutIcon className="size-3" />
+            ) : (
+              <FolderKanbanIcon className="size-3" />
+            )}
+            <span className="truncate">{project.name}</span>
+          </Badge>
+        </Link>
+      ) : (
+        <span className="text-muted-foreground" title="Bu fikir bir projeye bağlı değil">
+          Bağımsız
+        </span>
+      ),
+    });
+  }
+  if (FEATURES.tags) {
+    metaRows.push({
+      key: "tags",
+      label: "Etiketler",
+      value: canContribute ? (
+        <TagPicker
+          availableTags={availableTags}
+          selectedTagIds={ideaTags.map((t) => t.id)}
+          onChange={onTagsChange}
+        />
+      ) : ideaTags.length > 0 ? (
+        <span className="flex flex-wrap gap-1">
+          {ideaTags.map((tag) => (
+            <Badge key={tag.id} variant="outline">
+              {tag.name}
+            </Badge>
+          ))}
+        </span>
+      ) : (
+        <span className="text-muted-foreground">Yok</span>
+      ),
+    });
+  }
+  if (FEATURES.impactEffort) {
+    metaRows.push({
+      key: "impact-effort",
+      label: "Etki / Efor",
+      value: (
+        <span>
+          {IMPACT_EFFORT_LABELS[data.impactScore ?? "MEDIUM"]} / {IMPACT_EFFORT_LABELS[data.effortScore ?? "MEDIUM"]}
+        </span>
+      ),
+    });
+  }
+
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogTrigger render={trigger} nativeButton={false} />
         <DialogContent
           showCloseButton
-          className="grid h-[85dvh] max-h-[85dvh] w-full grid-rows-[auto_1fr] gap-0 overflow-hidden p-0 sm:max-w-4xl lg:max-w-6xl"
+          className="grid h-[85dvh] max-h-[85dvh] w-full grid-rows-[auto_1fr] gap-0 overflow-hidden p-0 sm:max-w-4xl lg:max-w-6xl xl:max-w-[76rem]"
         >
           <DialogHeader className="min-w-0 flex-col items-start justify-between gap-3 overflow-hidden border-b bg-muted/30 px-5 py-4 pr-12 sm:flex-row">
             <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -300,104 +462,17 @@ export function IdeaDetailDialog({
               >
                 {data.title}
               </DialogTitle>
-              <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-                <Avatar size="sm" className="size-5 shrink-0 ring-1 ring-border">
-                  <AvatarFallback className="text-[0.55rem]">{getInitials(creatorName)}</AvatarFallback>
-                </Avatar>
-                <span className="min-w-0 truncate">
-                  <span className="font-medium text-foreground/85">{creatorName}</span>
-                  {createdAt && <> · {formatDay(createdAt)}</>}
-                  {showLastEdit && (
-                    <span title={`Son düzenleme: ${memberName(lastEdit.by)}, ${new Date(lastEdit.at).toLocaleString("tr-TR")}`}>
-                      {" "}· düzenlendi {formatDay(lastEdit.at)}
-                    </span>
-                  )}
-                </span>
-              </p>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {FEATURES.impactEffort && (
-                  <>
-                    <Badge variant="outline">Etki: {IMPACT_EFFORT_LABELS[data.impactScore ?? "MEDIUM"]}</Badge>
-                    <Badge variant="outline">Efor: {IMPACT_EFFORT_LABELS[data.effortScore ?? "MEDIUM"]}</Badge>
-                  </>
-                )}
-                {FEATURES.assignment && (
-                <Select
-                  value={assigneeId ?? UNASSIGNED}
-                  onValueChange={onAssigneeChange}
-                  disabled={isAssignPending || !canContribute}
+              {editors.length > 0 && (
+                <Badge
+                  variant="outline"
+                  className="gap-1 self-start border-primary/30 bg-primary/10 text-primary"
+                  title={editors.map((e) => e.fullName).join(", ")}
                 >
-                  <SelectTrigger size="sm" className="h-6 w-auto gap-1 text-xs">
-                    <UserIcon className="size-3" />
-                    <SelectValue>
-                      {() => {
-                        const assignee = members.find((m) => m.user_id === assigneeId);
-                        return assignee?.fullName ?? "Atanmadı";
-                      }}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={UNASSIGNED}>Atanmadı</SelectItem>
-                    {members.map((m) => (
-                      <SelectItem key={m.user_id} value={m.user_id}>
-                        {m.fullName}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                )}
-                {FEATURES.projects && (project ? (
-                  <Link
-                    href={`/workspace/${workspaceId}/project/${project.id}`}
-                    title={
-                      isOriginIdea
-                        ? `Bu fikirden doğan proje: ${project.name}`
-                        : `Bağlı olduğu proje: ${project.name}`
-                    }
-                  >
-                    <Badge
-                      variant="outline"
-                      className="gap-1 border-primary/30 bg-primary/10 text-primary transition-colors hover:bg-primary/20"
-                    >
-                      {isOriginIdea ? (
-                        <SproutIcon className="size-3" />
-                      ) : (
-                        <FolderKanbanIcon className="size-3" />
-                      )}
-                      {project.name}
-                    </Badge>
-                  </Link>
-                ) : (
-                  <Badge variant="outline" className="gap-1" title="Bu fikir bir projeye bağlı değil">
-                    <FolderKanbanIcon className="size-3" />
-                    Bağımsız
-                  </Badge>
-                ))}
-                {FEATURES.tags && (canContribute ? (
-                  <TagPicker
-                    availableTags={availableTags}
-                    selectedTagIds={ideaTags.map((t) => t.id)}
-                    onChange={onTagsChange}
-                  />
-                ) : (
-                  ideaTags.map((tag) => (
-                    <Badge key={tag.id} variant="outline">
-                      {tag.name}
-                    </Badge>
-                  ))
-                ))}
-                {editors.length > 0 && (
-                  <Badge
-                    variant="outline"
-                    className="gap-1 border-primary/30 bg-primary/10 text-primary"
-                    title={editors.map((e) => e.fullName).join(", ")}
-                  >
-                    <PencilIcon className="size-3" />
-                    {editors[0].fullName}
-                    {editors.length > 1 ? ` +${editors.length - 1}` : ""} düzenliyor
-                  </Badge>
-                )}
-              </div>
+                  <PencilIcon className="size-3" />
+                  {editors[0].fullName}
+                  {editors.length > 1 ? ` +${editors.length - 1}` : ""} düzenliyor
+                </Badge>
+              )}
             </div>
             <div className="flex max-w-full shrink-0 items-center gap-1 sm:gap-1.5">
               {canEditIdea && (
@@ -483,11 +558,21 @@ export function IdeaDetailDialog({
           <div
             className={cn(
               "grid min-h-0 min-w-0 grid-cols-1 overflow-hidden sm:grid-rows-1",
-              commentsOpen ? "grid-rows-[1fr_40vh] sm:grid-cols-[1fr_300px]" : "grid-rows-1"
+              commentsOpen
+                ? "grid-rows-[1fr_40vh] sm:grid-cols-[1fr_300px] xl:grid-cols-[208px_1fr_300px]"
+                : "grid-rows-1 xl:grid-cols-[208px_1fr]"
             )}
           >
+            {/* Bilgiler: xl ve üstünde solda dar sütun. Daha dar ekranda
+                kanvasın üstünde kompakt liste olarak (aşağıda) gösterilir;
+                lg'de üç sütun kanvası ~620px'in altına iterdi. */}
+            <ScrollArea className="hidden min-h-0 min-w-0 border-r bg-muted/20 xl:block">
+              <IdeaMetaList rows={metaRows} variant="column" className="px-4 py-5" />
+            </ScrollArea>
             <ScrollArea className="min-h-0 min-w-0">
               <div className="flex min-w-0 flex-col gap-6 p-4 sm:p-6">
+                <IdeaMetaList rows={metaRows} variant="inline" className="xl:hidden" />
+
                 {cancellationReason && (
                   <section className="flex gap-2.5 rounded-lg border border-destructive/25 bg-destructive/[0.05] p-3">
                     <BanIcon className="mt-0.5 size-4 shrink-0 text-destructive" />

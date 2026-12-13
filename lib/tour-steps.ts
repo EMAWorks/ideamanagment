@@ -8,6 +8,10 @@
  * bayrağını yaz (bkz. lib/features.ts): bayrak kapalıyken adım turdan düşer,
  * açılınca kendiliğinden geri gelir.
  *
+ * Görünen tur en fazla üç adım: yalnızca `core: true` işaretli adımlar
+ * gösterilir (sade ilk deneyim, docs/kararlar/sade-ilk-deneyim.md). Diğer
+ * adımlar silinmedi; işaret verilince geri gelirler.
+ *
  * Tura yeni bir özellik adımı eklediğinde PRODUCT_TOUR_VERSION'ı bir
  * artır: turu daha önce tamamlamış herkese güncel tur bir kez daha
  * sunulur. Yalnızca yazım düzeltmesi yapıyorsan artırma.
@@ -35,11 +39,13 @@ export type TourStep = {
   illustration: TourIllustration;
   /** Adım yalnızca bu özellik açıkken gösterilir. */
   feature?: FeatureKey;
+  /** Görünen turun parçası. İşaretsiz adımlar ALL_TOUR_STEPS'te bekler. */
+  core?: boolean;
 };
 
 /** Turun ana hattı, ürünün vaadiyle aynı sırada:
  * kanvas → kayıt nedeni / pivot → aşama → vazgeç → geçmiş. */
-const ALL_TOUR_STEPS: TourStep[] = [
+export const ALL_TOUR_STEPS: TourStep[] = [
   {
     id: "welcome",
     title: "Pivotiz'e hoş geldin",
@@ -54,15 +60,17 @@ const ALL_TOUR_STEPS: TourStep[] = [
   },
   {
     id: "new-idea",
-    title: "Kanvası yaz",
-    body: "Kolonun altındaki “Fikir Ekle” ile başla. Başlık yeterli; Lean Canvas bloklarını (problem, müşteri, çözüm…) bildikçe doldur.",
+    title: "Fikrini Lean Canvas'la yaz",
+    body: "“Fikir ekle” ile başla. Başlık yeterli; problem, müşteri, değer önerisi ve çözüm bloklarından bildiğin kadarını doldur, gerisini öğrendikçe eklersin.",
     illustration: "new-idea",
+    core: true,
   },
   {
     id: "reason",
-    title: "Kaydet, nedenini yaz",
-    body: "Fikri her düzenlediğinde yeni bir versiyon oluşur. “Bu değişikliğin nedeni” alanına kararını not et; yön değiştirdiysen “Bu bir pivot” kutusunu işaretle.",
-    illustration: "collaborate",
+    title: "Her kayıt bir versiyon",
+    body: "Kaydederken nedenini yaz; yön değiştirdiysen “Bu bir pivot” kutusunu işaretle. Kartı sürükleyerek aşamada ilerlet; vazgeçtiğinde İptal'e taşı ve gerekçeni yaz.",
+    illustration: "board",
+    core: true,
   },
   {
     id: "board",
@@ -79,8 +87,9 @@ const ALL_TOUR_STEPS: TourStep[] = [
   {
     id: "history",
     title: "Geçmişte karşılaştır",
-    body: "Fikrin detayındaki “Geçmiş” ile versiyonları blok blok karşılaştır. Karar notları, pivotlar ve vazgeçmeler tek bir zaman çizelgesinde.",
+    body: "Fikrin detayındaki “Geçmiş”te iki versiyonu seç, blok blok karşılaştır. Karar notları, pivotlar ve vazgeçmeler tek bir zaman çizelgesinde.",
     illustration: "collaborate",
+    core: true,
   },
   {
     id: "projects",
@@ -117,5 +126,8 @@ const ALL_TOUR_STEPS: TourStep[] = [
   },
 ];
 
-/** Gösterilecek adımlar: kapalı özellikleri anlatanlar süzülmüş hâli. */
-export const TOUR_STEPS: TourStep[] = ALL_TOUR_STEPS.filter((step) => !step.feature || FEATURES[step.feature]);
+/** Gösterilecek adımlar: yalnız çekirdek (`core`) adımlar, kapalı
+ * özellikleri anlatanlar süzülmüş hâlde. En fazla üç adım. */
+export const TOUR_STEPS: TourStep[] = ALL_TOUR_STEPS.filter(
+  (step) => step.core === true && (!step.feature || FEATURES[step.feature])
+);

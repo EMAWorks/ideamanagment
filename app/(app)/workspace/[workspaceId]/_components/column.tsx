@@ -155,6 +155,7 @@ export function Column({
                         createdBy={createdByIdea[v.idea_id]}
                         createdAt={createdAtByIdea[v.idea_id]}
                         commentCount={commentCountByIdea[v.idea_id] ?? 0}
+                        stage={{ title: column.title, statusType: column.status_type }}
                         cancellationReason={
                           column.status_type === "CANCELLED"
                             ? (cancellationReasonByIdea[v.idea_id] ?? null)

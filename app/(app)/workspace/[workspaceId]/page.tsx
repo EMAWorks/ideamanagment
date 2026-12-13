@@ -1,12 +1,10 @@
-import Link from "next/link";
-import { ArrowLeftIcon } from "lucide-react";
 import { getWorkspaceForUser, getWorkspaceMembers } from "@/app/actions/workspaceActions";
 import { getIdeasForWorkspace } from "@/app/actions/ideaActions";
 import { getWorkspaceTags } from "@/app/actions/tagActions";
 import { getWorkspaceProjects } from "@/app/actions/projectActions";
-import { Button } from "@/components/ui/button";
 import { Board } from "./_components/board";
 import { ActivityPanel } from "./_components/activity-panel";
+import { InviteNudge } from "./_components/invite-nudge";
 import { createClient } from "@/lib/supabase/server";
 import { FEATURES } from "@/lib/features";
 import type { Database } from "@/lib/types/database.types";
@@ -74,24 +72,15 @@ export default async function WorkspaceBoardPage({
 
   return (
     <div className="flex h-[calc(100dvh-3.5rem)] flex-col">
-      {/* Başlık satırı Board içinde çiziliyor: "⋯" menüsündeki "Dışa aktar"
-          panonun istemci durumuna (filtreli fikirler) bağlı bir diyaloğu açıyor. */}
+      {/* Alan adı, sekmeler ve "Yeni fikir" üst başlıkta (WorkspaceHeaderNav). */}
       <Board
-        header={
-          <>
-            <Button
-              variant="ghost"
-              size="icon"
-              nativeButton={false}
-              className="shrink-0"
-              render={
-                <Link href="/workspaces" aria-label="Çalışma alanlarına dön">
-                  <ArrowLeftIcon />
-                </Link>
-              }
-            />
-            <h1 className="min-w-0 truncate font-heading text-lg font-medium sm:text-xl">{workspace.title}</h1>
-          </>
+        notice={
+          <InviteNudge
+            workspaceId={workspaceId}
+            ideaCount={ideas.filter((idea) => idea.currentVersion).length}
+            memberCount={members.length}
+            canInvite={canManageContent}
+          />
         }
         headerActions={
           FEATURES.activityPanel ? <ActivityPanel workspaceId={workspaceId} members={members} /> : null

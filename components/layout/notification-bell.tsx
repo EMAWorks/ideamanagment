@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { getNotifications, markAsRead, markAllAsRead } from "@/app/actions/notificationActions";
 import { useRealtimeSubscription } from "@/lib/hooks/use-realtime-subscription";
+import { isNotificationTypeActive } from "@/lib/notification-registry";
 
 type Notification = Awaited<ReturnType<typeof getNotifications>>["items"][number];
 
@@ -78,7 +79,11 @@ export function NotificationBell({
     }
   );
 
-  const sortedItems = [...items].sort(
+  // Pasif türler (lib/notification-registry.ts › active) listelenmez ve
+  // okunmamış sayaca girmez; sorgu da süzüyor, bu ikinci kapı realtime ile
+  // gelen ya da önbellekte kalan kayıtlar için.
+  const visibleItems = items.filter((n) => isNotificationTypeActive(n.type));
+  const sortedItems = [...visibleItems].sort(
     (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
   );
   const unreadCount = sortedItems.filter((n) => !n.is_read).length;
@@ -235,7 +240,7 @@ export function NotificationBell({
           </div>
         </DropdownMenuGroup>
         <DropdownMenuSeparator className="my-0" />
-        {items.length === 0 && (
+        {visibleItems.length === 0 && (
           <div className="flex flex-col items-center gap-2 px-4 py-9 text-center">
             <span className="flex size-10 items-center justify-center rounded-xl bg-muted/40 text-muted-foreground ring-1 ring-border/60">
               <BellIcon className="size-4" />
@@ -246,7 +251,7 @@ export function NotificationBell({
             </p>
           </div>
         )}
-        {items.length > 0 && (
+        {visibleItems.length > 0 && (
           <div className="max-h-[60vh] space-y-4 overflow-y-auto p-2 sm:max-h-96">
             {unreadItems.length > 0 && (
               <section aria-labelledby="new-notifications-title">

@@ -19,38 +19,56 @@ export type NotificationEventConfig = {
   emailEligible: boolean;
   /** Kullanıcının bu olay için hiç tercih kaydı yoksa varsayılan davranış. */
   defaultEmailEnabled: boolean;
+  /** Olay şu an bildirim üretiyor mu? false iken notifyEvent ne uygulama içi
+   * bildirim ne e-posta üretir, zil eski kayıtlarını listelemez ve tercihler
+   * penceresinde gösterilmez. Kullanıcının kayıtlı tercihleri SİLİNMEZ;
+   * `true` yapınca her şey olduğu gibi geri gelir. */
+  active: boolean;
 };
 
+/* Sade ilk deneyim (docs/kararlar/sade-ilk-deneyim.md): bildirim zili
+ * geçici olarak yalnız yorum ve @ bildirimlerini taşıyor. Hangi türün aktif
+ * olduğu her olayın `active` alanında tek yerde tanımlı. */
 export const NOTIFICATION_EVENTS: Record<NotificationEventType, NotificationEventConfig> = {
   mention: {
     label: "Yorumda etiketlenme",
     description: "Bir yorumda @ ile etiketlendiğinizde",
     emailEligible: true,
     defaultEmailEnabled: true,
+    active: true,
   },
   idea_assigned: {
     label: "Fikir ataması",
     description: "Size bir fikir atandığında",
     emailEligible: true,
     defaultEmailEnabled: true,
+    // Sade ilk deneyim: atama özelliği kapalı (lib/features.ts).
+    active: false,
   },
   workspace_joined: {
     label: "Alana katılımlar",
     description: "Çalışma alanınıza yeni biri katıldığında",
     emailEligible: true,
     defaultEmailEnabled: false,
+    // Sade ilk deneyim: zil yalnız doğrudan kişiye yönelik konuşmaları
+    // (yorum, @) taşısın. Katılım bilgisi Üyeler listesinde görünür.
+    active: false,
   },
   comment_added: {
     label: "Yorumlar",
     description: "Oluşturduğunuz veya daha önce yorum yaptığınız bir fikre yorum geldiğinde",
     emailEligible: true,
     defaultEmailEnabled: false,
+    active: true,
   },
   idea_moved: {
     label: "Kart taşıma",
     description: "Oluşturduğunuz bir fikir başka bir duruma taşındığında",
     emailEligible: true,
     defaultEmailEnabled: false,
+    // Sade ilk deneyim: aşama değişimi karar izinde (versiyon geçmişi) zaten
+    // görünüyor; zilde gürültü yapmasın.
+    active: false,
   },
 };
 
@@ -59,3 +77,21 @@ export const EMAIL_ELIGIBLE_EVENT_TYPES = (
 )
   .filter(([, config]) => config.emailEligible)
   .map(([type]) => type);
+
+/** Şu an bildirim üreten olay tipleri (bkz. `active`). */
+export const ACTIVE_NOTIFICATION_TYPES = (
+  Object.entries(NOTIFICATION_EVENTS) as [NotificationEventType, NotificationEventConfig][]
+)
+  .filter(([, config]) => config.active)
+  .map(([type]) => type);
+
+export function isNotificationTypeActive(type: string): type is NotificationEventType {
+  return (ACTIVE_NOTIFICATION_TYPES as string[]).includes(type);
+}
+
+/** Tercihler penceresinde gösterilen tipler: e-posta gönderebilen ve aktif
+ * olanlar. EMAIL_ELIGIBLE_EVENT_TYPES değişmiyor; pasif türlerin kayıtlı
+ * tercihleri okunmaya ve saklanmaya devam eder. */
+export const ACTIVE_EMAIL_PREFERENCE_TYPES = EMAIL_ELIGIBLE_EVENT_TYPES.filter((type) =>
+  isNotificationTypeActive(type)
+);

@@ -19,6 +19,7 @@ import type { getWorkspaceMembers } from "@/app/actions/workspaceActions";
 import type { Database } from "@/lib/types/database.types";
 import { projectColorHex } from "@/lib/project-colors";
 import { FEATURES } from "@/lib/features";
+import type { StatusType } from "@/lib/status";
 
 type IdeaVersion = Database["public"]["Tables"]["idea_versions"]["Row"];
 type Member = Awaited<ReturnType<typeof getWorkspaceMembers>>[number];
@@ -46,6 +47,7 @@ export function IdeaCard({
   hideIdea,
   showIdea,
   cancellationReason,
+  stage,
 }: {
   workspaceId: string;
   version: IdeaVersion;
@@ -68,6 +70,8 @@ export function IdeaCard({
   showIdea: (ideaId: string) => void;
   /** Yalnızca kart iptal (vazgeçildi) kolonundayken verilir. */
   cancellationReason?: string | null;
+  /** Kartın bulunduğu aşama; detaydaki "Bilgiler" listesinde gösterilir. */
+  stage?: { title: string; statusType: StatusType };
 }) {
   const router = useRouter();
   const [isVotePending, startVoteTransition] = useTransition();
@@ -266,6 +270,7 @@ export function IdeaCard({
         canvas: readCanvas(version.canvas),
       }}
       cancellationReason={cancellationReason}
+      stage={stage}
       assigneeId={assigneeId}
       ideaTags={ideaTags}
       projectId={projectId}
